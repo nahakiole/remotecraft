@@ -245,13 +245,29 @@
     function spotPart(value, name) {
       if (value && value.isBlock) {                      // what mc.block_at( ) gives back
         if (peek("(")) { throw new Problem(line, "." + name + " has no brackets. Write it like this: block." + name); }
-        if (name === "is_air" || name === "name" || name === "id") { return value[name]; }
-        throw new Problem(line, "A block has .is_air, .name and .id, not ." + name + ".");
+        if (name === "is_air" || name === "name" || name === "id" || (name === "position" && value.position)) { return value[name]; }
+        throw new Problem(line, "A block has .is_air, .name, .id and .position, not ." + name + ".");
       }
       if (value && value.isEntity) {                     // what mc.nearest_entity( ) gives back
         if (peek("(")) { throw new Problem(line, "." + name + " has no brackets. Write it like this: chicken." + name); }
-        if (name === "position" || name === "name" || name === "type") { return value[name]; }
-        throw new Problem(line, "An animal has .position, .name and .type, not ." + name + ".");
+        if (name === "position" || name === "name" || name === "type" || name === "item") { return value[name]; }
+        throw new Problem(line, "An animal or item has .position, .name, .type and .item, not ." + name + ".");
+      }
+      if (Array.isArray(value) && !value.tuple) {        // list.append(value) and list.pop()
+        if (name !== "append" && name !== "pop") { throw new Problem(line, "A list has .append(value) and .pop(), not ." + name + "."); }
+        if (!peek("(")) { throw new Problem(line, "." + name + " needs brackets: ." + name + "()"); }
+        at += 1;
+        var taken = callArguments();
+        if (name === "append") {
+          if (taken.list.length !== 1) { throw new Problem(line, ".append needs one value in its brackets."); }
+          value.push(taken.list[0]);
+          return null;
+        }
+        if (!value.length) { throw new Problem(line, "IndexError: .pop() on an empty list. Nothing is left to take."); }
+        if (!taken.list.length) { return value.pop(); }
+        var place = taken.list[0] < 0 ? value.length + taken.list[0] : taken.list[0];
+        if (!Number.isInteger(place) || place < 0 || place >= value.length) { throw new Problem(line, "IndexError: the list has no place " + show(taken.list[0]) + "."); }
+        return value.splice(place, 1)[0];
       }
       if (value === null) { throw new Problem(line, "This is None: nothing was found, so it has no ." + name + "."); }
       if (!value || !value.spot) { throw new Problem(line, "Only a spot has ." + name + ". Make a spot with mc.position_ahead(2) first."); }
@@ -394,6 +410,7 @@
         var sign = null;
         if (at < list.length && list[at].kind === "sign" && ["==", "!=", "<", ">", "<=", ">="].indexOf(list[at].value) >= 0) { sign = list[at++].value; }
         else if (word("in")) { at += 1; sign = "in"; }
+        else if (word("is")) { at += 1; sign = "=="; if (word("not")) { at += 1; sign = "!="; } }      // x is None, x is not None
         else if (word("not") && at + 1 < list.length && list[at + 1].kind === "name" && list[at + 1].value === "in") { at += 2; sign = "not in"; }
         else if (peek("=")) { throw new Problem(line, "To compare two values write two equal signs: =="); }
         if (!sign) { break; }
@@ -447,7 +464,7 @@
     };
   }
 
-  var RESERVED = ["mc", "True", "False", "None", "for", "if", "elif", "else", "in", "and", "or", "not", "while", "def", "return", "break", "continue", "pass"];
+  var RESERVED = ["mc", "True", "False", "None", "for", "if", "elif", "else", "in", "is", "and", "or", "not", "while", "def", "return", "break", "continue", "pass"];
   /* Turn the typed text into a tree: every line, with the lines indented under it. */
   function parse(text) {
     var root = { body: [], inner: 0 }, stack = [root], opened = null;
@@ -1244,6 +1261,72 @@
     top.appendChild(bar); top.appendChild(task); top.appendChild(tipBox);
     bar.appendChild(tipBack);
     left.appendChild(editor); left.appendChild(examples); left.appendChild(buttons); left.appendChild(message); left.appendChild(hint);
+
+    /* ---- Look it up: every command with a piece of code to copy. ---- */
+    var LOOKUP = [
+      ["One block", "create_block place put set block", "mc.create_block(mc.position_ahead(3), block=\"stone\")"],
+      ["A spot ahead of you", "position_ahead spot where forward up right left", "spot = mc.position_ahead(3, up=1, right=2)"],
+      ["A spot from three numbers", "spot numbers x y z tuple coordinates", "mc.create_block((2, 0, 3), block=\"gold_block\")"],
+      ["Move a spot", "up down north south east west offset move higher lower plus add", "spot = mc.position_ahead(3)\nmc.create_block(spot.up(2), block=\"glass\")\nmc.create_block(spot + (1, 0, 0), block=\"stone\")"],
+      ["Ball", "sphere ball round globe", "center = mc.position_ahead(6, up=4)\nmc.create_blocks(mc.sphere(center, 4), \"glass\")"],
+      ["Hollow ball", "sphere hollow ball shell empty inside", "center = mc.position_ahead(6, up=4)\nmc.create_blocks(mc.sphere(center, 4, hollow=True), \"glass\")"],
+      ["Dome", "dome half ball sphere roof igloo", "center = mc.position_ahead(6)\nmc.create_blocks(mc.dome(center, 4), \"snow_block\")"],
+      ["Pyramid", "pyramid triangle egypt", "center = mc.position_ahead(6)\nmc.create_blocks(mc.pyramid(center, 5), \"gold_block\")"],
+      ["Circle", "circle ring round disc", "center = mc.position_ahead(6)\nmc.create_blocks(mc.circle(center, 4), \"red_wool\")"],
+      ["Round tower", "cylinder tower round pillar tube", "center = mc.position_ahead(6)\nmc.create_blocks(mc.cylinder(center, 3, 6, hollow=True), \"stone_bricks\")"],
+      ["Line", "line row straight between two spots", "a = mc.position_ahead(2)\nb = mc.position_ahead(8, up=4)\nmc.create_blocks(mc.line(a, b), \"oak_planks\")"],
+      ["Box of spots", "box cube room house walls hollow", "a = mc.position_ahead(3)\nb = mc.position_ahead(7, up=3, right=4)\nmc.create_blocks(mc.box(a, b, hollow=True), \"bricks\")"],
+      ["Fill a whole box", "fill box solid area between", "a = mc.position_ahead(3)\nb = mc.position_ahead(6, up=2, right=3)\nmc.fill(a, b, \"stone\")"],
+      ["Empty a box", "clear_area remove empty delete air box", "a = mc.position_ahead(3)\nb = mc.position_ahead(6, up=2, right=3)\nmc.clear_area(a, b)"],
+      ["Take blocks away", "remove_block remove_blocks delete break take away", "spot = mc.position_ahead(3)\nmc.remove_block(spot)\nmc.remove_blocks(mc.sphere(spot, 2))"],
+      ["Keep what is there", "replace keep build existing overwrite", "spots = mc.sphere(mc.position_ahead(6, up=4), 4)\nmc.create_blocks(spots, \"glass\", replace=False)"],
+      ["Say something", "chat say print show text message", "mc.chat(\"Hello!\")"],
+      ["Repeat", "for loop range repeat times", "for step in range(5):\n    mc.create_block(mc.position_ahead(2 + step), block=\"stone\")"],
+      ["A wall with two loops", "wall loop in loop nested rows columns", "for height in range(3):\n    for side in range(5):\n        mc.create_block(mc.position_ahead(3, up=height, right=side), block=\"bricks\")"],
+      ["Stairs", "stairs steps diagonal up", "for step in range(6):\n    mc.create_block(mc.position_ahead(2 + step, up=step), block=\"oak_planks\")"],
+      ["Every second one", "if else modulo % stripes checkerboard every second even odd", "for side in range(8):\n    if side % 2 == 0:\n        block = \"white_wool\"\n    else:\n        block = \"black_wool\"\n    mc.create_block(mc.position_ahead(3, right=side), block=block)"],
+      ["While loop", "while loop until condition", "height = 0\nwhile height < 5:\n    mc.create_block(mc.position_ahead(3, up=height), block=\"stone\")\n    height = height + 1"],
+      ["Your own command", "def function own command return", "def tower(spot, height):\n    for level in range(height):\n        mc.create_block(spot.up(level), block=\"stone\")\n\ntower(mc.position_ahead(3), 5)\ntower(mc.position_ahead(3, right=3), 8)"],
+      ["A list of blocks", "list for in colours rainbow", "colours = [\"red_wool\", \"yellow_wool\", \"lime_wool\", \"blue_wool\"]\nfor number in range(len(colours)):\n    mc.create_block(mc.position_ahead(3, right=number), block=colours[number])"],
+      ["How many blocks", "len count how many size", "spots = mc.sphere(mc.position_ahead(6, up=4), 4)\nmc.chat(len(spots))"],
+      ["How far apart", "distance_to distance far length", "a = mc.position_ahead(2)\nb = mc.position_ahead(8, up=3)\nmc.chat(a.distance_to(b))"],
+      ["The numbers of a spot", "x y z unpack numbers coordinates", "x, y, z = mc.position_ahead(3)\nmc.chat(x, y, z)"]
+    ];
+    var lookup = element("div", "pg-lookup"), lookupBox = element("input", "pg-lookup-box"), lookupList = element("div", "pg-lookup-list");
+    lookupBox.type = "search"; lookupBox.placeholder = "Search, for example: sphere, loop, remove";
+    lookupBox.setAttribute("aria-label", "Search the commands");
+    lookup.appendChild(element("b", "pg-lookup-head", "🔎 Look it up"));
+    lookup.appendChild(lookupBox); lookup.appendChild(lookupList);
+    function showLookup() {
+      var words = lookupBox.value.toLowerCase().split(/[^a-z0-9_%]+/).filter(Boolean);
+      var found = LOOKUP.filter(function (entry) {
+        var hay = (entry[0] + " " + entry[1] + " " + entry[2]).toLowerCase();
+        return words.every(function (word) { return hay.indexOf(word) >= 0; });
+      });
+      lookupList.textContent = "";
+      if (!found.length) { lookupList.appendChild(element("p", "pg-lookup-none", "Nothing found. Try another word, like block, ball or loop.")); }
+      found.forEach(function (entry) {
+        var card = element("div", "pg-lookup-card"), top = element("div", "pg-lookup-top"), code = element("pre", "pg-lookup-code");
+        var copyButton = element("button", "cp-insert", "⧉ Copy"), add = element("button", "cp-insert", "+ Add to my program");
+        copyButton.type = add.type = "button";
+        code.innerHTML = window.MinecraftRemoteEditor.paint(entry[2]);
+        copyButton.addEventListener("click", function () {
+          function done() { copyButton.textContent = "✓ Copied"; window.setTimeout(function () { copyButton.textContent = "⧉ Copy"; }, 1200); }
+          if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(entry[2]).then(done, function () {}); }
+        });
+        add.addEventListener("click", function () {
+          var kept = area.value.replace(/\s+$/, "");
+          window.MinecraftRemoteEditor.put(area, kept.length, area.value.length, "\n\n" + entry[2] + "\n");
+          add.textContent = "✓ Added"; window.setTimeout(function () { add.textContent = "+ Add to my program"; }, 1200);
+        });
+        top.appendChild(element("b", "", entry[0])); top.appendChild(copyButton); top.appendChild(add);
+        card.appendChild(top); card.appendChild(code);
+        lookupList.appendChild(card);
+      });
+    }
+    lookupBox.addEventListener("input", showLookup);
+    showLookup();
+    left.appendChild(lookup);
     var goalPart = element("div", "pg-goal-part"), goalHead = element("div", "bp-picture-head"), goalScene = element("div", "pg-scene");
     goalHead.appendChild(element("span", "", "The goal: build this"));
     goalPart.appendChild(goalHead); goalPart.appendChild(goalScene);

@@ -3,13 +3,13 @@
    with mc.block_at( ). The programs are run by the playground's Python (playground.js).
 
    In a map: "." grass, "#" stone, "G" the gold block, "E" an emerald block in the
-   floor, "L" lava in the floor. */
+   floor, "L" lava in the floor, "~" water in the floor, "P" planks over the water, "D" a locked door. */
 (function () {
   "use strict";
 
   var MOVES = [[0, -1], [1, 0], [0, 1], [-1, 0]];        // up, right, down, left on the picture
   var MAX_ACTIONS = 1500;
-  var FLOORS = { ".": "grass_block", "G": "gold_block", "E": "emerald_block", "L": "lava", "~": "water" };
+  var FLOORS = { ".": "grass_block", "G": "gold_block", "E": "emerald_block", "L": "lava", "~": "water", "P": "oak_planks" };
 
   /* Random numbers from a seed: the same seed always gives the same map. */
   function random(seed) {
@@ -132,6 +132,51 @@
     return board(rows, px, py, between(rng, 0, 3), { chicken: { x: cx, y: cy }, seed: between(rng, 1, 2000000000) });
   }
 
+  /* A meadow with emeralds lying around. */
+  function treasure(rng) {
+    var field = meadow(rng), items = [], count = between(rng, 3, 5);
+    while (items.length < count) {
+      var x = between(rng, 1, 7), y = between(rng, 1, 7);
+      var taken = (x === field.start.x && y === field.start.y) || items.some(function (item) { return item.x === x && item.y === y; });
+      if (!taken) { items.push({ x: x, y: y, item: "emerald" }); }
+    }
+    delete field.chicken;
+    field.items = items;
+    return field;
+  }
+
+  /* A meadow, a wall with a locked door, and the gold block behind the door. The key lies in the meadow. */
+  function locked(rng) {
+    var rows = grid(9, 10, "#"), x, y, door = between(rng, 1, 7);
+    for (y = 3; y <= 8; y += 1) { for (x = 1; x <= 7; x += 1) { rows[y][x] = "."; } }
+    rows[2][door] = "D"; rows[1][door] = "G";
+    var px = between(rng, 1, 7), py = between(rng, 6, 8), kx, ky;
+    do { kx = between(rng, 1, 7); ky = between(rng, 3, 8); } while (Math.abs(kx - px) + Math.abs(ky - py) < 3);
+    return board(rows, px, py, between(rng, 0, 3), { door: { x: door, y: 2 }, items: [{ x: kx, y: ky, item: "trial_key" }] });
+  }
+
+  /* A hallway with water in the floor, in other places every time. */
+  function river(rng) {
+    var steps = between(rng, 6, 10), rows = grid(3, steps + 3, "#"), water = 0;
+    for (var y = 1; y <= steps + 1; y += 1) { rows[y][1] = "."; }
+    rows[1][1] = "G";
+    for (var at = 2; at <= steps; at += 1) { if (rng() < 0.45) { rows[at][1] = "~"; water += 1; } }
+    if (water < 2) { rows[2][1] = "~"; rows[steps][1] = "~"; }
+    return board(rows, 1, steps + 1, 0);
+  }
+
+  /* A maze with ways that go round in a circle, and an open room in the middle with the gold block.
+     A hand on the wall never gets there: the gold block touches no wall. */
+  function loops(rng) {
+    var made = maze(rng), rows = made.map.map(function (row) { return row.replace("G", ".").split(""); }), x, y;
+    for (y = 3; y <= 5; y += 1) { for (x = 3; x <= 5; x += 1) { rows[y][x] = "."; } }
+    rows[4][4] = "G";
+    var walls = [];
+    for (y = 1; y <= 7; y += 1) { for (x = 1; x <= 7; x += 1) { if (rows[y][x] === "#" && (x + y) % 2 === 1) { walls.push([x, y]); } } }
+    shuffled(rng, walls).slice(0, 3).forEach(function (wall) { rows[wall[1]][wall[0]] = "."; });
+    return board(rows, 1, 7, 0);
+  }
+
   var AHEAD = "mc.block_at(mc.position_ahead(1)).is_air";
   var LEVELS = [
     {
@@ -214,6 +259,57 @@
       solution: "while True:\n    chicken = mc.nearest_entity(\"chicken\")\n    mc.look_at(chicken)\n    mc.walk_forward(1)",
       make: meadow,
       stop: true, catch: true,
+      inserts: [["mc.walk_forward(1)", "walk"], ["while True:", "while True"], ["chicken = mc.nearest_entity(\"chicken\")", "find the chicken"], ["mc.look_at(chicken)", "look at it"]],
+    },
+    {
+      id: "explore-collect", title: "Collect the emeralds", idea: "None: when nothing is left",
+      text: "Emeralds lie in the meadow, 3 to 5 of them. Walk over every one to pick it up. When none is left, your program must end.",
+      hint: "`emerald = mc.nearest_entity(\"item\")` finds the closest one. When none is left it gives None. " +
+        "So: `while emerald != None:` and under it mc.look_at(emerald), mc.walk_forward(1), and then ask again with the first line.",
+      solution: "emerald = mc.nearest_entity(\"item\")\nwhile emerald != None:\n    mc.look_at(emerald)\n    mc.walk_forward(1)\n    emerald = mc.nearest_entity(\"item\")",
+      make: treasure,
+      collect: true,
+      inserts: [["mc.walk_forward(1)", "walk"], ["emerald = mc.nearest_entity(\"item\")", "find an emerald"], ["while emerald != None:", "while there is one"], ["mc.look_at(emerald)", "look at it"]],
+    },
+    {
+      id: "explore-key", title: "The key and the door", idea: "one function, used twice",
+      text: "The gold block lies behind a locked door. Fetch the key first: walk over it. Then walk to the door, and one step more.",
+      hint: "Write def walk_to(spot): with `while mc.position_ahead(0) != spot:` and under it mc.look_at(spot) and mc.walk_forward(1). " +
+        "mc.position_ahead(0) is where you stand. Then `walk_to(mc.nearest_entity(\"item\").position)` for the key and " +
+        "`walk_to(mc.nearest_block(\"iron_door\").position)` for the door.",
+      solution: "def walk_to(spot):\n    while mc.position_ahead(0) != spot:\n        mc.look_at(spot)\n        mc.walk_forward(1)\n\n" +
+        "walk_to(mc.nearest_entity(\"item\").position)\nwalk_to(mc.nearest_block(\"iron_door\").position)\nmc.walk_forward(1)",
+      make: locked,
+      stop: true,
+      inserts: [["mc.walk_forward(1)", "walk"], ["def walk_to(spot):", "def walk_to"], ["mc.look_at(spot)", "look at the spot"],
+        ["key = mc.nearest_entity(\"item\")", "find the key"], ["door = mc.nearest_block(\"iron_door\")", "find the door"]],
+    },
+    {
+      id: "explore-bridge", title: "Build a bridge", idea: "changing the world",
+      text: "Water lies in the hallway, in other places every time. You cannot walk through water. " +
+        "Look at the floor ahead: if it is water, put a block there, then walk.",
+      hint: "`floor = mc.position_ahead(1, up=-1)` is the floor ahead. If `mc.block_at(floor).name == \"water\"` then " +
+        "`mc.create_block(floor, block=\"oak_planks\")`. After that mc.walk_forward(1). All of it under while True:",
+      solution: "while True:\n    floor = mc.position_ahead(1, up=-1)\n    if mc.block_at(floor).name == \"water\":\n" +
+        "        mc.create_block(floor, block=\"oak_planks\")\n    mc.walk_forward(1)",
+      make: river,
+      stop: true, build: true,
+      inserts: [["mc.walk_forward(1)", "walk"], ["while True:", "while True"], ["floor = mc.position_ahead(1, up=-1)", "the floor ahead"],
+        ["if mc.block_at(floor).name == \"water\":", "if it is water"], ["mc.create_block(floor, block=\"oak_planks\")", "put a block"]],
+    },
+    {
+      id: "explore-loops", title: "The maze that goes in circles", idea: "remembering with a list",
+      text: "The hardest map. The gold block lies in an open room and touches no wall, so a hand on the wall walks in circles forever. " +
+        "Remember every square you have been on in a list, and only walk to squares that are not in it. In a dead end, go back the way you came.",
+      hint: "Keep two lists: seen, with every square you were on, and way, with the squares that lead back. Look to all four sides with " +
+        "for side in range(4): if the square ahead is free and `ahead not in seen`, put where you stand into way with `way.append(mc.position_ahead(0))`, " +
+        "walk, put ahead into seen and break. If no side was new, go back: `mc.look_at(way.pop())` and walk 1.",
+      solution: "seen = [mc.position_ahead(0)]\nway = []\nwhile True:\n    moved = False\n    for side in range(4):\n        ahead = mc.position_ahead(1)\n" +
+        "        if mc.block_at(ahead).is_air and ahead not in seen:\n            way.append(mc.position_ahead(0))\n            mc.walk_forward(1)\n" +
+        "            seen.append(ahead)\n            moved = True\n            break\n        mc.turn_right()\n" +
+        "    if not moved:\n        mc.look_at(way.pop())\n        mc.walk_forward(1)",
+      make: loops,
+      stop: true,
     },
   ];
   /* stop: the run ends by itself on the gold block, so the program may be a while True loop.
@@ -222,32 +318,36 @@
 
   function tile(map, x, y) {
     var row = map[y];
-    return row && x >= 0 && x < row.length ? row.charAt(x) : "";
+    return row && x >= 0 && x < row.length ? row[x] : "";
   }
 
-  /* The name of the block at a spot. up = 0 is where the player's feet are. */
-  function blockName(map, x, y, up) {
-    var kind = tile(map, x, y);
+  /* The name of the block of one kind of square. up = 0 is where the player's feet are. */
+  function nameOf(kind, up) {
     if (kind === "" || kind === "#") { return up <= 1 ? "stone" : "air"; }
+    if (kind === "D" || kind === "O") { return up < 0 ? "stone" : up <= 1 ? "iron_door" : "air"; }
     if (up >= 0) { return "air"; }
     return up === -1 ? FLOORS[kind] : "stone";
   }
+  function blockName(map, x, y, up) { return nameOf(tile(map, x, y), up); }
+  function copy(thing) { return { x: thing.x, y: thing.y, item: thing.item }; }
 
   /* Run a program on a map. `run` is the playground's run(text, host). The answer lists
      every step and turn, and how it ended:
-     "gold", "bump", "lava", "end" (over, but not there), "chat" (there, wrong number), "problem". */
+     "gold" (solved), "bump", "lava", "end" (over, but not there), "chat" (there, wrong number), "problem". */
   function simulate(run, level, made, text) {
-    var map = made.map, player = { x: made.start.x, y: made.start.y, direction: made.start.direction };
+    var map = made.map.map(function (row) { return row.split(""); });
+    var player = { x: made.start.x, y: made.start.y, direction: made.start.direction };
     var actions = [], outcome = null, tools = null;
+    var items = (made.items || []).map(copy), open = false, built = [];
     // The chicken: it moves after every second step of the player, mostly away from the player.
     var critter = made.chicken ? { x: made.chicken.x, y: made.chicken.y } : null, flee = random(made.seed || 1), stepped = 0;
     function chickenMoves() {
       var away = Math.abs(critter.x - player.x) + Math.abs(critter.y - player.y);
-      var open = MOVES.map(function (way) { return { x: critter.x + way[0], y: critter.y + way[1] }; }).filter(function (spot) {
+      var free = MOVES.map(function (way) { return { x: critter.x + way[0], y: critter.y + way[1] }; }).filter(function (spot) {
         return tile(map, spot.x, spot.y) === "." && !(spot.x === player.x && spot.y === player.y);
       });
-      var farther = open.filter(function (spot) { return Math.abs(spot.x - player.x) + Math.abs(spot.y - player.y) > away; });
-      var pick = farther.length && flee() < 0.7 ? farther : open;
+      var farther = free.filter(function (spot) { return Math.abs(spot.x - player.x) + Math.abs(spot.y - player.y) > away; });
+      var pick = farther.length && flee() < 0.7 ? farther : free;
       if (pick.length) { critter = pick[Math.floor(flee() * pick.length)]; }
     }
     function stop(how) { outcome = how; throw { walkStop: true }; }
@@ -264,7 +364,20 @@
       action.line = line;
       action.names = variables();
       if (critter) { action.chicken = { x: critter.x, y: critter.y }; }
+      if (made.items) { action.items = items.map(copy); }
+      if (made.door) { action.open = open; }
+      if (level.build) { action.built = built.slice(); }
       actions.push(action);
+    }
+    function far(spot) { return (spot.x - player.x) * (spot.x - player.x) + (spot.y - player.y) * (spot.y - player.y); }
+    function nearest(list) {                              // the closest one; of two equally close ones the first
+      var best = null;
+      list.forEach(function (one) { if (!best || far(one) < far(best)) { best = one; } });
+      return best;
+    }
+    function blockAt(x, y, up) {
+      var block = nameOf(tile(map, x, y), up);
+      return { isBlock: true, name: block, id: "minecraft:" + block, is_air: block === "air", position: { spot: true, r: x, f: y, u: up } };
     }
     var host = {
       command: function (name, given, line) {
@@ -272,12 +385,12 @@
         var values, way;
         if (name === "walk_forward") {
           values = tools.take(given, ["blocks"], name, line);
-          var far = "blocks" in values ? tools.whole(values.blocks, "mc.walk_forward", line) : 1;
-          if (far < 0) { throw new tools.Problem(line, "mc.walk_forward needs 0 or more. To go back, turn around first."); }
-          for (var walked = 0; walked < far; walked += 1) {
+          var count = "blocks" in values ? tools.whole(values.blocks, "mc.walk_forward", line) : 1;
+          if (count < 0) { throw new tools.Problem(line, "mc.walk_forward needs 0 or more. To go back, turn around first."); }
+          for (var walked = 0; walked < count; walked += 1) {
             var x = player.x + MOVES[player.direction][0], y = player.y + MOVES[player.direction][1], kind = tile(map, x, y);
-            if (kind === "" || kind === "#" || kind === "~") {
-              add({ bump: kind === "" ? "the edge of the map" : kind === "~" ? "the water" : "a stone block" }, line);
+            if (kind === "" || kind === "#" || kind === "~" || kind === "D") {
+              add({ bump: kind === "" ? "the edge of the map" : kind === "~" ? "the water" : kind === "D" ? "the locked door" : "a stone block" }, line);
               stop("bump");
             }
             player.x = x; player.y = y;
@@ -286,6 +399,11 @@
               if (critter.x !== x || critter.y !== y) { if (stepped % 2 === 0) { chickenMoves(); } }
               if (critter.x === x && critter.y === y) { add({ step: true }, line); stop("gold"); }
             }
+            items.slice().forEach(function (item) {       // walking over an item picks it up
+              if (item.x !== x || item.y !== y) { return; }
+              items.splice(items.indexOf(item), 1);
+              if (item.item === "trial_key" && made.door) { open = true; map[made.door.y][made.door.x] = "O"; }
+            });
             add({ step: true }, line);
             if (kind === "L") { stop("lava"); }
             if (kind === "G" && level.stop) { stop("gold"); }
@@ -313,23 +431,40 @@
           if (!values.position || !values.position.spot) {
             throw new tools.Problem(line, "mc.block_at needs a spot, like this: mc.block_at(mc.position_ahead(1))");
           }
-          var block = blockName(map, values.position.r, values.position.f, values.position.u);
-          return { isBlock: true, name: block, id: "minecraft:" + block, is_air: block === "air" };
+          return blockAt(values.position.r, values.position.f, values.position.u);
         }
         if (name === "nearest_entity") {
           values = tools.take(given, ["entity_type", "radius"], name, line);
           var wanted = "entity_type" in values ? values.entity_type : null;
           if (wanted !== null && typeof wanted !== "string") { throw new tools.Problem(line, "mc.nearest_entity needs a name in quotes, like this: mc.nearest_entity(\"chicken\")"); }
-          if (!critter || (wanted !== null && wanted.replace(/^minecraft:/, "") !== "chicken")) { return null; }
-          return { isEntity: true, name: "chicken", type: "minecraft:chicken", position: { spot: true, r: critter.x, f: critter.y, u: 0 } };
+          if (wanted !== null) { wanted = wanted.replace(/^minecraft:/, ""); }
+          var all = [];
+          if (critter && (wanted === null || wanted === "chicken")) { all.push({ x: critter.x, y: critter.y, name: "chicken" }); }
+          if (wanted === null || wanted === "item") { items.forEach(function (item) { all.push({ x: item.x, y: item.y, name: "item", item: item.item }); }); }
+          var found = nearest(all);
+          return found ? { isEntity: true, name: found.name, type: "minecraft:" + found.name, item: found.item || "",
+            position: { spot: true, r: found.x, f: found.y, u: 0 } } : null;
+        }
+        if (name === "nearest_block") {
+          values = tools.take(given, ["block_id", "radius"], name, line);
+          if (typeof values.block_id !== "string") { throw new tools.Problem(line, "mc.nearest_block needs a block name in quotes, like this: mc.nearest_block(\"gold_block\")"); }
+          var block = values.block_id.replace(/^minecraft:/, ""), spots = [];
+          map.forEach(function (row, my) {
+            row.forEach(function (kind, mx) {
+              [0, -1].forEach(function (level) { if (kind !== "#" && nameOf(kind, level) === block) { spots.push({ x: mx, y: my, up: level }); } });
+            });
+          });
+          var close = nearest(spots);
+          return close ? blockAt(close.x, close.y, close.up) : null;
         }
         if (name === "look_at") {
           values = tools.take(given, ["x"], name, line);
-          var target = values.x && values.x.isEntity ? values.x.position : values.x;
+          var target = values.x && (values.x.isEntity || values.x.isBlock) ? values.x.position : values.x;
           if (!target || !target.spot) {
             throw new tools.Problem(line, target === null && "x" in values
-              ? "mc.look_at got None: nothing was found. On this map lives a \"chicken\"."
-              : "mc.look_at needs an animal or a spot, like this: mc.look_at(chicken)");
+              ? "mc.look_at got None: nothing was found. " + (level.collect ? "No item is left. End the loop when mc.nearest_entity gives None."
+                : critter ? "On this map lives a \"chicken\"." : "Is the name right?")
+              : "mc.look_at needs an animal, a block or a spot, like this: mc.look_at(chicken)");
           }
           var dx = target.r - player.x, dy = target.f - player.y, facing = player.direction;
           if (dx || dy) { facing = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0); }
@@ -338,24 +473,35 @@
           add({ turn: quarter === 3 ? -1 : quarter, look: true }, line);
           return null;
         }
+        if ((name === "create_block" || name === "place_block") && level.build) {
+          values = tools.take(given, ["spot", "block", "replace"], name, line);
+          if (!values.spot || !values.spot.spot) { throw new tools.Problem(line, "mc." + name + " needs a spot, like this: mc." + name + "(mc.position_ahead(1, up=-1), block=\"oak_planks\")"); }
+          var into = tile(map, values.spot.r, values.spot.f);
+          if (values.spot.u !== -1) { throw new tools.Problem(line, "On this map blocks go into the floor. The floor ahead is mc.position_ahead(1, up=-1)."); }
+          if (into === "~") { map[values.spot.f][values.spot.r] = "P"; built.push(values.spot.r + "," + values.spot.f); }
+          else if (into !== "." && into !== "P") { throw new tools.Problem(line, "No block can go there. Put blocks where the water is."); }
+          add({ place: true }, line);
+          return null;
+        }
         if (name === "chat") {
           var words = given.list.map(tools.show).join(" ");
           tools.say(words);
           add({ say: words }, line);
           return null;
         }
-        throw new tools.Problem(line, "On this map I know mc.walk_forward, mc.turn_left, mc.turn_right, mc.turn_around, " +
-          "mc.position_ahead, mc.block_at" + (critter ? ", mc.nearest_entity, mc.look_at" : "") + " and mc.chat, not mc." + name + ".");
+        throw new tools.Problem(line, "On this map I know mc.walk_forward, mc.turn_left, mc.turn_right, mc.turn_around, mc.position_ahead, mc.block_at, " +
+          "mc.nearest_entity, mc.nearest_block, mc.look_at" + (level.build ? ", mc.create_block" : "") + " and mc.chat, not mc." + name + ".");
       },
     };
     var result = run(text, host), said = result.said || [];
     if (result.problem) { outcome = "problem"; }
     if (!outcome) {
-      if (level.catch || tile(map, player.x, player.y) !== "G") { outcome = "end"; }
+      if (level.collect) { outcome = items.length ? "end" : "gold"; }
+      else if (level.catch || tile(map, player.x, player.y) !== "G") { outcome = "end"; }
       else if (level.say && said[said.length - 1] !== String(made.count)) { outcome = "chat"; }
       else { outcome = "gold"; }
     }
-    return { names: variables(), actions: actions, outcome: outcome, problem: result.problem, said: said, player: player };
+    return { names: variables(), actions: actions, outcome: outcome, problem: result.problem, said: said, player: player, left: items.length };
   }
 
   var api = {

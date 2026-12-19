@@ -19,7 +19,7 @@ from minecraft_remote.models import Block, Entity, Position
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "docs" / "assets" / "js"
 MOVES = [(0, -1), (1, 0), (0, 1), (-1, 0)]
-FLOORS = {".": "grass_block", "G": "gold_block", "E": "emerald_block", "L": "lava"}
+FLOORS = {".": "grass_block", "G": "gold_block", "E": "emerald_block", "L": "lava", "~": "water", "P": "oak_planks"}
 HEAD = "from minecraft_remote.easy import mc\n\n"
 
 NODE = """
@@ -28,7 +28,7 @@ const programs = JSON.parse(process.argv[2]);
 const out = [];
 for (const level of ex.LEVELS) {
   for (let seed = 1; seed <= Number(process.argv[3]); seed += 1) {
-    const made = ex.make(level, seed), row = { id: level.id, seed, map: made.map, start: made.start, count: made.count, chicken: made.chicken || null, catch: Boolean(level.catch), say: Boolean(level.say), stop: Boolean(level.stop), runs: {} };
+    const made = ex.make(level, seed), row = { id: level.id, seed, map: made.map, start: made.start, count: made.count, chicken: made.chicken || null, catch: Boolean(level.catch), items: made.items || [], door: made.door || null, collect: Boolean(level.collect), build: Boolean(level.build), say: Boolean(level.say), stop: Boolean(level.stop), runs: {} };
     const texts = Object.assign({ solution: level.solution }, programs[level.id] || {}, programs['*'] || {});
     for (const name of Object.keys(texts)) {
       const result = ex.simulate(pg.run, level, made, %s + texts[name]);
@@ -54,7 +54,9 @@ class PretendExplorer:
     """What the library does on such a map, as far as these programs use it."""
 
     def __init__(self, row: dict) -> None:
-        self.map = row["map"]
+        self.map = [list(line) for line in row["map"]]
+        self.items = [dict(item) for item in row["items"]]
+        self.door, self.build = row["door"], row["build"]
         self.x, self.y, self.direction = row["start"]["x"], row["start"]["y"], row["start"]["direction"]
         self.stop_on_gold = row["stop"]
         self.said: list[str] = []
@@ -69,7 +71,7 @@ class PretendExplorer:
         for _ in range(blocks):
             x, y = self.x + MOVES[self.direction][0], self.y + MOVES[self.direction][1]
             kind = self.tile(x, y)
-            if kind in ("", "#"):
+            if kind in ("", "#", "~", "D"):
                 self.outcome = "bump"
                 raise Stop
             self.x, self.y = x, y
@@ -79,6 +81,10 @@ class PretendExplorer:
                 if (self.chicken["x"], self.chicken["y"]) == (x, y):
                     self.outcome = "gold"
                     raise Stop
+            for item in [item for item in self.items if (item["x"], item["y"]) == (x, y)]:
+                self.items.remove(item)
+                if item["item"] == "trial_key" and self.door:
+                    self.map[self.door["y"]][self.door["x"]] = "O"
             if kind == "L":
                 self.outcome = "lava"
                 raise Stop
@@ -96,23 +102,49 @@ class PretendExplorer:
         ahead, side = MOVES[self.direction], MOVES[(self.direction + 1) % 4]
         return Position(self.x + ahead[0] * forward + side[0] * right, up, self.y + ahead[1] * forward + side[1] * right)
 
-    def block_at(self, position: Position) -> Block:
-        kind, up = self.tile(position.x, position.z), position.y
+    def name_of(self, kind: str, up: int) -> str:
         if kind in ("", "#"):
-            name = "stone" if up <= 1 else "air"
-        elif up >= 0:
-            name = "air"
-        else:
-            name = FLOORS[kind] if up == -1 else "stone"
-        return Block({"id": "minecraft:" + name, "air": name == "air", "x": position.x, "y": position.y, "z": position.z})
+            return "stone" if up <= 1 else "air"
+        if kind in ("D", "O"):
+            return "stone" if up < 0 else "iron_door" if up <= 1 else "air"
+        if up >= 0:
+            return "air"
+        return FLOORS[kind] if up == -1 else "stone"
+
+    def block(self, x: int, y: int, up: int) -> Block:
+        name = self.name_of(self.tile(x, y), up)
+        return Block({"id": "minecraft:" + name, "air": name == "air", "x": x, "y": up, "z": y})
+
+    def block_at(self, position: Position) -> Block:
+        return self.block(int(position.x), int(position.z), int(position.y))
+
+    def far(self, x: int, y: int) -> int:
+        return (x - self.x) ** 2 + (y - self.y) ** 2
+
+    def nearest_block(self, block_id: str) -> Block | None:
+        spots = [(x, y, up) for y, line in enumerate(self.map) for x, kind in enumerate(line) for up in (0, -1)
+                 if kind != "#" and self.name_of(kind, up) == block_id]
+        if not spots:
+            return None
+        return self.block(*min(spots, key=lambda spot: self.far(spot[0], spot[1])))
+
+    def create_block(self, spot: Position, block: str = "stone") -> None:
+        assert self.build and spot.y == -1
+        if self.tile(int(spot.x), int(spot.z)) == "~":
+            self.map[int(spot.z)][int(spot.x)] = "P"
 
     def nearest_entity(self, entity_type: str | None = None) -> Entity | None:
-        if not self.chicken or entity_type not in (None, "chicken", "minecraft:chicken"):
+        found = []
+        if self.chicken and entity_type in (None, "chicken"):
+            found.append({"type": "minecraft:chicken", "position": {"x": self.chicken["x"], "y": 0, "z": self.chicken["y"]}})
+        if entity_type in (None, "item"):
+            found += [{"type": "minecraft:item", "item": "minecraft:" + item["item"], "position": {"x": item["x"], "y": 0, "z": item["y"]}} for item in self.items]
+        if not found:
             return None
-        return Entity({"type": "minecraft:chicken", "position": {"x": self.chicken["x"], "y": 0, "z": self.chicken["y"]}})
+        return Entity(min(found, key=lambda one: self.far(one["position"]["x"], one["position"]["z"])))
 
-    def look_at(self, target: Entity | Position) -> None:
-        spot = target.position if isinstance(target, Entity) else target
+    def look_at(self, target: Entity | Block | Position) -> None:
+        spot = target.position if isinstance(target, (Entity, Block)) else target
         dx, dy = spot.x - self.x, spot.z - self.y
         if dx or dy:
             self.direction = (1 if dx > 0 else 3) if abs(dx) >= abs(dy) else (2 if dy > 0 else 0)
@@ -136,6 +168,12 @@ class WalkExplorerTest(unittest.TestCase):
                                           "    elif mc.block_at(mc.position_ahead(1)).is_air:\n        mc.walk_forward(1)\n    else:\n        mc.turn_left()"},
             "explore-chicken": {"once": "chicken = mc.nearest_entity(\"chicken\")\nmc.look_at(chicken)\nwhile mc.block_at(mc.position_ahead(1)).is_air:\n    mc.walk_forward(1)",
                                 "cow": "mc.look_at(mc.nearest_entity(\"cow\"))"},
+            "explore-collect": {"one": "emerald = mc.nearest_entity(\"item\")\nfor step in range(6):\n    mc.look_at(emerald)\n    mc.walk_forward(1)\n    emerald = mc.nearest_entity(\"item\")",
+                                "forever": "while True:\n    mc.look_at(mc.nearest_entity(\"item\"))\n    mc.walk_forward(1)"},
+            "explore-key": {"nokey": "door = mc.nearest_block(\"iron_door\")\nwhile True:\n    mc.look_at(door)\n    mc.walk_forward(1)"},
+            "explore-bridge": {"dry": "while True:\n    mc.walk_forward(1)"},
+            "explore-loops": {"hand": "while True:\n    if mc.block_at(mc.position_ahead(0, right=1)).is_air:\n        mc.turn_right()\n        mc.walk_forward(1)\n"
+                                      "    elif mc.block_at(mc.position_ahead(1)).is_air:\n        mc.walk_forward(1)\n    else:\n        mc.turn_left()"},
             "explore-emeralds": {"silent": "while mc.block_at(mc.position_ahead(1)).is_air:\n    mc.walk_forward(1)"},
             "*": {
                 "endless": "while True:\n    mc.turn_left()",
@@ -146,10 +184,10 @@ class WalkExplorerTest(unittest.TestCase):
         done = subprocess.run(["node", "-e", NODE, str(JS), json.dumps(programs), "60"], capture_output=True, text=True, check=True)
         cls.rows = json.loads(done.stdout)
 
-    def test_there_are_eight_levels_with_many_maps(self) -> None:
-        self.assertEqual(len({row["id"] for row in self.rows}), 8)
+    def test_there_are_twelve_levels_with_many_maps(self) -> None:
+        self.assertEqual(len({row["id"] for row in self.rows}), 12)
         for level in {row["id"] for row in self.rows}:
-            maps = {"\n".join(row["map"]) + json.dumps([row["start"], row["chicken"]]) for row in self.rows if row["id"] == level}
+            maps = {"\n".join(row["map"]) + json.dumps([row["start"], row["chicken"], row["items"]]) for row in self.rows if row["id"] == level}
             self.assertGreater(len(maps), 5, level)
 
     def test_every_solution_reaches_the_gold_block_on_every_map(self) -> None:
@@ -167,7 +205,9 @@ class WalkExplorerTest(unittest.TestCase):
             label = (row["id"], row["seed"])
             self.assertEqual((mc.x, mc.y, mc.direction), (page["player"]["x"], page["player"]["y"], page["player"]["direction"]), label)
             self.assertEqual(mc.said, page["said"], label)
-            if row["catch"]:
+            if row["collect"]:
+                self.assertEqual(mc.items, [], label)
+            elif row["catch"]:
                 self.assertEqual(mc.outcome, "gold", label)
                 self.assertIsNotNone(mc.chicken)
             else:
@@ -194,6 +234,14 @@ class WalkExplorerTest(unittest.TestCase):
                 self.assertEqual(runs["blind"]["outcome"], "lava", row["seed"])
             if row["id"] == "explore-lavamaze":
                 self.assertEqual(runs["blind"]["outcome"], "lava", row["seed"])
+            if row["id"] == "explore-collect":
+                self.assertIn("No item is left", runs["forever"]["problem"], row["seed"])
+            if row["id"] == "explore-key":
+                self.assertIn(runs["nokey"]["outcome"], ("bump", "gold"), row["seed"])  # gold only when the key lies on the way
+            if row["id"] == "explore-bridge":
+                self.assertEqual(runs["dry"]["outcome"], "bump", row["seed"])
+            if row["id"] == "explore-loops":
+                self.assertNotEqual(runs["hand"]["outcome"], "gold", row["seed"])
             if row["id"] == "explore-chicken":
                 self.assertIn("None", runs["cow"]["problem"])
             if row["id"] == "explore-emeralds":
@@ -214,6 +262,20 @@ class WalkExplorerTest(unittest.TestCase):
         done = subprocess.run(["node", "-e", HIDDEN, str(JS)], capture_output=True, text=True, check=True)
         self.assertEqual(json.loads(done.stdout), [])
 
+    def test_every_example_of_the_lookup_runs(self) -> None:
+        done = subprocess.run(["node", "-e", LOOKUP, str(JS)], capture_output=True, text=True, check=True)
+        count, failed = json.loads(done.stdout)
+        self.assertGreater(count, 20)
+        self.assertEqual(failed, [])
+
+
+LOOKUP = """
+const fs = require('fs'), pg = require(process.argv[1] + '/playground.js');
+const found = /var LOOKUP = (\\[[\\s\\S]*?\\n    \\]);/.exec(fs.readFileSync(process.argv[1] + '/playground.js', 'utf8'));
+const entries = eval(found[1]);
+const failed = entries.filter(entry => pg.run(%s + entry[2]).problem).map(entry => entry[0]);
+console.log(JSON.stringify([entries.length, failed]));
+""" % json.dumps(HEAD)
 
 HIDDEN = """
 const pg = require(process.argv[1] + '/playground.js'), ex = require(process.argv[1] + '/walk-explorer.js');

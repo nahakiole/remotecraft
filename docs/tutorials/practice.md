@@ -169,9 +169,11 @@ the program build the right picture.
 ## Walk to the gold block
 
 Type a real Python program that walks your player to the gold block. The
-first maps need only a few commands. The later ones need loops. The last eight
+first maps need only a few commands. The later ones need loops. The last twelve
 are explorer maps: they are new every time, so your program has to look around.
-On the very last one there is no gold block: you catch a chicken that runs away.
+On some of them there is more to do than walking: catch a chicken that runs
+away, collect emeralds, fetch a key for a locked door, or build a bridge over
+water. The very last one is a maze that goes in circles.
 
 <div id="cp-walk">
 <noscript>This page needs JavaScript to show the exercises.</noscript>
@@ -221,7 +223,12 @@ blocks around your player and decide what to do.
 | `mc.position_ahead(1, up=-1)` | The floor of the square ahead. |
 | `mc.block_at(spot)` | The block at that spot. |
 | `mc.nearest_entity("chicken")` | The closest chicken, on the chicken map. It has a `.position`. |
-| `mc.look_at(chicken)` | Turns your player to an animal or a spot. On the map it turns to the nearest of the four sides. |
+| `mc.nearest_entity("item")` | The closest thing lying on the floor: an emerald or the key. `None` when nothing is left. |
+| `mc.nearest_block("iron_door")` | The closest block with that name. It has a `.position`. |
+| `mc.position_ahead(0)` | The square your player stands on. |
+| `mc.create_block(spot, block="oak_planks")` | On the bridge map: puts a block into the floor, over the water. |
+| `seen.append(spot)`, `way.pop()` | Puts a value at the end of a list, and takes the last one out again. |
+| `mc.look_at(chicken)` | Turns your player to an animal, a block or a spot. On the map it turns to the nearest of the four sides. |
 | `block.is_air` | `True` when nothing is there, so you can walk in. |
 | `block.name` | The name of the block, like `"lava"` or `"emerald_block"`. |
 | `while test:` | Repeats the lines below it as long as the test is true. |
@@ -287,6 +294,11 @@ Or pick a numbered challenge and build what it shows.
 </div>
 
 ### Good to know
+
+**Look it up** under the editor is a list of the commands, each with a piece
+of code that works. Type a word like `sphere`, `loop` or `remove` to search
+it. **Copy** copies the code, and **Add to my program** puts it at the end of
+your program.
 
 In **Free play** there is no task and nothing to solve. Change a number,
 look at the picture, change it again.

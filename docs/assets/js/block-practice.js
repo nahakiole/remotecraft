@@ -65,6 +65,7 @@
 
   /* Colour one line of Python: strings, comments, numbers and keywords. */
   function colourLine(line) {
+    if (window.MinecraftRemoteEditor && window.MinecraftRemoteEditor.paint) { return window.MinecraftRemoteEditor.paint(line); }   // the same colours as in the editors
     var parts = line.split(/("[^"]*")/);
     return parts.map(function (part, index) {
       if (index % 2 === 1) { return '<span class="bp-string">' + escapeHtml(part) + "</span>"; }

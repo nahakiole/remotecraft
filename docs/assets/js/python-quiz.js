@@ -70,6 +70,7 @@
   }
 
   function colour(code) {
+    if (window.MinecraftRemoteEditor && window.MinecraftRemoteEditor.paint) { return window.MinecraftRemoteEditor.paint(code); }   // the same colours as in the editors
     return code.split("\n").map(function (line) {
       var hash = line.indexOf("#");
       if (hash !== -1 && line.slice(0, hash).split('"').length % 2 === 1) {

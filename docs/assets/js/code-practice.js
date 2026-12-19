@@ -515,15 +515,17 @@
     window.MinecraftRemoteEditor.colour(area);
     window.MinecraftRemoteEditor.complete(area, {
       commands: [{ name: "walk_forward", note: "(squares)" }, { name: "turn_left", end: "()" }, { name: "turn_right", end: "()" }, { name: "turn_around", end: "()" }]
-        .concat(level.explore ? [{ name: "position_ahead", note: "(squares, up=0, right=0)" }, { name: "block_at", note: "(spot)" }, { name: "chat", note: "(text)" }] : []),
-      members: level.explore ? [{ name: "is_air" }, { name: "name" }] : [],
+        .concat(level.explore ? [{ name: "position_ahead", note: "(squares, up=0, right=0)" }, { name: "block_at", note: "(spot)" }, { name: "chat", note: "(text)" }] : [])
+        .concat(level.catch ? [{ name: "nearest_entity", note: "(\"chicken\")" }, { name: "look_at", note: "(animal or spot)" }] : []),
+      members: level.explore ? [{ name: "is_air" }, { name: "name" }].concat(level.catch ? [{ name: "position" }] : [{ name: "down" }]) : [],
       blocks: level.explore ? ["gold_block", "emerald_block", "lava", "grass_block", "stone"] : null,
       words: level.explore ? ["up=", "right="] : []
     });
     var player, timer = null, activeLine = 0, trail = {};
     /* An explorer map is made new again and again, so `made` holds the map of this run. */
     var explorer = level.explore ? window.WALK_EXPLORER : null, made = level, round = 0;
-    function fresh() { if (explorer) { made = explorer.make(level, Math.floor(Math.random() * 2147483647)); } }
+    var critter = null, hidden = false;                  // the chicken; and: this map is one the program fails on
+    function fresh() { if (explorer) { made = explorer.make(level, Math.floor(Math.random() * 2147483647)); hidden = false; } }
     fresh();
     editor.appendChild(gutter); editor.appendChild(area);
     parts.left.appendChild(task); parts.left.appendChild(editor); parts.left.appendChild(inserts);
@@ -536,6 +538,7 @@
       if (typeof running === "function" && stopButton) { running(false); }
       player = { x: made.start.x, y: made.start.y, direction: made.start.direction, bumped: false };
       trail = {}; activeLine = 0;
+      critter = made.chicken || null;
     }
 
     function drawMap() {
@@ -545,6 +548,7 @@
         row.split("").forEach(function (kind, x) {
           var cell = element("span", "cp-tile cp-tile--" + ({ "#": "stone", "~": "water", "G": "gold", "E": "emerald", "L": "lava" }[kind] || "grass"));
           if (trail[x + "," + y]) { cell.classList.add("cp-tile--trail"); }
+          if (critter && critter.x === x && critter.y === y) { cell.classList.add("cp-tile--chicken"); cell.title = "The chicken"; }
           if (player.x === x && player.y === y) {
             cell.classList.add("cp-tile--player");
             if (player.bumped) { cell.classList.add("cp-tile--bump"); }
@@ -582,6 +586,12 @@
     function runExplore(first) {
       if (first) { round = 0; }
       if (debug) { debugOff(); }
+      if (first) {
+        // Three maps are shown. But first the program is tried on many more: if it fails
+        // on one of them, that map is shown, so a lucky program does not pass.
+        var bad = explorer.failing(window.MinecraftRemotePython.run, level, area.value, 60);
+        if (bad) { made = bad; hidden = true; } else if (hidden) { fresh(); }
+      }
       reset();
       save(store, { code: area.value });
       var result = explorer.simulate(window.MinecraftRemotePython.run, level, made, area.value);
@@ -594,6 +604,7 @@
         if (at >= result.actions.length) { exploreEnd(result); return; }
         var action = result.actions[at++];
         activeLine = action.line;
+        if (action.chicken) { critter = action.chicken; }
         if (action.turn) {
           player.direction = ((player.direction + action.turn) % 4 + 4) % 4;
         } else if (action.step) {
@@ -609,6 +620,8 @@
 
     function exploreEnd(result) {
       var last = result.actions[result.actions.length - 1] || { line: 0 }, how = result.outcome;
+      var luck = hidden && how !== "problem" && how !== "gold" ? "Your program does not work on every map. Here is one. " : "";
+      if (luck) { var plain = say; say = function (node, text, kind) { say = plain; plain(node, kind === "try" ? luck + text : text, kind); }; }
       activeLine = how === "problem" ? result.problem.line : how === "bump" || how === "lava" ? last.line : 0;
       if (how === "problem") {
         say(message, (result.problem.line ? "Line " + result.problem.line + ": " : "") + result.problem.text, "try");
@@ -618,7 +631,8 @@
         player.bumped = true;
         say(message, "Ouch! Line " + last.line + " steps into the lava. Look at the floor first, then walk.", "try");
       } else if (how === "end") {
-        say(message, result.actions.length ? "The program is over, but your player is not on the gold block yet."
+        say(message, level.catch ? "The program is over, but the chicken is still free. Ask where it is after every step."
+          : result.actions.length ? "The program is over, but your player is not on the gold block yet."
           : "The program has no commands that move your player yet.", "try");
       } else if (how === "chat") {
         var words = result.said.length ? "it says " + result.said[result.said.length - 1] : "it says nothing";
@@ -706,7 +720,9 @@
         "\n" + (lastLine.indexOf("import mc") !== -1 ? "\n" : "") + indent + text + "\n");
     }
 
-    (explorer
+    (level.catch
+      ? [["mc.walk_forward(1)", "walk"], ["while True:", "while True"], ["chicken = mc.nearest_entity(\"chicken\")", "find the chicken"], ["mc.look_at(chicken)", "look at it"]]
+      : explorer
       ? [["mc.walk_forward(1)", "walk"], ["mc.turn_left()", "turn left"], ["mc.turn_right()", "turn right"],
          ["while mc.block_at(mc.position_ahead(1)).is_air:", "while ahead is free"], ["if mc.block_at(mc.position_ahead(1)).is_air:", "if ahead is free"]]
       : [["mc.walk_forward(1)", "walk"], ["mc.walk_forward(2)", "2"], ["mc.walk_forward(3)", "3"], ["mc.walk_forward(4)", "4"], ["mc.walk_forward(5)", "5"],
@@ -840,9 +856,10 @@
     function debugGo(step) {
       debug.at = Math.max(0, Math.min(debug.total, step));
       player = { x: made.start.x, y: made.start.y, direction: made.start.direction, bumped: false };
-      trail = {};
+      trail = {}; critter = made.chicken || null;
       for (var index = 0; index < debug.at; index += 1) {
         var action = debug.list[index];
+        if (action.chicken) { critter = action.chicken; }
         if (action.turn) { player.direction = ((player.direction + action.turn) % 4 + 4) % 4; }
         else if (action.bump || (debug.bump && index === debug.total - 1)) { player.bumped = true; }
         else if (action.step) { trail[player.x + "," + player.y] = true; player.x += MOVES[player.direction][0]; player.y += MOVES[player.direction][1]; }
@@ -855,6 +872,8 @@
         else if (debug.outcome === "bump") { end = "Bump! Line " + last.line + " walks into " + last.bump + "."; }
         else if (debug.outcome === "lava") { player.bumped = true; end = "Ouch! Line " + last.line + " steps into the lava."; }
         else if (debug.outcome === "chat") { end = "Your player is on the gold block, but the chat does not say the right number yet."; }
+        else if (level.catch && debug.outcome === "gold") { end = "You have the chicken. Press Run my program to solve the map."; }
+        else if (level.catch) { end = "The program is over, but the chicken is still free."; }
         else if (onGold) { end = "Your player is on the gold block. Press Run my program to solve the map."; }
         else { end = "The program is over, but your player is not on the gold block yet."; }
       }

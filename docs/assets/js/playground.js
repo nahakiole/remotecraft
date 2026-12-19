@@ -79,6 +79,7 @@
     }
     if (value && value.spot) { return "spot(right=" + value.r + ", forward=" + value.f + ", up=" + value.u + ")"; }
     if (value && value.isBlock) { return value.name; }
+    if (value && value.isEntity) { return value.name; }
     if (value && value.func) { return "<function " + value.name + ">"; }
     return String(value);
   }
@@ -89,6 +90,7 @@
     if (typeof value === "string") { return "a text"; }
     if (Array.isArray(value)) { return "a list"; }
     if (value && value.isBlock) { return "a block"; }
+    if (value && value.isEntity) { return "an animal"; }
     if (value && value.func) { return "a function"; }
     return "a spot";
   }
@@ -246,6 +248,12 @@
         if (name === "is_air" || name === "name" || name === "id") { return value[name]; }
         throw new Problem(line, "A block has .is_air, .name and .id, not ." + name + ".");
       }
+      if (value && value.isEntity) {                     // what mc.nearest_entity( ) gives back
+        if (peek("(")) { throw new Problem(line, "." + name + " has no brackets. Write it like this: chicken." + name); }
+        if (name === "position" || name === "name" || name === "type") { return value[name]; }
+        throw new Problem(line, "An animal has .position, .name and .type, not ." + name + ".");
+      }
+      if (value === null) { throw new Problem(line, "This is None: nothing was found, so it has no ." + name + "."); }
       if (!value || !value.spot) { throw new Problem(line, "Only a spot has ." + name + ". Make a spot with mc.position_ahead(2) first."); }
       if (!peek("(")) {
         if (name === "x") { return -value.r; }

@@ -14,7 +14,7 @@ import subprocess
 import unittest
 from pathlib import Path
 
-from minecraft_remote.models import Block, Position
+from minecraft_remote.models import Block, Entity, Position
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "docs" / "assets" / "js"
@@ -28,19 +28,22 @@ const programs = JSON.parse(process.argv[2]);
 const out = [];
 for (const level of ex.LEVELS) {
   for (let seed = 1; seed <= Number(process.argv[3]); seed += 1) {
-    const made = ex.make(level, seed), row = { id: level.id, seed, map: made.map, start: made.start, count: made.count, say: Boolean(level.say), stop: Boolean(level.stop), runs: {} };
+    const made = ex.make(level, seed), row = { id: level.id, seed, map: made.map, start: made.start, count: made.count, chicken: made.chicken || null, catch: Boolean(level.catch), say: Boolean(level.say), stop: Boolean(level.stop), runs: {} };
     const texts = Object.assign({ solution: level.solution }, programs[level.id] || {}, programs['*'] || {});
     for (const name of Object.keys(texts)) {
       const result = ex.simulate(pg.run, level, made, %s + texts[name]);
+      if (name === 'solution') { row.trace = result.actions.filter(a => a.step).map(a => a.chicken || null); }
       row.runs[name] = { outcome: result.outcome, player: result.player, said: result.said, steps: result.actions.length,
                          problem: result.problem ? result.problem.text : null };
     }
     row.solution = level.solution;
+    row.lucky = {};
+    for (const name of Object.keys(programs[level.id] || {})) { row.lucky[name] = ex.failing(pg.run, level, %s + programs[level.id][name], 60) !== null; }
     out.push(row);
   }
 }
 console.log(JSON.stringify(out));
-""" % json.dumps(HEAD)
+""" % (json.dumps(HEAD), json.dumps(HEAD))
 
 
 class Stop(Exception):
@@ -56,6 +59,8 @@ class PretendExplorer:
         self.stop_on_gold = row["stop"]
         self.said: list[str] = []
         self.outcome: str | None = None
+        # The chicken moves as the page moved it: its spot after each step of the player.
+        self.chicken, self.trace, self.steps = row.get("chicken"), row.get("trace") or [], 0
 
     def tile(self, x: int, y: int) -> str:
         return self.map[y][x] if 0 <= y < len(self.map) and 0 <= x < len(self.map[y]) else ""
@@ -68,6 +73,12 @@ class PretendExplorer:
                 self.outcome = "bump"
                 raise Stop
             self.x, self.y = x, y
+            if self.chicken:
+                self.chicken = self.trace[self.steps]
+                self.steps += 1
+                if (self.chicken["x"], self.chicken["y"]) == (x, y):
+                    self.outcome = "gold"
+                    raise Stop
             if kind == "L":
                 self.outcome = "lava"
                 raise Stop
@@ -95,6 +106,17 @@ class PretendExplorer:
             name = FLOORS[kind] if up == -1 else "stone"
         return Block({"id": "minecraft:" + name, "air": name == "air", "x": position.x, "y": position.y, "z": position.z})
 
+    def nearest_entity(self, entity_type: str | None = None) -> Entity | None:
+        if not self.chicken or entity_type not in (None, "chicken", "minecraft:chicken"):
+            return None
+        return Entity({"type": "minecraft:chicken", "position": {"x": self.chicken["x"], "y": 0, "z": self.chicken["y"]}})
+
+    def look_at(self, target: Entity | Position) -> None:
+        spot = target.position if isinstance(target, Entity) else target
+        dx, dy = spot.x - self.x, spot.z - self.y
+        if dx or dy:
+            self.direction = (1 if dx > 0 else 3) if abs(dx) >= abs(dy) else (2 if dy > 0 else 0)
+
     def chat(self, *words: object) -> None:
         self.said.append(" ".join(str(word) for word in words))
 
@@ -108,6 +130,12 @@ class WalkExplorerTest(unittest.TestCase):
         programs = {
             "explore-hallway": {"counted": "mc.walk_forward(4)", "far": "mc.walk_forward(20)"},
             "explore-lava": {"blind": "while True:\n    if mc.block_at(mc.position_ahead(1)).is_air:\n        mc.walk_forward(1)\n    else:\n        mc.turn_left()"},
+            # Walks ahead and turns left at a wall: that only works when the way never branches.
+            "explore-maze": {"left": "while True:\n    if mc.block_at(mc.position_ahead(1)).is_air:\n        mc.walk_forward(1)\n    else:\n        mc.turn_left()"},
+            "explore-lavamaze": {"blind": "while True:\n    if mc.block_at(mc.position_ahead(0, right=1)).is_air:\n        mc.turn_right()\n        mc.walk_forward(1)\n"
+                                          "    elif mc.block_at(mc.position_ahead(1)).is_air:\n        mc.walk_forward(1)\n    else:\n        mc.turn_left()"},
+            "explore-chicken": {"once": "chicken = mc.nearest_entity(\"chicken\")\nmc.look_at(chicken)\nwhile mc.block_at(mc.position_ahead(1)).is_air:\n    mc.walk_forward(1)",
+                                "cow": "mc.look_at(mc.nearest_entity(\"cow\"))"},
             "explore-emeralds": {"silent": "while mc.block_at(mc.position_ahead(1)).is_air:\n    mc.walk_forward(1)"},
             "*": {
                 "endless": "while True:\n    mc.turn_left()",
@@ -118,10 +146,10 @@ class WalkExplorerTest(unittest.TestCase):
         done = subprocess.run(["node", "-e", NODE, str(JS), json.dumps(programs), "60"], capture_output=True, text=True, check=True)
         cls.rows = json.loads(done.stdout)
 
-    def test_there_are_six_levels_with_many_maps(self) -> None:
-        self.assertEqual(len({row["id"] for row in self.rows}), 6)
+    def test_there_are_eight_levels_with_many_maps(self) -> None:
+        self.assertEqual(len({row["id"] for row in self.rows}), 8)
         for level in {row["id"] for row in self.rows}:
-            maps = {"\n".join(row["map"]) for row in self.rows if row["id"] == level}
+            maps = {"\n".join(row["map"]) + json.dumps([row["start"], row["chicken"]]) for row in self.rows if row["id"] == level}
             self.assertGreater(len(maps), 5, level)
 
     def test_every_solution_reaches_the_gold_block_on_every_map(self) -> None:
@@ -139,7 +167,11 @@ class WalkExplorerTest(unittest.TestCase):
             label = (row["id"], row["seed"])
             self.assertEqual((mc.x, mc.y, mc.direction), (page["player"]["x"], page["player"]["y"], page["player"]["direction"]), label)
             self.assertEqual(mc.said, page["said"], label)
-            self.assertEqual(mc.tile(mc.x, mc.y), "G", label)
+            if row["catch"]:
+                self.assertEqual(mc.outcome, "gold", label)
+                self.assertIsNotNone(mc.chicken)
+            else:
+                self.assertEqual(mc.tile(mc.x, mc.y), "G", label)
             if row["say"]:
                 self.assertEqual(mc.said[-1], str(row["count"]), label)
 
@@ -160,8 +192,33 @@ class WalkExplorerTest(unittest.TestCase):
             self.assertIn("not mc.fly", runs["unknown"]["problem"])
             if row["id"] == "explore-lava":
                 self.assertEqual(runs["blind"]["outcome"], "lava", row["seed"])
+            if row["id"] == "explore-lavamaze":
+                self.assertEqual(runs["blind"]["outcome"], "lava", row["seed"])
+            if row["id"] == "explore-chicken":
+                self.assertIn("None", runs["cow"]["problem"])
             if row["id"] == "explore-emeralds":
                 self.assertEqual(runs["silent"]["outcome"], "chat", row["seed"])
+
+    def test_a_program_that_is_only_sometimes_right_is_found_out(self) -> None:
+        """The page tries a program on 60 hidden maps before it shows three."""
+
+        for row in self.rows:
+            for name, fails in row["lucky"].items():
+                self.assertTrue(fails, (row["id"], name))
+        left = {row["runs"]["left"]["outcome"] for row in self.rows if row["id"] == "explore-maze"}
+        once = {row["runs"]["once"]["outcome"] for row in self.rows if row["id"] == "explore-chicken"}
+        self.assertTrue(left - {"gold"})
+        self.assertTrue(once - {"gold"})
+
+    def test_no_solution_fails_on_a_hidden_map(self) -> None:
+        done = subprocess.run(["node", "-e", HIDDEN, str(JS)], capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(done.stdout), [])
+
+
+HIDDEN = """
+const pg = require(process.argv[1] + '/playground.js'), ex = require(process.argv[1] + '/walk-explorer.js');
+console.log(JSON.stringify(ex.LEVELS.filter(level => ex.failing(pg.run, level, %s + level.solution, 300)).map(level => level.id)));
+""" % json.dumps(HEAD)
 
 
 if __name__ == "__main__":

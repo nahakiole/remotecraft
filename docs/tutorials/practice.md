@@ -169,14 +169,19 @@ the program build the right picture.
 ## Walk to the gold block
 
 Type a real Python program that walks your player to the gold block. The
-first maps need only a few commands. The later ones need loops. The last six
+first maps need only a few commands. The later ones need loops. The last eight
 are explorer maps: they are new every time, so your program has to look around.
+On the very last one there is no gold block: you catch a chicken that runs away.
 
 <div id="cp-walk">
 <noscript>This page needs JavaScript to show the exercises.</noscript>
 </div>
 
 ### Good to know
+
+An explorer map shows your program on three maps. Before that it is tried
+on 60 more maps that you do not see. If it fails on one of them, that map is
+shown, so a program that is only sometimes right does not pass.
 
 **Stop** ends a program while your player is still walking. **Step by step**
 shows the program one move at a time: the orange line number is the line
@@ -215,6 +220,8 @@ blocks around your player and decide what to do.
 | `mc.position_ahead(0, right=1)` | The square on its right. `right=-1` is the left. |
 | `mc.position_ahead(1, up=-1)` | The floor of the square ahead. |
 | `mc.block_at(spot)` | The block at that spot. |
+| `mc.nearest_entity("chicken")` | The closest chicken, on the chicken map. It has a `.position`. |
+| `mc.look_at(chicken)` | Turns your player to an animal or a spot. On the map it turns to the nearest of the four sides. |
 | `block.is_air` | `True` when nothing is there, so you can walk in. |
 | `block.name` | The name of the block, like `"lava"` or `"emerald_block"`. |
 | `while test:` | Repeats the lines below it as long as the test is true. |

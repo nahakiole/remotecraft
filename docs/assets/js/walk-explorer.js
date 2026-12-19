@@ -101,6 +101,37 @@
     return board(rows, 1, 7, 0);
   }
 
+  /* A bigger maze. Some of its walls are not stone but lava in the floor: they look free. */
+  function lavaMaze(rng) {
+    var rows = grid(11, 11, "#"), been = {}, far = { x: 1, y: 9, steps: 0 }, lava = 0;
+    (function dig(x, y, steps) {
+      been[x + "," + y] = true; rows[y][x] = ".";
+      if (steps > far.steps) { far = { x: x, y: y, steps: steps }; }
+      shuffled(rng, [0, 1, 2, 3]).forEach(function (way) {
+        var nx = x + MOVES[way][0] * 2, ny = y + MOVES[way][1] * 2;
+        if (nx < 1 || nx > 9 || ny < 1 || ny > 9 || been[nx + "," + ny]) { return; }
+        rows[y + MOVES[way][1]][x + MOVES[way][0]] = ".";
+        dig(nx, ny, steps + 2);
+      });
+    })(1, 9, 0);
+    rows[far.y][far.x] = "G";
+    for (var y = 1; y <= 9; y += 1) {
+      for (var x = 1; x <= 9; x += 1) { if (rows[y][x] === "#" && rng() < 0.5) { rows[y][x] = "L"; lava += 1; } }
+    }
+    // Lava right beside the start, so a program that does not look at the floor never gets far.
+    [[2, 9], [1, 8]].forEach(function (spot) { if (rows[spot[1]][spot[0]] === "#") { rows[spot[1]][spot[0]] = "L"; } });
+    return board(rows, 1, 9, 0);
+  }
+
+  /* A meadow with a chicken in it. The chicken runs around while the program runs. */
+  function meadow(rng) {
+    var rows = grid(9, 9, "#"), x, y;
+    for (y = 1; y <= 7; y += 1) { for (x = 1; x <= 7; x += 1) { rows[y][x] = "."; } }
+    var px = between(rng, 1, 7), py = between(rng, 5, 7), cx, cy;
+    do { cx = between(rng, 1, 7); cy = between(rng, 1, 7); } while (Math.abs(cx - px) + Math.abs(cy - py) < 4);
+    return board(rows, px, py, between(rng, 0, 3), { chicken: { x: cx, y: cy }, seed: between(rng, 1, 2000000000) });
+  }
+
   var AHEAD = "mc.block_at(mc.position_ahead(1)).is_air";
   var LEVELS = [
     {
@@ -162,6 +193,28 @@
       make: function (rng) { return path(rng, "L"); },
       stop: true,
     },
+    {
+      id: "explore-lavamaze", title: "The lava maze", idea: "your own function with def",
+      text: "A bigger maze, and some of its walls are lava in the floor: they look free. A square is only safe when it is free " +
+        "and its floor is not lava. Write that check once as your own function, then use the right-hand rule.",
+      hint: "Start with def free(spot): and under it return mc.block_at(spot).is_air and mc.block_at(spot.down()).name != \"lava\" " +
+        "Then the maze program, with free(mc.position_ahead(0, right=1)) and free(mc.position_ahead(1)) as the two questions.",
+      solution: "def free(spot):\n    return mc.block_at(spot).is_air and mc.block_at(spot.down()).name != \"lava\"\n\n" +
+        "while True:\n    if free(mc.position_ahead(0, right=1)):\n        mc.turn_right()\n        mc.walk_forward(1)\n" +
+        "    elif free(mc.position_ahead(1)):\n        mc.walk_forward(1)\n    else:\n        mc.turn_left()",
+      make: lavaMaze,
+      stop: true,
+    },
+    {
+      id: "explore-chicken", title: "Catch the chicken", idea: "asking again and again",
+      text: "No gold block here: catch the chicken! It runs away while you walk, so one look is not enough. " +
+        "Ask where it is, turn to it, walk 1 step, and then ask again.",
+      hint: "`chicken = mc.nearest_entity(\"chicken\")` finds it. mc.look_at(chicken) turns your player to it. Put both and " +
+        "mc.walk_forward(1) under while True: so your program asks again after every step. The run stops by itself when you have it.",
+      solution: "while True:\n    chicken = mc.nearest_entity(\"chicken\")\n    mc.look_at(chicken)\n    mc.walk_forward(1)",
+      make: meadow,
+      stop: true, catch: true,
+    },
   ];
   /* stop: the run ends by itself on the gold block, so the program may be a while True loop.
      On the other maps the program has to end on the gold block, not walk on into the wall. */
@@ -186,6 +239,17 @@
   function simulate(run, level, made, text) {
     var map = made.map, player = { x: made.start.x, y: made.start.y, direction: made.start.direction };
     var actions = [], outcome = null, tools = null;
+    // The chicken: it moves after every second step of the player, mostly away from the player.
+    var critter = made.chicken ? { x: made.chicken.x, y: made.chicken.y } : null, flee = random(made.seed || 1), stepped = 0;
+    function chickenMoves() {
+      var away = Math.abs(critter.x - player.x) + Math.abs(critter.y - player.y);
+      var open = MOVES.map(function (way) { return { x: critter.x + way[0], y: critter.y + way[1] }; }).filter(function (spot) {
+        return tile(map, spot.x, spot.y) === "." && !(spot.x === player.x && spot.y === player.y);
+      });
+      var farther = open.filter(function (spot) { return Math.abs(spot.x - player.x) + Math.abs(spot.y - player.y) > away; });
+      var pick = farther.length && flee() < 0.7 ? farther : open;
+      if (pick.length) { critter = pick[Math.floor(flee() * pick.length)]; }
+    }
     function stop(how) { outcome = how; throw { walkStop: true }; }
     function variables() {                                // the variables at this moment, for step by step
       var names = {};
@@ -199,6 +263,7 @@
       if (actions.length >= MAX_ACTIONS) { throw new tools.Problem(line, "That is a very long walk. Is there a loop that never ends?"); }
       action.line = line;
       action.names = variables();
+      if (critter) { action.chicken = { x: critter.x, y: critter.y }; }
       actions.push(action);
     }
     var host = {
@@ -216,6 +281,11 @@
               stop("bump");
             }
             player.x = x; player.y = y;
+            if (critter) {
+              stepped += 1;
+              if (critter.x !== x || critter.y !== y) { if (stepped % 2 === 0) { chickenMoves(); } }
+              if (critter.x === x && critter.y === y) { add({ step: true }, line); stop("gold"); }
+            }
             add({ step: true }, line);
             if (kind === "L") { stop("lava"); }
             if (kind === "G" && level.stop) { stop("gold"); }
@@ -246,6 +316,28 @@
           var block = blockName(map, values.position.r, values.position.f, values.position.u);
           return { isBlock: true, name: block, id: "minecraft:" + block, is_air: block === "air" };
         }
+        if (name === "nearest_entity") {
+          values = tools.take(given, ["entity_type", "radius"], name, line);
+          var wanted = "entity_type" in values ? values.entity_type : null;
+          if (wanted !== null && typeof wanted !== "string") { throw new tools.Problem(line, "mc.nearest_entity needs a name in quotes, like this: mc.nearest_entity(\"chicken\")"); }
+          if (!critter || (wanted !== null && wanted.replace(/^minecraft:/, "") !== "chicken")) { return null; }
+          return { isEntity: true, name: "chicken", type: "minecraft:chicken", position: { spot: true, r: critter.x, f: critter.y, u: 0 } };
+        }
+        if (name === "look_at") {
+          values = tools.take(given, ["x"], name, line);
+          var target = values.x && values.x.isEntity ? values.x.position : values.x;
+          if (!target || !target.spot) {
+            throw new tools.Problem(line, target === null && "x" in values
+              ? "mc.look_at got None: nothing was found. On this map lives a \"chicken\"."
+              : "mc.look_at needs an animal or a spot, like this: mc.look_at(chicken)");
+          }
+          var dx = target.r - player.x, dy = target.f - player.y, facing = player.direction;
+          if (dx || dy) { facing = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0); }
+          var quarter = ((facing - player.direction) % 4 + 4) % 4;
+          player.direction = facing;
+          add({ turn: quarter === 3 ? -1 : quarter, look: true }, line);
+          return null;
+        }
         if (name === "chat") {
           var words = given.list.map(tools.show).join(" ");
           tools.say(words);
@@ -253,13 +345,13 @@
           return null;
         }
         throw new tools.Problem(line, "On this map I know mc.walk_forward, mc.turn_left, mc.turn_right, mc.turn_around, " +
-          "mc.position_ahead, mc.block_at and mc.chat, not mc." + name + ".");
+          "mc.position_ahead, mc.block_at" + (critter ? ", mc.nearest_entity, mc.look_at" : "") + " and mc.chat, not mc." + name + ".");
       },
     };
     var result = run(text, host), said = result.said || [];
     if (result.problem) { outcome = "problem"; }
     if (!outcome) {
-      if (tile(map, player.x, player.y) !== "G") { outcome = "end"; }
+      if (level.catch || tile(map, player.x, player.y) !== "G") { outcome = "end"; }
       else if (level.say && said[said.length - 1] !== String(made.count)) { outcome = "chat"; }
       else { outcome = "gold"; }
     }
@@ -270,6 +362,14 @@
     LEVELS: LEVELS,
     make: function (level, seed) { return level.make(random(seed)); },
     simulate: simulate,
+    /* Try a program on many maps. Gives back the first map it does not solve, or null. */
+    failing: function (run, level, text, count) {
+      for (var seed = 1; seed <= count; seed += 1) {
+        var made = level.make(random(seed * 7919));
+        if (simulate(run, level, made, text).outcome !== "gold") { return made; }
+      }
+      return null;
+    },
     blockName: blockName,
   };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; }

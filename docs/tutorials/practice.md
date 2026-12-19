@@ -362,8 +362,15 @@ needs. Press the **Shapes** example to see them at work.
 
 From Python you can use variables, maths, `if`, `elif`, `else`, `for`,
 `while`, `break`, `continue`, lists, `range`, `len`, `int`, `str`, `abs`,
-`min` and `max`. `def` does not work here yet, and neither does a list written
-with `for` inside the brackets.
+`min` and `max`. You can also write your own functions with `def` and
+`return`, and share values out over several names: `a, b = 1, 2` or
+`x, y, z = spot`. A list written with `for` inside the brackets does not work
+here yet.
+
+Three numbers in brackets are a spot too: `mc.create_block((1, 0, 3))`. The
+numbers are x, y and z. In the playground your player starts at `(0, 0, 0)`.
+In the game they are the coordinates of the world, so the same numbers mean
+another place there.
 
 The playground can draw these blocks:
 

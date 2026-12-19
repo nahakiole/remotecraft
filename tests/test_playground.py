@@ -155,6 +155,20 @@ PROGRAMS = [
     "print(t.x - s.x, t.y - s.y, t.z - s.z, u.y - s.y, v.x - s.x, v.z - s.z, w.x, w.y, (-w).z, (2 * w).x, s[1] == s.y, s[0] == s.x, s[2] == s.z, "
     "t.distance_to(s) > 1.7, (t - s).length < 1.8, s.block == s, s + [1, 0, 0] == s.east(), t == s, ((4, 5, 6) - s).y + s.y, (1, 2), (3,))\n"
     "for spot in [t, u, v, s + (s.up(2) - s), s - (0, -2, 0)]:\n    mc.create_block(spot, block='gold_block')",
+    # Unpacking, three numbers as a spot, and functions made with def.
+    "a, b = 1, 2\na, b = b, a\ns = mc.position_ahead(3, up=2, right=1)\nx, y, z = s\nfirst, second = [10, 20]\nc, d = 'hi'\nt = 4, 5\n"
+    "print(a, b, x == s.x, y, z, first + second, c + d, t, len([1, 2]))\nfor n, name in [(1, 'stone'), (2, 'glass')]:\n    mc.create_block((n, 0, 3), block=name)\n"
+    "mc.create_block((x, y + 1, z))\nmc.create_block([2, 3, 4], block='gold_block')\nmc.create_blocks([(0, 5, 2), (1, 5, 2), s.up(4)], 'bricks')\n"
+    "print(len(mc.box((0, 0, 4), (1, 1, 5))), len(mc.sphere((0, 9, 9), 2)))\nmc.fill((5, 0, 5), (6, 1, 6), 'sand')\nmc.create_blocks(mc.line((0, 7, 0), s))",
+    "def tower(spot, height=3, block='stone'):\n    for level in range(height):\n        mc.create_block(spot.up(level), block=block)\n    return height\n\n"
+    "def double(n):\n    return n * 2\n\ndef nothing():\n    pass\n\ndef both(a, b):\n    return a + b, a - b\n\n"
+    "def count_down(n):\n    if n == 0:\n        return 0\n    return n + count_down(n - 1)\n\n"
+    "def first_big(numbers, limit):\n    for n in numbers:\n        if n > limit:\n            return n\n    return None\n\n"
+    "base = 10\ndef add_base(n):\n    extra = n + base\n    return extra\n\n"
+    "print(tower(mc.position_ahead(2)), tower(mc.position_ahead(4), 5), tower(mc.position_ahead(6), block='glass', height=2))\n"
+    "plus, minus = both(7, 2)\nprint(double(4), double('ab'), nothing(), plus, minus, count_down(5), first_big([1, 5, 9], 4), first_big([1], 4), add_base(5), base)\n"
+    "def wall(width):\n    def column(right):\n        return tower(mc.position_ahead(8, right=right), 2, 'bricks')\n    total = 0\n"
+    "    for right in range(width):\n        total += column(right)\n    return total\nprint(wall(3))",
     "for letter in 'abc':\n    print(letter, letter == 'b', str(3) + letter)  # a comment with a # in it\nprint(True and 5, 0 or 'x', [1, 'a'], None)",
 ]
 
@@ -182,6 +196,15 @@ class PlaygroundTests(unittest.TestCase):
     def test_mistakes_get_a_friendly_message_with_the_line(self) -> None:
         mistakes = {
             "x = 3\nmc.place_block(spot)": (2, "do not know the name spot"),
+            "a, b = 1, 2, 3": (1, "2 names on the left, but 3 values"),
+            "a, b = 5": (1, "cannot be shared out"),
+            "def f(a):\n    return a\nf()": (3, "needs a value for a"),
+            "def f(a):\n    return a\nf(1, 2)": (3, "takes 1 value, but 2"),
+            "def f(a):\n    return a\nf(b=1)": (3, "no value called b"),
+            "def f():\n    return f()\nf()": (2, "RecursionError"),
+            "x = 3\nx(1)": (2, "not a function"),
+            "return 3": (0, "return only works inside a function"),
+            "def f:\n    pass": (1, "A def line looks like this"),
             "c = mc.position_ahead(6)\nmc.create_block(mc.sphere(c, 2), block='glass')": (2, "use mc.create_blocks("),
             "c = mc.position_ahead(6)\nmc.remove_block(mc.sphere(c, 2))": (2, "use mc.remove_blocks("),
             "c = mc.position_ahead(6)\nmc.sphere(mc.sphere(c, 2), 2)": (2, "needs one spot, but this is a list"),

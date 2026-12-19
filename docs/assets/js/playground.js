@@ -10,6 +10,7 @@
   /* ---------------------------------------------------------------- */
   function Problem(line, text, indent) { this.line = line; this.text = text; this.indent = Boolean(indent); }
   function Jump(kind) { this.kind = kind; }             // break and continue
+  function Return(value) { this.value = value; }        // return, on its way out of a function
 
   var MAX_STEPS = 20000, MAX_BLOCKS = 4000, MAX_SAID = 40;
   var COMMANDS = "position_ahead, offset, place_block, create_block, remove_block, build, create_blocks, remove_blocks, fill, clear_area, " +
@@ -78,6 +79,7 @@
     }
     if (value && value.spot) { return "spot(right=" + value.r + ", forward=" + value.f + ", up=" + value.u + ")"; }
     if (value && value.isBlock) { return value.name; }
+    if (value && value.func) { return "<function " + value.name + ">"; }
     return String(value);
   }
   function kind(value) {
@@ -87,6 +89,7 @@
     if (typeof value === "string") { return "a text"; }
     if (Array.isArray(value)) { return "a list"; }
     if (value && value.isBlock) { return "a block"; }
+    if (value && value.func) { return "a function"; }
     return "a spot";
   }
   function truthy(value) {
@@ -219,7 +222,15 @@
           need("(", "mc." + command.value + " needs brackets: mc." + command.value + "( )");
           return world.command(command.value, callArguments(), line);
         }
-        if (peek("(")) { at += 1; return builtin(token.value, callArguments()); }
+        if (peek("(")) {
+          at += 1;
+          var given = callArguments();
+          if (token.value in names) {                       // your own function, made with def
+            if (!names[token.value] || !names[token.value].func) { throw new Problem(line, "TypeError: " + token.value + " is " + kind(names[token.value]) + ", not a function. Only a function has brackets behind its name."); }
+            return world.call(names[token.value], given, line);
+          }
+          return builtin(token.value, given);
+        }
         if (!(token.value in names)) {
           throw new Problem(line, "I do not know the name " + token.value + ". Give it a value first, like this: " + token.value + " = 3");
         }
@@ -411,8 +422,14 @@
       while (word("or")) { at += 1; var other = and(); value = truthy(value) ? value : other; }
       return value;
     }
-    this.value = function () {
+    /* many: a line like  a, b = 1, 2  or  return x, y  has values with commas and no brackets. */
+    this.value = function (many) {
       var result = or();
+      if (many && peek(",")) {
+        result = [result];
+        while (peek(",")) { at += 1; if (at < list.length) { result.push(or()); } }
+        result.tuple = true;
+      }
       if (at < list.length) {
         var left = list[at];
         throw new Problem(line, left.kind === "sign" && left.value === ":" ? "A colon only stands at the end of a for, while, if, elif or else line."
@@ -422,6 +439,7 @@
     };
   }
 
+  var RESERVED = ["mc", "True", "False", "None", "for", "if", "elif", "else", "in", "and", "or", "not", "while", "def", "return", "break", "continue", "pass"];
   /* Turn the typed text into a tree: every line, with the lines indented under it. */
   function parse(text) {
     var root = { body: [], inner: 0 }, stack = [root], opened = null;
@@ -447,16 +465,35 @@
       top = stack[stack.length - 1];
       var head = /^(for|while|if|elif|else|def|class|try|with)\b(.*)$/.exec(body), node;
       if (head) {
-        if (head[1] === "def" || head[1] === "class" || head[1] === "try" || head[1] === "with") {
-          throw new Problem(line, "The playground does not know " + head[1] + " yet. It knows variables, if, for and while.");
+        if (head[1] === "class" || head[1] === "try" || head[1] === "with") {
+          throw new Problem(line, "The playground does not know " + head[1] + " yet. It knows variables, if, for, while and def.");
         }
         if (!/:$/.test(body)) { throw new Problem(line, "SyntaxError: a " + head[1] + " line ends with a colon :"); }
         var rest = head[2].replace(/:$/, "").trim();
         node = { kind: head[1], line: line, body: [], indent: indent };
         if (head[1] === "for") {
-          var loop = /^([A-Za-z_]\w*)\s+in\s+(.+)$/.exec(rest);
+          var loop = /^([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*)\s+in\s+(.+)$/.exec(rest);
           if (!loop) { throw new Problem(line, "A for line looks like this: for step in range(3):"); }
-          node.name = loop[1]; node.code = tokens(loop[2], line);
+          node.names = loop[1].split(/\s*,\s*/); node.name = node.names[0]; node.code = tokens(loop[2], line);
+        } else if (head[1] === "def") {
+          // def wall(width, height=3):
+          var made = /^([A-Za-z_]\w*)\s*\((.*)\)$/.exec(rest);
+          if (!made) { throw new Problem(line, "A def line looks like this: def wall(width, height):"); }
+          if (RESERVED.indexOf(made[1]) >= 0) { throw new Problem(line, made[1] + " is taken. Pick another name for your function."); }
+          node.name = made[1]; node.params = [];
+          var parts = [[]], depth = 0;
+          tokens(made[2], line).forEach(function (token) {
+            if (token.kind === "sign" && (token.value === "(" || token.value === "[")) { depth += 1; }
+            if (token.kind === "sign" && (token.value === ")" || token.value === "]")) { depth -= 1; }
+            if (token.kind === "sign" && token.value === "," && !depth) { parts.push([]); } else { parts[parts.length - 1].push(token); }
+          });
+          parts.forEach(function (part, index) {
+            if (!part.length && (parts.length === 1 || index === parts.length - 1)) { return; }
+            var fine = part.length && part[0].kind === "name" && (part.length === 1 || (part.length > 2 && part[1].kind === "sign" && part[1].value === "="));
+            if (!fine || RESERVED.indexOf(part[0].value) >= 0) { throw new Problem(line, "In the brackets of def stand names with commas between them, like this: def wall(width, height=3):"); }
+            if (part.length === 1 && node.params.some(function (one) { return one.code; })) { throw new Problem(line, "SyntaxError: a name with a value, like height=3, comes after the names without one."); }
+            node.params.push({ name: part[0].value, code: part.length > 1 ? part.slice(2) : null });
+          });
         } else if (head[1] === "else") {
           if (rest) { throw new Problem(line, "else has no test. Write only else:"); }
         } else {
@@ -475,16 +512,28 @@
           if (head[1] === "if") { node.branches = [node]; }
           top.body.push(node);
         }
+        if (head[1] === "def") { node.kind = "def"; }
         opened = node;
         return;
       }
-      if (/:$/.test(body)) { throw new Problem(line, "SyntaxError: only for, while, if, elif and else lines end with a colon."); }
+      if (/:$/.test(body)) { throw new Problem(line, "SyntaxError: only for, while, if, elif, else and def lines end with a colon."); }
+      var back = /^return\b\s*(.*)$/.exec(body);
+      if (back) { top.body.push({ kind: "return", line: line, code: back[1] ? tokens(back[1], line) : null }); return; }
+      // a, b = 1, 2   and   x, y, z = spot
+      var several = /^([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)+)\s*=(?!=)\s*(.*)$/.exec(body);
+      if (several) {
+        if (!several[2]) { throw new Problem(line, "A value is missing after the = sign."); }
+        var targets = several[1].split(/\s*,\s*/);
+        targets.forEach(function (name) { if (RESERVED.indexOf(name) >= 0) { throw new Problem(line, name + " is taken. Pick another name for your variable."); } });
+        top.body.push({ kind: "unpack", line: line, names: targets, code: tokens(several[2], line) });
+        return;
+      }
       if (body === "pass") { return; }
       if (body === "break" || body === "continue") { top.body.push({ kind: body, line: line }); return; }
       var assign = /^([A-Za-z_]\w*)\s*(\+|-|\*|\/\/|\/|%)?=(?!=)\s*(.*)$/.exec(body);
       if (assign) {
         if (!assign[3]) { throw new Problem(line, "A value is missing after the = sign."); }
-        if (["mc", "True", "False", "None", "for", "if", "in", "and", "or", "not", "while"].indexOf(assign[1]) >= 0) {
+        if (RESERVED.indexOf(assign[1]) >= 0) {
           throw new Problem(line, assign[1] + " is taken. Pick another name for your variable.");
         }
         top.body.push({ kind: "set", line: line, name: assign[1], sign: assign[2] || "", code: tokens(assign[3], line) });
@@ -525,16 +574,24 @@
       return result;
     }
     function spotOf(value, name, line) {
-      if (Array.isArray(value) && value.some(function (one) { return one && one.spot; })) {
+      if (Array.isArray(value) && value.some(function (one) { return (one && one.spot) || Array.isArray(one); })) {
         // mc.create_block(mc.sphere(center, 4)): many spots where one is needed.
         var many = { create_block: 'mc.create_blocks(spots, "stone")', remove_block: "mc.remove_blocks(spots)", place_block: 'mc.build(spots, block="stone")' }[name];
         throw new Problem(line, "mc." + name + " needs one spot, but this is a list of " + value.length + " spots. " +
           (many ? "For many blocks at once use " + many + "." : "Take one spot out of the list, like this: spots[0]"));
       }
+      var numbers = fromNumbers(value);
+      if (numbers) { return numbers; }
       if (!value || !value.spot) {
         throw new Problem(line, "mc." + name + " needs a spot first. Make one with mc.position_ahead(2) and put it in the brackets.");
       }
       return value;
+    }
+    /* Three numbers are a spot too, as in the game: (x, y, z). The playground's player
+       starts at (0, 0, 0) and looks along z, so x is to its left. */
+    function fromNumbers(value) {
+      if (!Array.isArray(value) || value.length !== 3 || !value.every(function (one) { return typeof one === "number"; })) { return null; }
+      return { spot: true, r: -Math.floor(value[0]) || 0, f: Math.floor(value[2]), u: Math.floor(value[1]) };
     }
     function put(spot, block, line) {
       var key = spot.r + "," + spot.f + "," + spot.u;
@@ -580,10 +637,12 @@
     }
     function spotList(value, name, line) {
       if (value && value.spot) { return [value]; }
-      if (!Array.isArray(value) || !value.every(function (one) { return one && one.spot; })) {
+      if (fromNumbers(value) && value.tuple) { return [fromNumbers(value)]; }
+      var spots = Array.isArray(value) ? value.map(function (one) { return one && one.spot ? one : fromNumbers(one); }) : null;
+      if (!spots || !spots.every(Boolean)) {
         throw new Problem(line, "mc." + name + " needs a list of spots, for example from mc.box( ) or mc.sphere( ).");
       }
-      return value;
+      return spots;
     }
     function truth(value) { return !(value === null || value === false || value === 0 || value === undefined); }
     function make(r, f, u) { return { spot: true, r: r, f: f, u: u }; }
@@ -784,15 +843,62 @@
       steps += 1;
       if (steps > MAX_STEPS) { throw new Problem(inWhile || line, "This program runs for a very long time. Is there a while loop that never ends?"); }
     }
-    function value(node, names) { return new Reader(node.code, node.line, world, names).value(); }
+    function value(node, names, many) { return new Reader(node.code, node.line, world, names).value(many); }
+    /* a, b = ...: hand the values on the right to the names on the left. */
+    function unpack(targets, values, names, line) {
+      if (values && values.spot) { values = [-values.r || 0, values.u, values.f]; }
+      if (typeof values === "string") { values = values.split(""); }
+      if (!Array.isArray(values)) { throw new Problem(line, "TypeError: " + kind(values) + " cannot be shared out over " + targets.length + " names. On the right must be a list, a spot or values with commas."); }
+      if (values.length !== targets.length) {
+        throw new Problem(line, "ValueError: there are " + targets.length + " names on the left, but " + values.length + " value" + (values.length === 1 ? "" : "s") + " on the right.");
+      }
+      targets.forEach(function (name, index) { names[name] = values[index]; });
+    }
+    /* Call a function made with def. It gets its own variables; it can read the ones outside. */
+    var depth = 0;
+    world.call = function (made, given, line) {
+      var own = Object.create(made.outer), filled = {};
+      if (given.list.length > made.params.length) {
+        throw new Problem(line, "TypeError: " + made.name + "( ) takes " + made.params.length + " value" + (made.params.length === 1 ? "" : "s") + ", but " + given.list.length + " were given.");
+      }
+      given.list.forEach(function (one, index) { own[made.params[index].name] = one; filled[made.params[index].name] = true; });
+      Object.keys(given.named).forEach(function (name) {
+        if (!made.params.some(function (one) { return one.name === name; })) { throw new Problem(line, "TypeError: " + made.name + "( ) has no value called " + name + "."); }
+        if (filled[name]) { throw new Problem(line, "TypeError: " + made.name + "( ) got " + name + " twice."); }
+        own[name] = given.named[name]; filled[name] = true;
+      });
+      made.params.forEach(function (one) {
+        if (filled[one.name]) { return; }
+        if (!("preset" in one)) { throw new Problem(line, "TypeError: " + made.name + "( ) needs a value for " + one.name + "."); }
+        own[one.name] = one.preset;
+      });
+      depth += 1;
+      if (depth > 80) { throw new Problem(line, "RecursionError: " + made.name + "( ) calls itself again and again without an end."); }
+      try { block(made.body, own); } catch (out) {
+        if (out instanceof Return) { return out.value; }
+        if (out instanceof Jump) { throw new Problem(made.line, out.kind + " only works inside a for or while loop."); }
+        throw out;
+      } finally { depth -= 1; }
+      return null;
+    };
     function block(body, names) {
       for (var index = 0; index < body.length; index += 1) {
         var node = body[index];
         tick(node.line);
         stop(node.line, names);
         if (node.kind === "do") { value(node, names); }
+        else if (node.kind === "unpack") { unpack(node.names, value(node, names, true), names, node.line); }
+        else if (node.kind === "return") { throw new Return(node.code ? value(node, names, true) : null); }
+        else if (node.kind === "def") {
+          names[node.name] = { func: true, name: node.name, line: node.line, body: node.body, outer: names,
+            params: node.params.map(function (one) {
+              var param = { name: one.name };
+              if (one.code) { param.preset = new Reader(one.code, node.line, world, names).value(); }   // worked out once, like Python
+              return param;
+            }) };
+        }
         else if (node.kind === "set") {
-          var result = value(node, names);
+          var result = value(node, names, !node.sign);
           if (node.sign) {
             if (!(node.name in names)) { throw new Problem(node.line, "I do not know the name " + node.name + ". Give it a value first, like this: " + node.name + " = 0"); }
             names["\u0000old"] = names[node.name]; names["\u0000new"] = result;
@@ -812,7 +918,7 @@
           if (typeof things === "string") { things = things.split(""); }
           if (!Array.isArray(things)) { throw new Problem(node.line, "A for loop walks through range( ), a list or a text, not through " + kind(things) + "."); }
           for (var place = 0; place < things.length; place += 1) {
-            names[node.name] = things[place];
+            if (node.names.length > 1) { unpack(node.names, things[place], names, node.line); } else { names[node.name] = things[place]; }
             tick(node.line);
             if (place > 0) { stop(node.line, names); }      // every new turn of the loop is a step
             try { block(node.body, names); } catch (jump) {
@@ -837,9 +943,10 @@
       }
     }
     try {
-      var top = {};
+      var top = Object.create(null);                       // no hidden names like "constructor"
       if (pause) { pause.top = top; }
       try { block(parse(text), top); } catch (jump) {
+        if (jump instanceof Return) { throw new Problem(0, "return only works inside a function, under a def line."); }
         if (!(jump instanceof Jump)) { throw jump; }
         throw new Problem(0, jump.kind + " only works inside a for or while loop.");
       }
@@ -1228,7 +1335,7 @@
       showInfo();
       // The variables, the ones that just changed marked.
       stepNames.textContent = "";
-      var keys = Object.keys(names);
+      var keys = Object.keys(names).filter(function (name) { return !(names[name] && names[name].func); });   // not the functions
       if (!keys.length) { stepNames.appendChild(element("span", "pg-step-none", "No variables yet.")); }
       keys.forEach(function (name) {
         var text = written(names[name]);

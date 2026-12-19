@@ -241,7 +241,7 @@
      quotes the block names, and for a plain word the program's own variables.
      Arrow keys choose, Enter or Tab takes it, Esc closes the list.
      options: { commands: [{ name, note, end }], members: [...], blocks: [names], words: [names] } ---- */
-  var WORDS = ["mc", "range(", "print(", "len(", "True", "False", "None", "while ", "for ", "if ", "elif ", "else:", "break", "continue", "not ", "and ", "or ", "in "];
+  var WORDS = ["mc", "range(", "print(", "len(", "True", "False", "None", "while ", "for ", "if ", "elif ", "else:", "break", "continue", "not ", "and ", "or ", "in ", "def ", "return "];
 
   function complete(area, options) {
     var list = document.createElement("div"), items = [], chosen = 0, from = 0, open = false;
@@ -252,8 +252,13 @@
 
     function close() { open = false; list.hidden = true; }
     function variables() {
-      var found = {}, match, finder = /(?:^|\n)[ \t]*([A-Za-z_]\w*)[ \t]*(?:[-+*\/%]|\/\/)?=(?!=)|\bfor[ \t]+([A-Za-z_]\w*)[ \t]+in\b/g;
-      while ((match = finder.exec(area.value)) !== null) { found[match[1] || match[2]] = true; }
+      var found = {}, match, finder = /(?:^|\n)[ \t]*([A-Za-z_]\w*)[ \t]*(?:[-+*\/%]|\/\/)?=(?!=)|\bfor[ \t]+([A-Za-z_]\w*)[ \t]+in\b|\bdef[ \t]+([A-Za-z_]\w*)[ \t]*\(([^)]*)\)/g;
+      while ((match = finder.exec(area.value)) !== null) {
+        if (match[3]) {                                     // a function: its name with a bracket, and the names in its brackets
+          found[match[3] + "("] = true;
+          match[4].split(",").forEach(function (part) { var name = /^\s*([A-Za-z_]\w*)/.exec(part); if (name) { found[name[1]] = true; } });
+        } else { found[match[1] || match[2]] = true; }
+      }
       return Object.keys(found);
     }
     /* What fits at the cursor: { from, items } or null. */
@@ -290,9 +295,9 @@
         return { from: caret - match[1].length, items: made };
       }
       if ((match = /(^|[^\w.])([A-Za-z_]\w*)$/.exec(before))) {
-        var word = match[2], names = variables().filter(function (name) { return name !== word || text.split(name).length > 2; });
+        var word = match[2], names = variables().filter(function (name) { return name.replace("(", "") !== word || text.split(word).length > 2; });
         var inBrackets = before.split("(").length > before.split(")").length;
-        var all = names.map(function (name) { return { show: name, text: name, kind: "name" }; })
+        var all = names.map(function (name) { return { show: name.replace("(", ""), text: next === "(" ? name.replace("(", "") : name, kind: /\($/.test(name) ? "command" : "name" }; })
           .concat(inBrackets ? (options.words || []).map(function (name) { return { show: name, text: name, kind: "word" }; }) : [])
           .concat(WORDS.map(function (name) {
             var cut = (next === "(" && /\($/.test(name)) || (next === " " && / $/.test(name)) || (next === ":" && /:$/.test(name));

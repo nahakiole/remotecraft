@@ -108,6 +108,11 @@ These helpers use Minecraft's own `/setblock` and `/fill` commands.
 
 ### One block, or a whole box
 
+`create_block`, `create_blocks` and `fill` **replace by default**: a block
+that is already on the spot is gone and the new one takes its place. To keep
+what is there, add `replace=False`. See
+[Keep what is already there](#keep-what-is-already-there).
+
 ```python
 from minecraft_remote.easy import mc
 

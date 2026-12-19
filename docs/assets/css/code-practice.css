@@ -545,3 +545,12 @@ body:has(.pp-panel) .md-main__inner.md-grid { max-width: none; }
 .mr-auto-note { color: #8b8b9a; overflow: hidden; text-overflow: ellipsis; }
 .mr-auto-row--on, .mr-auto-row:hover { background: #2f3b52; }
 .mr-auto-row--on { box-shadow: inset 3px 0 0 #ffe066; }
+/* Playground: the "Did you know?" tip. */
+.pg-tip { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.6rem; margin: 0.4rem 0 0; padding: 0.4rem 0.6rem; border-radius: 4px; border: 1px solid #5a4a1a; border-left: 5px solid #ffe066; background: #26220f; font-size: 0.72rem; line-height: 1.6; }
+.pg-tip-head { color: #ffe066; white-space: nowrap; }
+.pg-tip-text { flex: 1 1 16rem; min-width: 0; color: #f1f1f1; }
+.pg-tip-more { flex: none; }
+.pg-tip--new { animation: pg-tip-in 0.45s ease-out; }
+@keyframes pg-tip-in { 0% { opacity: 0; transform: translateY(-0.4rem); } 100% { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .pg-tip--new { animation: none; } }
+@media print { .pg-tip { display: none; } }

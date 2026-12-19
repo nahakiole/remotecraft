@@ -330,7 +330,7 @@ These commands work in the playground. They are the same as in Minecraft:
 | Command | What it does |
 | --- | --- |
 | `mc.position_ahead(2, up=1, right=3)` | A spot 2 blocks ahead, 1 up and 3 to the right |
-| `mc.create_block(spot, block="stone")` | Puts a block on the spot. In the game it needs cheats |
+| `mc.create_block(spot, block="stone")` | Puts a block on the spot. A block that is already there is replaced. In the game it needs cheats |
 | `mc.place_block(spot, block="stone")` | The same here. In the game your player places it by hand |
 | `mc.remove_block(spot)` | Takes the block away again |
 | `mc.walk_forward(2)`, `mc.walk_back(1)` | Moves your player |
@@ -344,7 +344,7 @@ The creative commands for many blocks at once work too:
 | `mc.box(a, b)`, `mc.line(a, b)` | The spots of a box or a straight line between two spots |
 | `mc.sphere(spot, 4)`, `mc.dome(spot, 4)`, `mc.circle(spot, 4)` | The spots of a ball, a half ball or a flat disc |
 | `mc.cylinder(spot, 3, 6)`, `mc.pyramid(spot, 5)` | The spots of a round tower or a pyramid |
-| `mc.create_blocks(spots, "glass")` | Puts a block on every spot of a shape |
+| `mc.create_blocks(spots, "glass")` | Puts a block on every spot of a shape. Blocks that are already there are replaced |
 | `mc.remove_blocks(spots)` | Takes the blocks of a shape away |
 | `mc.build(spots, block="stone")` | Like `create_blocks`, but leaves blocks that are already there |
 | `mc.fill(a, b, "stone")`, `mc.clear_area(a, b)` | Fills or empties the whole box between two spots |
@@ -359,6 +359,11 @@ The creative commands for many blocks at once work too:
 Add `hollow=True` to a shape or to `mc.fill` for only the outside. A shape is
 a list of spots, so `len(mc.sphere(spot, 4))` tells you how many blocks it
 needs. Press the **Shapes** example to see them at work.
+
+`mc.create_block`, `mc.create_blocks` and `mc.fill` **replace by default**: a
+block that is already on a spot is gone and the new one takes its place. That
+is the same in the game. To keep what is there, add `replace=False`, for
+example `mc.create_blocks(spots, "glass", replace=False)`, or use `mc.build`.
 
 From Python you can use variables, maths, `if`, `elif`, `else`, `for`,
 `while`, `break`, `continue`, lists, `range`, `len`, `int`, `str`, `abs`,

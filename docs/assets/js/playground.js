@@ -782,8 +782,11 @@
         return area.size;
       }
       if (name === "place_block" || name === "create_block") {
-        values = take(given, ["spot", "block"], name, line);
-        put(spotOf(values.spot, name, line), "block" in values ? values.block : "stone", line);
+        values = take(given, name === "create_block" ? ["spot", "block", "replace"] : ["spot", "block"], name, line);
+        var where = spotOf(values.spot, name, line);
+        // create_block replaces what is there. With replace=False a block that is already there stays.
+        if ("replace" in values && !truth(values.replace) && (where.r + "," + where.f + "," + where.u) in world.blocks) { return null; }
+        put(where, "block" in values ? values.block : "stone", line);
         return null;
       }
       if (name === "remove_block" || name === "mine_block") {
@@ -1111,7 +1114,56 @@
       changed();
     });
     var nextButton = plain("→ Next challenge", "bp-next", function () { choose((mode + 1) % CHALLENGES.length); });
+    /* ---- Did you know? One tip, a new one each time you switch challenge. A tip is not
+       shown again until all the others have had their turn. ---- */
+    var TIPS = [
+      "mc.create_block replaces a block that is already there. With `replace=False` the old block stays.",
+      "Three numbers are a spot too: `mc.create_block((1, 0, 3))`. The numbers are x, y and z.",
+      "`spot + (1, 0, 0)` moves a spot by x, y and z.",
+      "Step by step runs your program one line at a time and shows every variable.",
+      "In step by step you can click a line number. Play then stops at that line.",
+      "Ctrl + Z brings back what you deleted. On a Mac it is Cmd + Z.",
+      "Mark some lines and press Tab: they all move in by 4 spaces. Shift + Tab moves them back.",
+      "One line builds a whole ball: `mc.create_blocks(mc.sphere(center, 4), \"glass\")`",
+      "hollow=True gives only the outside of a shape: `mc.sphere(center, 4, hollow=True)`",
+      "`len(mc.sphere(spot, 4))` tells you how many blocks a shape needs.",
+      "Drag a picture with the mouse to look at your build from another side.",
+      "You can make your own commands with def: `def tower(spot, height):`",
+      "`x, y, z = spot` gives you the three numbers of a spot.",
+      "`mc.build(spots, block=\"stone\")` leaves blocks that are already there. mc.create_blocks replaces them.",
+      "Type `mc.` and a list shows every command. Enter takes the marked one.",
+      "range(0, 10, 2) counts 0, 2, 4, 6, 8. The third number is the step.",
+      "`row % 2 == 0` is True for every second row. That makes stripes and checkerboards.",
+      "The three lines in the corner of a picture are the directions: x in red, y in green, z in blue.",
+      "`mc.fill(a, b, \"stone\")` fills the whole box between two spots.",
+      "`spot.distance_to(other)` tells you how far apart two spots are.",
+      "mc.remove_blocks(spots) takes a shape away again. `mc.clear_area(a, b)` empties a whole box.",
+      "Any program that builds the right blocks solves a challenge. There is more than one way.",
+      "`a, b = b, a` swaps two variables in one line.",
+      "Inside quotes the editor offers the block names. Type `block=\"` and the first letters.",
+      "`spot.up(2)` is the spot 2 blocks higher. There are also .down, .north, .south, .east and .west."
+    ];
+    var tipBox = element("div", "pg-tip"), tipText = element("span", "pg-tip-text");
+    var tipMore = element("button", "cp-insert pg-tip-more", "Another one");
+    tipMore.type = "button";
+    tipMore.addEventListener("click", nextTip);
+    tipBox.appendChild(element("b", "pg-tip-head", "💡 Did you know?"));
+    tipBox.appendChild(tipText); tipBox.appendChild(tipMore);
+    function nextTip() {
+      var seen = [];
+      try { seen = JSON.parse(read(STORE + "-tips") || "[]"); } catch (error) { seen = []; }
+      if (!Array.isArray(seen)) { seen = []; }
+      seen = seen.filter(function (index) { return Number.isInteger(index) && index >= 0 && index < TIPS.length; });
+      if (seen.length >= TIPS.length) { seen = seen.slice(-1); }       // all shown: start over, but not with the last one
+      var open = TIPS.map(function (tip, index) { return index; }).filter(function (index) { return seen.indexOf(index) < 0; });
+      var pick = open[Math.floor(Math.random() * open.length)];
+      seen.push(pick);
+      write(STORE + "-tips", JSON.stringify(seen));
+      window.MinecraftRemoteEditor.rich(tipText, TIPS[pick]);
+      tipBox.classList.remove("pg-tip--new"); void tipBox.offsetWidth; tipBox.classList.add("pg-tip--new");
+    }
     function choose(index) {
+      nextTip();
       mode = index; quiet = true; celebrated = false;
       write(STORE + "-mode", index < 0 ? "" : CHALLENGES[index].id);
       var challenge = index < 0 ? null : CHALLENGES[index], saved = read(codeKey());
@@ -1170,7 +1222,7 @@
 
     editor.appendChild(gutter); editor.appendChild(area);
     bar.appendChild(tabs); bar.appendChild(solved);
-    top.appendChild(bar); top.appendChild(task);
+    top.appendChild(bar); top.appendChild(task); top.appendChild(tipBox);
     left.appendChild(editor); left.appendChild(examples); left.appendChild(buttons); left.appendChild(message); left.appendChild(hint);
     var goalPart = element("div", "pg-goal-part"), goalHead = element("div", "bp-picture-head"), goalScene = element("div", "pg-scene");
     goalHead.appendChild(element("span", "", "The goal: build this"));

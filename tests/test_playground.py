@@ -57,7 +57,9 @@ class PretendMinecraft:
     def place_block(self, spot: Any, block: str = "stone") -> None:
         self.blocks[key(spot)] = block
 
-    create_block = place_block
+    def create_block(self, spot: Any, block: str = "stone", replace: bool = True) -> None:
+        if replace or key(spot) not in self.blocks:
+            self.blocks[key(spot)] = block
 
     def remove_block(self, spot: Any) -> None:
         self.blocks.pop(key(spot), None)
@@ -169,6 +171,10 @@ PROGRAMS = [
     "plus, minus = both(7, 2)\nprint(double(4), double('ab'), nothing(), plus, minus, count_down(5), first_big([1, 5, 9], 4), first_big([1], 4), add_base(5), base)\n"
     "def wall(width):\n    def column(right):\n        return tower(mc.position_ahead(8, right=right), 2, 'bricks')\n    total = 0\n"
     "    for right in range(width):\n        total += column(right)\n    return total\nprint(wall(3))",
+    # The create commands replace what is there, unless replace=False.
+    "s = mc.position_ahead(3)\nmc.create_block(s, block='stone')\nmc.create_block(s, block='glass')\nmc.create_block(s.up(), block='stone')\n"
+    "mc.create_block(s.up(), block='gold_block', replace=False)\nmc.create_block(s.up(2), block='bricks', replace=False)\n"
+    "mc.create_blocks([s, s.up(3)], 'sand')\nmc.create_blocks([s.up(3), s.up(4)], 'red_wool', replace=False)\nmc.fill(s.up(4), s.up(5), 'oak_planks', replace=False)",
     "for letter in 'abc':\n    print(letter, letter == 'b', str(3) + letter)  # a comment with a # in it\nprint(True and 5, 0 or 'x', [1, 'a'], None)",
 ]
 

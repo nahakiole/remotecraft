@@ -888,6 +888,7 @@
       for (var index = 0; index < body.length; index += 1) {
         var node = body[index];
         tick(node.line);
+        if (host) { host.names = names; }                 // a host may want to show the variables
         stop(node.line, names);
         if (node.kind === "do") { value(node, names); }
         else if (node.kind === "unpack") { unpack(node.names, value(node, names, true), names, node.line); }
@@ -1149,6 +1150,16 @@
     tipMore.addEventListener("click", nextTip);
     tipBox.appendChild(element("b", "pg-tip-head", "💡 Did you know?"));
     tipBox.appendChild(tipText); tipBox.appendChild(tipMore);
+    /* The x puts the tips away for good. The light bulb in the bar brings them back. */
+    var tipBack = element("button", "cp-insert pg-tip-back", "💡 Tips");
+    tipBack.type = "button"; tipBack.title = "Show the tips again";
+    function tipsOff(off) {
+      write(STORE + "-tips-off", off ? "1" : "");
+      tipBox.hidden = off; tipBack.hidden = !off;
+    }
+    tipBack.addEventListener("click", function () { tipsOff(false); nextTip(); });
+    window.MinecraftRemoteEditor.closable(tipBox, function () { tipBox.classList.remove("mr-closed"); tipsOff(true); });
+    tipsOff(read(STORE + "-tips-off") === "1");
     function nextTip() {
       var seen = [];
       try { seen = JSON.parse(read(STORE + "-tips") || "[]"); } catch (error) { seen = []; }
@@ -1223,6 +1234,7 @@
     editor.appendChild(gutter); editor.appendChild(area);
     bar.appendChild(tabs); bar.appendChild(solved);
     top.appendChild(bar); top.appendChild(task); top.appendChild(tipBox);
+    bar.appendChild(tipBack);
     left.appendChild(editor); left.appendChild(examples); left.appendChild(buttons); left.appendChild(message); left.appendChild(hint);
     var goalPart = element("div", "pg-goal-part"), goalHead = element("div", "bp-picture-head"), goalScene = element("div", "pg-scene");
     goalHead.appendChild(element("span", "", "The goal: build this"));
@@ -1537,6 +1549,7 @@
 
     /* The indentation alarm. It waits a moment, so it stays quiet while a line is still
        being typed, and it sounds once for each mistake, not on every key. */
+    var closedError = null;                              // the error message that was closed with the x
     var alarmTimer = null, alarmed = false, typed = false;   // typed: quiet until the first key
     function alarm(wrong) {
       window.clearTimeout(alarmTimer);
@@ -1560,9 +1573,16 @@
       alarm(Boolean(result.problem && result.problem.indent));
       var count = Object.keys(result.blocks).length;
       if (result.problem) {
-        message.textContent = (result.problem.line ? "Line " + result.problem.line + ": " : "") + result.problem.text;
+        var wrong = (result.problem.line ? "Line " + result.problem.line + ": " : "") + result.problem.text;
+        message.textContent = wrong;
         message.className = "bp-message pg-message bp-message--try";
-        if (typed) { window.MinecraftRemoteEditor.reveal(message); }   // not when the page just opened
+        // Closed with the x: this same message stays away. A new one shows again.
+        if (wrong === closedError) { message.classList.add("mr-closed"); }
+        else {
+          closedError = null;
+          window.MinecraftRemoteEditor.closable(message, function () { closedError = wrong; });
+          if (typed) { window.MinecraftRemoteEditor.reveal(message); }   // not when the page just opened
+        }
       } else if (target) {
         var total = Object.keys(target).length, right = 0, extra = 0;
         Object.keys(result.blocks).forEach(function (key) { if (target[key] === result.blocks[key]) { right += 1; } else { extra += 1; } });

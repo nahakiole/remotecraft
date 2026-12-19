@@ -178,6 +178,11 @@ are explorer maps: they are new every time, so your program has to look around.
 
 ### Good to know
 
+**Stop** ends a program while your player is still walking. **Step by step**
+shows the program one move at a time: the orange line number is the line
+that runs next, **Next** and **Back** go one move forward or back, and the
+variables stand under the buttons.
+
 These commands work here. They are the same as in Minecraft:
 
 | Command | What it does |

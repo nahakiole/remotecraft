@@ -391,5 +391,14 @@
     window.addEventListener("resize", close);
   }
 
-  window.MinecraftRemoteEditor = { complete: complete, reveal: reveal, put: put, tab: tab, flag: flag, colour: colour, paint: paint, rich: rich };
+  /* An x in the corner of a message. A click puts the message away until the next one. */
+  function closable(node, onClose) {
+    var button = document.createElement("button");
+    button.type = "button"; button.className = "mr-close";
+    button.title = "Close this message"; button.setAttribute("aria-label", "Close this message");
+    button.addEventListener("click", function () { node.classList.add("mr-closed"); if (onClose) { onClose(); } });
+    node.appendChild(button);
+  }
+
+  window.MinecraftRemoteEditor = { closable: closable, complete: complete, reveal: reveal, put: put, tab: tab, flag: flag, colour: colour, paint: paint, rich: rich };
 })();

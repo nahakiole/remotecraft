@@ -187,9 +187,19 @@
     var map = made.map, player = { x: made.start.x, y: made.start.y, direction: made.start.direction };
     var actions = [], outcome = null, tools = null;
     function stop(how) { outcome = how; throw { walkStop: true }; }
+    function variables() {                                // the variables at this moment, for step by step
+      var names = {};
+      for (var name in host.names || {}) {
+        var value = host.names[name];
+        if (name.charAt(0) !== "\u0000" && !(value && value.func) && tools) { names[name] = typeof value === "string" ? JSON.stringify(value) : tools.show(value); }
+      }
+      return names;
+    }
     function add(action, line) {
       if (actions.length >= MAX_ACTIONS) { throw new tools.Problem(line, "That is a very long walk. Is there a loop that never ends?"); }
-      action.line = line; actions.push(action);
+      action.line = line;
+      action.names = variables();
+      actions.push(action);
     }
     var host = {
       command: function (name, given, line) {
@@ -253,7 +263,7 @@
       else if (level.say && said[said.length - 1] !== String(made.count)) { outcome = "chat"; }
       else { outcome = "gold"; }
     }
-    return { actions: actions, outcome: outcome, problem: result.problem, said: said, player: player };
+    return { names: variables(), actions: actions, outcome: outcome, problem: result.problem, said: said, player: player };
   }
 
   var api = {

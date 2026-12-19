@@ -16,6 +16,7 @@
   var ICONS = {
     check: "M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z",
     play: "M8 5v14l11-7z",
+    stop: "M6 6h12v12H6z",
     hint: "M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z",
     again: "M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z",
     dice: "M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zM7.5 18a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm0-9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4.5 4.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4.5 4.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm0-9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z",
@@ -68,7 +69,7 @@
     node.className = "bp-message";
     if (kind === "try") { void node.offsetWidth; }       // so the red box shakes again for every new mistake
     node.className = "bp-message" + (kind ? " bp-message--" + kind : "");
-    if (kind === "try" && text) { window.MinecraftRemoteEditor.reveal(node); }
+    if (kind === "try" && text) { window.MinecraftRemoteEditor.closable(node); window.MinecraftRemoteEditor.reveal(node); }
   }
 
   /* The row of numbered exercises, and the room below it for one exercise. */
@@ -458,6 +459,11 @@
   /* Run the tree and list every single step and turn. */
   function actions(tree) {
     var list = [];
+    function seen(names) {                                // the loop variables at this moment, for step by step
+      var copy = {};
+      for (var name in names) { copy[name] = String(names[name]); }
+      return copy;
+    }
     function quarterTurns(node, names) {
       if (node.value === undefined) { return 1; }
       var degrees = evaluate(node.value, names, node.line);
@@ -480,10 +486,10 @@
         } else if (node.kind === "walk_forward") {
           var blocks = node.value === undefined ? 1 : evaluate(node.value, names, node.line);
           if (blocks < 0) { throw new Problem(node.line, "mc.walk_forward needs 0 or more. To go back, turn around first."); }
-          for (var walked = 0; walked < blocks; walked += 1) { list.push({ line: node.line, step: true }); }
+          for (var walked = 0; walked < blocks; walked += 1) { list.push({ line: node.line, step: true, names: seen(names) }); }
         } else {
           var turns = node.kind === "turn_around" ? 2 : quarterTurns(node, names);
-          list.push({ line: node.line, turn: node.kind === "turn_left" ? -turns : turns });
+          list.push({ line: node.line, turn: node.kind === "turn_left" ? -turns : turns, names: seen(names) });
         }
       });
     }
@@ -527,6 +533,7 @@
 
     function reset() {
       window.clearTimeout(timer); timer = null;
+      if (typeof running === "function" && stopButton) { running(false); }
       player = { x: made.start.x, y: made.start.y, direction: made.start.direction, bumped: false };
       trail = {}; activeLine = 0;
     }
@@ -574,12 +581,14 @@
        map, and then shown step by step. After the gold block comes the next map. */
     function runExplore(first) {
       if (first) { round = 0; }
+      if (debug) { debugOff(); }
       reset();
       save(store, { code: area.value });
       var result = explorer.simulate(window.MinecraftRemotePython.run, level, made, area.value);
       if (result.problem && result.problem.indent && typeof window.MinecraftRemoteIndentFail === "function") { window.MinecraftRemoteIndentFail(); }
       if (result.problem && result.problem.indent) { window.MinecraftRemoteEditor.flag(area, result.problem.line, "indent"); }
       say(message, "Running ...", "");
+      running(true);
       var at = 0, pace = result.actions.length > 40 ? 90 : 200;
       (function tick() {
         if (at >= result.actions.length) { exploreEnd(result); return; }
@@ -626,11 +635,13 @@
         api.solved();
         round = 0;
       }
+      running(false);
       drawMap(); drawGutter();
     }
 
     function runProgram() {
       if (explorer) { runExplore(true); return; }
+      if (debug) { debugOff(); }
       reset();
       save(store, { code: area.value });
       var tree, list;
@@ -645,9 +656,10 @@
       }
       if (!list.length) { say(message, "The program has no commands yet. Type one under the first line.", "try"); drawMap(); drawGutter(); return; }
       say(message, "Running ...", "");
+      running(true);
       var at = 0;
       (function tick() {
-        if (at >= list.length) { finish(tree.count); return; }
+        if (at >= list.length) { running(false); finish(tree.count); return; }
         var action = list[at++];
         activeLine = action.line;
         if (action.turn) {
@@ -659,6 +671,7 @@
             var into = !made.map[y] || made.map[y].charAt(x) === "" ? "the edge of the map"
               : made.map[y].charAt(x) === "~" ? "the water" : "a stone block";
             say(message, "Bump! Line " + action.line + " walks into " + into + ". Count the squares again.", "try");
+            running(false);
             drawMap(); drawGutter();
             return;
           }
@@ -725,14 +738,145 @@
       window.MinecraftRemoteEditor.put(area, start, area.selectionEnd, add);
     });
 
-    button(buttons, "play", "Run my program", "md-button--primary", runProgram);
-    button(buttons, "again", "Back to the start", "", function () { round = 0; reset(); say(message, "", ""); drawMap(); drawGutter(); });
-    if (explorer) { button(buttons, "dice", "New map", "", function () { round = 0; fresh(); reset(); say(message, "", ""); drawMap(); drawGutter(); }); }
+    var runButton = button(buttons, "play", "Run my program", "md-button--primary", runProgram);
+    button(buttons, "again", "Back to the start", "", function () { if (debug) { debugOff(); } round = 0; reset(); say(message, "", ""); drawMap(); drawGutter(); });
+    if (explorer) { button(buttons, "dice", "New map", "", function () { if (debug) { debugOff(); } round = 0; fresh(); reset(); say(message, "", ""); drawMap(); drawGutter(); }); }
     button(buttons, "hint", "Give me a hint", "", function () { hint.hidden = false; });
     button(buttons, "dice", "Clear my program", "", function () {
+      if (debug) { debugOff(); }
       area.value = START; save(store, { code: START }); round = 0; reset(); say(message, "", ""); drawMap(); drawGutter();
     });
-    button(buttons, "next", "Next map", "bp-next", function () { window.clearTimeout(timer); api.next(); });
+    button(buttons, "next", "Next map", "bp-next", function () { window.clearTimeout(timer); debugPause(); api.next(); });
+
+    /* ---- Stop: end a program while your player is still walking. ---- */
+    var stopButton = button(buttons, "stop", "Stop", "", function () {
+      if (stopButton.disabled) { return; }
+      window.clearTimeout(timer); timer = null; round = 0;
+      running(false);
+      say(message, "Stopped. Your player stays where it is. Back to the start puts it back.", "");
+      drawMap(); drawGutter();
+    });
+    buttons.insertBefore(stopButton, runButton.nextSibling);
+    function running(on) { stopButton.disabled = !on; }
+    running(false);
+
+    /* ---- Step by step: walk through the program one move at a time, forward and back.
+       The program is run once and every move is noted. A step shows the map after
+       that many moves, the line that comes next, and the variables. ---- */
+    var debugBar = element("div", "pg-step cp-debug"), debugButtons = element("div", "pg-step-buttons");
+    var debugInfo = element("p", "pg-step-info"), debugNames = element("div", "pg-step-names"), debug = null, debugPlay = null;
+    function debugButton(label, title, action) {
+      var node = element("button", "cp-insert pg-step-button", label);
+      node.type = "button"; node.title = title;
+      node.addEventListener("click", action);
+      debugButtons.appendChild(node);
+      return node;
+    }
+    var debugToggle = debugButton("🐞 Step by step", "Run the program one move at a time", function () { if (debug) { debugOff(); backToStart(); } else { debugOn(); } });
+    var debugFirst = debugButton("⏮", "Back to the start", function () { debugPause(); debugGo(0); });
+    var debugBack = debugButton("◀ Back", "One move back (left arrow key)", function () { debugPause(); debugGo(debug.at - 1); });
+    var debugNext = debugButton("Next ▶", "Do the next move (right arrow key)", function () { debugPause(); debugGo(debug.at + 1); });
+    var debugRun = debugButton("▶▶ Play", "Do the moves one after another", function () {
+      if (debugPlay) { debugPause(); return; }
+      if (debug.at >= debug.total) { debugGo(0); }
+      debugRun.textContent = "⏸ Pause";
+      debugPlay = window.setInterval(function () { if (debug.at >= debug.total) { debugPause(); } else { debugGo(debug.at + 1); } }, 450);
+    });
+    var debugLast = debugButton("⏭", "Run to the end", function () { debugPause(); debugGo(debug.total); });
+    debugBar.appendChild(debugButtons); debugBar.appendChild(debugInfo); debugBar.appendChild(debugNames);
+    debugInfo.setAttribute("role", "status");
+    debugButtons.addEventListener("keydown", function (event) {
+      if (!debug) { return; }
+      if (event.key === "ArrowRight") { event.preventDefault(); debugPause(); debugGo(debug.at + 1); }
+      if (event.key === "ArrowLeft") { event.preventDefault(); debugPause(); debugGo(debug.at - 1); }
+    });
+    buttons.parentNode.insertBefore(debugBar, buttons);
+    function debugPause() { if (debugPlay) { window.clearInterval(debugPlay); debugPlay = null; } debugRun.textContent = "▶▶ Play"; }
+    function backToStart() { round = 0; reset(); say(message, "", ""); drawMap(); drawGutter(); }
+    function debugOff() {
+      debugPause();
+      debug = null;
+      debugBar.classList.remove("cp-debug--on");
+      debugToggle.textContent = "🐞 Step by step";
+    }
+    function debugOn() {
+      reset(); running(false); round = 0;
+      save(store, { code: area.value });
+      var list, problem = null, outcome = "";
+      if (explorer) {
+        var result = explorer.simulate(window.MinecraftRemotePython.run, level, made, area.value);
+        list = result.actions; problem = result.problem; outcome = result.outcome; var lastNames = result.names;
+      } else {
+        try { var tree = parse(area.value); list = actions(tree); } catch (wrong) {
+          if (!(wrong instanceof Problem)) { throw wrong; }
+          list = []; problem = wrong;
+        }
+      }
+      if (problem && !list.length) {                        // nothing to step through: show the mistake
+        activeLine = problem.line;
+        say(message, (problem.line ? "Line " + problem.line + ": " : "") + problem.text, "try");
+        drawMap(); drawGutter();
+        return;
+      }
+      // On the first maps a move may run into something: the steps end there.
+      var total = list.length, bump = "";
+      if (!explorer) {
+        var x = made.start.x, y = made.start.y, way = made.start.direction;
+        for (var index = 0; index < list.length && !bump; index += 1) {
+          if (list[index].turn) { way = ((way + list[index].turn) % 4 + 4) % 4; continue; }
+          x += MOVES[way][0]; y += MOVES[way][1];
+          if (blocked(x, y)) {
+            bump = !made.map[y] || made.map[y].charAt(x) === "" ? "the edge of the map" : made.map[y].charAt(x) === "~" ? "the water" : "a stone block";
+            total = index + 1;
+          }
+        }
+      }
+      debug = { list: list, at: 0, total: total, problem: problem, outcome: outcome, bump: bump, end: lastNames || null };
+      debugBar.classList.add("cp-debug--on");
+      debugToggle.textContent = "✖ Stop stepping";
+      say(message, "", "");
+      debugGo(0);
+    }
+    function debugGo(step) {
+      debug.at = Math.max(0, Math.min(debug.total, step));
+      player = { x: made.start.x, y: made.start.y, direction: made.start.direction, bumped: false };
+      trail = {};
+      for (var index = 0; index < debug.at; index += 1) {
+        var action = debug.list[index];
+        if (action.turn) { player.direction = ((player.direction + action.turn) % 4 + 4) % 4; }
+        else if (action.bump || (debug.bump && index === debug.total - 1)) { player.bumped = true; }
+        else if (action.step) { trail[player.x + "," + player.y] = true; player.x += MOVES[player.direction][0]; player.y += MOVES[player.direction][1]; }
+      }
+      var ended = debug.at >= debug.total, last = debug.list[debug.total - 1] || { line: 0 }, end = "";
+      if (ended) {
+        var onGold = made.map[player.y] && made.map[player.y].charAt(player.x) === "G";
+        if (debug.problem) { end = "The program stops here: " + (debug.problem.line ? "line " + debug.problem.line + ": " : "") + debug.problem.text; }
+        else if (debug.bump) { end = "Bump! Line " + last.line + " walks into " + debug.bump + "."; }
+        else if (debug.outcome === "bump") { end = "Bump! Line " + last.line + " walks into " + last.bump + "."; }
+        else if (debug.outcome === "lava") { player.bumped = true; end = "Ouch! Line " + last.line + " steps into the lava."; }
+        else if (debug.outcome === "chat") { end = "Your player is on the gold block, but the chat does not say the right number yet."; }
+        else if (onGold) { end = "Your player is on the gold block. Press Run my program to solve the map."; }
+        else { end = "The program is over, but your player is not on the gold block yet."; }
+      }
+      activeLine = ended ? (debug.problem ? debug.problem.line : player.bumped ? last.line : 0) : debug.list[debug.at].line;
+      debugInfo.textContent = "Step " + debug.at + " of " + debug.total + ". " + (ended ? end : "Line " + activeLine + " runs next.");
+      debugInfo.className = "pg-step-info" + (ended && !/Press Run/.test(end) ? " pg-step-info--bad" : "");
+      debugFirst.disabled = debugBack.disabled = debug.at === 0;
+      debugNext.disabled = debugLast.disabled = ended;
+      // The variables as they are for the move that comes next (at the end: for the last move).
+      var names = (ended && debug.end) || (debug.list[Math.min(debug.at, debug.list.length - 1)] || {}).names || {}, keys = Object.keys(names);
+      debugNames.textContent = "";
+      if (!keys.length) { debugNames.appendChild(element("span", "pg-step-none", "No variables here.")); }
+      keys.forEach(function (name) {
+        var row = element("span", "pg-step-name" + (debug.before && debug.before[name] !== names[name] ? " pg-step-name--new" : ""));
+        row.appendChild(element("b", "", name));
+        row.appendChild(document.createTextNode(" = " + names[name]));
+        debugNames.appendChild(row);
+      });
+      debug.before = names;
+      drawMap(); drawGutter();
+    }
+    area.addEventListener("input", function () { if (debug) { debugOff(); backToStart(); } });
     reset(); drawMap(); drawGutter();
   }
 

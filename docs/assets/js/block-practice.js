@@ -491,6 +491,7 @@
       message.textContent = "Not yet: " + parts.join(", ") + ". Red blocks are wrong. " +
         (badLayers.length ? "Look again at " + badLayers.join(", ") + "." : "Read the loop again, line by line.");
       message.className = "bp-message bp-message--try";
+      if (window.MinecraftRemoteEditor && window.MinecraftRemoteEditor.closable) { window.MinecraftRemoteEditor.closable(message); }
     }
 
     function stopReplay() {

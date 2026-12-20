@@ -135,14 +135,14 @@ gives `"overworld"`, `"the_nether"`, or `"the_end"`.
 
 ## Doctor
 
-A helper that checks your setup for you. Run `uv run minecraft-remote doctor`
+A helper that checks your setup for you. Run `uv run remotecraft doctor`
 in the terminal. It prints one line for each piece, starting with `OK` or
 `PROBLEM`, and says what to try. See [Troubleshooting](troubleshooting.md).
 
 ## Easy mode
 
 The short way to write a program. The first line is
-`from minecraft_remote.easy import mc`, and every command after it starts at
+`from remotecraft.easy import mc`, and every command after it starts at
 the left edge, with no `def main()`. Easy mode connects to Minecraft for you,
 lets go of the keys when the program ends, and prints short error messages.
 Compare [frame](#frame).
@@ -162,7 +162,7 @@ arrow, or a dropped item. Most entities can move. Cows and pigs are entities.
 ## Error (exception)
 
 Python's way of saying "I cannot do this". The program stops and prints a
-message that names the problem. A `MinecraftRemoteConnectionError`, for
+message that names the problem. A `RemoteCraftConnectionError`, for
 example, means Python could not find the game. See
 [Troubleshooting](troubleshooting.md).
 
@@ -175,7 +175,7 @@ See [Getting started](getting-started.md).
 
 The longer form of a program, used for bigger projects. Your commands go
 inside a function called `main()`, under the line
-`with MinecraftRemote() as mc:`, and the last two lines run `main()`. See
+`with RemoteCraft() as mc:`, and the last two lines run `main()`. See
 [Project structure](guides/project-structure.md). Compare
 [easy mode](#easy-mode).
 
@@ -200,7 +200,7 @@ are numbered 0 to 8, so `mc.select_hotbar(0)` picks the first one.
 ## Import
 
 A line that brings in code from somewhere else so your program can use it.
-`from minecraft_remote.easy import mc` brings in `mc`, the connection that
+`from remotecraft.easy import mc` brings in `mc`, the connection that
 talks to Minecraft.
 
 ## Inventory
@@ -237,7 +237,7 @@ is true.
 ## Mod
 
 Short for **modification**: extra code that changes or adds to a game.
-Minecraft Remote is a mod. See [How it works](concepts/how-it-works.md).
+RemoteCraft is a mod. See [How it works](concepts/how-it-works.md).
 
 ## None
 
@@ -312,12 +312,12 @@ blocks, never sand or gravel. `place_blocks=False` switches this off. See
 ## SDK
 
 Short for **software development kit**: ready-made code that makes a job
-easier. The Minecraft Remote Python SDK gives you commands like
+easier. The RemoteCraft Python SDK gives you commands like
 `mc.walk_forward()`. See the [Python API reference](reference/client.md).
 
 ## Single-player world
 
-A world that only you play in, on your own computer. Minecraft Remote works
+A world that only you play in, on your own computer. RemoteCraft works
 in single-player worlds. Make a [practice world](#practice-world) where
 mistakes do not matter.
 

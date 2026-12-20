@@ -8,7 +8,7 @@ Short programs use **easy mode**. Start with these lines, then add your own
 commands underneath, one per line, with no spaces in front:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 mc.chat("Hello from Python!")
@@ -29,9 +29,9 @@ Type these in the terminal, inside your project folder.
 | I want to... | Command | Note |
 | --- | --- | --- |
 | Run my program | `uv run main.py` | Use `uv run`, not `python`. |
-| Make a starter program | `uv run minecraft-remote new` | Creates `main.py`. Add a name for another file: `new hello.py`. |
-| Check that everything is set up | `uv run minecraft-remote doctor` | Fix the first `PROBLEM` line, then run it again. |
-| Install or update the mod | `uv run minecraft-remote install` | Close Minecraft first. |
+| Make a starter program | `uv run remotecraft new` | Creates `main.py`. Add a name for another file: `new hello.py`. |
+| Check that everything is set up | `uv run remotecraft doctor` | Fix the first `PROBLEM` line, then run it again. |
+| Install or update the mod | `uv run remotecraft install` | Close Minecraft first. |
 
 ## Talk and look around
 
@@ -330,31 +330,31 @@ mode it is short:
 Your program stopped. Here is what went wrong:
 It happened at line 4 of main.py:
     mc.craft("stick")
-MinecraftRemoteTargetError: To craft stick you need 2 planks. You have 0.
+RemoteCraftTargetError: To craft stick you need 2 planks. You have 0.
 ```
 
 In the full form, read the **last line** first.
 
-First try: `uv run minecraft-remote doctor`.
+First try: `uv run remotecraft doctor`.
 
 | You see | What it means | What to try |
 | --- | --- | --- |
-| `Stopped: the pause menu is open in Minecraft.` | You pressed Escape. In the full form: `MinecraftRemotePauseError`. | Keep `mc.resume_game()` at the start. Clicking another window does not stop the program. |
-| `I could not find Minecraft at ...` | Python cannot find the game. (`MinecraftRemoteConnectionError`) | Start Minecraft with the **Fabric** profile and open a single-player world. |
+| `Stopped: the pause menu is open in Minecraft.` | You pressed Escape. In the full form: `RemoteCraftPauseError`. | Keep `mc.resume_game()` at the start. Clicking another window does not stop the program. |
+| `I could not find Minecraft at ...` | Python cannot find the game. (`RemoteCraftConnectionError`) | Start Minecraft with the **Fabric** profile and open a single-player world. |
 | `Minecraft did not answer ...` | The game is busy, frozen, or closed. | Check the game window, then run it again. |
 | `Open a single-player world before using this command` | You are on the title screen. | Open a world first. |
-| `The Minecraft Remote mod in your game is too old ...` | The mod and Python are different versions. | Close Minecraft, run `uv run minecraft-remote install`, start it again. |
+| `The RemoteCraft mod in your game is too old ...` | The mod and Python are different versions. | Close Minecraft, run `uv run remotecraft install`, start it again. |
 | `The game is still paused. ...` | `mc.resume_game()` could not close the pause menu. | Click into Minecraft, close the menu, run the program again. |
-| `I only walked 1.2 of 3 blocks. ... is in the way.` | `walk_forward` was blocked. (`MinecraftRemoteNavigationError`) | Clear the way, turn, or walk a shorter distance. |
-| `I only walked ... because it took too long. ...` | Walking was too slow. (`MinecraftRemoteTimeoutError`) | Clear the way or try a shorter distance. |
-| `I could not find a safe way to walk to (x, y, z). ...` | `walk_to` found no safe route. (`MinecraftRemoteNavigationError`) | Walk around the obstacle yourself, or start from open ground. |
+| `I only walked 1.2 of 3 blocks. ... is in the way.` | `walk_forward` was blocked. (`RemoteCraftNavigationError`) | Clear the way, turn, or walk a shorter distance. |
+| `I only walked ... because it took too long. ...` | Walking was too slow. (`RemoteCraftTimeoutError`) | Clear the way or try a shorter distance. |
+| `I could not find a safe way to walk to (x, y, z). ...` | `walk_to` found no safe route. (`RemoteCraftNavigationError`) | Walk around the obstacle yourself, or start from open ground. |
 | `... I could build a way with a few blocks, but you have no dirt or cobblestone to place. ...` | `walk_to` needs blocks to climb or bridge, and you carry none. | Get some dirt or cobblestone, or walk closer yourself. |
 | `... I could build a way with 5 blocks, but you only have 2. ...` | You carry too few blocks for the way. | Get more dirt or cobblestone. |
 | `I tried to build a way to (x, y, z), but it did not work. ...` | Placing blocks on the way failed three times. | Read the reason in the middle. Walk around it and try again. |
 | `I tried to break a way to (x, y, z), but it did not work. ...` | Breaking leaves or dirt on the way failed three times. | Read the reason in the middle. Walk around it and try again. |
 | `I got stuck on the way to (x, y, z), ...` | Something stopped `walk_to` three times. | Walk around it and try again. |
-| `I stopped ... blocks away from (x, y, z) because it took too long. ...` | `walk_to` ran out of time. (`MinecraftRemoteTimeoutError`) | Walk closer first, or pass `timeout=60`. |
-| `I could not aim at the block at (x, y, z). ...` | The block is hidden or too far. (`MinecraftRemoteTargetError`) | `mc.walk_to(block)` first, and check nothing is in the way. |
+| `I stopped ... blocks away from (x, y, z) because it took too long. ...` | `walk_to` ran out of time. (`RemoteCraftTimeoutError`) | Walk closer first, or pass `timeout=60`. |
+| `I could not aim at the block at (x, y, z). ...` | The block is hidden or too far. (`RemoteCraftTargetError`) | `mc.walk_to(block)` first, and check nothing is in the way. |
 | `You are not looking at a block. ...` | `mc.mine_block()` with nothing under the crosshair. | Look at a block, or pass the block: `mc.mine_block(block)`. |
 | `Breaking the block at (x, y, z) took too long. ...` | Mining took more than 10 seconds. | `mc.hold("*_pickaxe")` first. |
 | `You are not holding a block ...` | `place_block` needs a block in your hand. | Add `block="oak_planks"`. |
@@ -378,11 +378,11 @@ First try: `uv run minecraft-remote doctor`.
 | `I do not know a recipe for "stik". Did you mean "stick"? ...` | The name is misspelled, or `craft` does not know it. | Check the spelling, or print `mc.recipes()`. |
 | `walk_to() got None instead of a block` | A search found nothing. | Add an `if block is None:` check. |
 | `AttributeError: 'NoneType' object has no attribute ...` | A search found nothing, and you used the result anyway. | Add an `if block is None:` check. |
-| `ModuleNotFoundError: No module named 'minecraft_remote'` | You used `python main.py`, or are in the wrong folder. | Use `uv run main.py` inside your project folder. |
+| `ModuleNotFoundError: No module named 'remotecraft'` | You used `python main.py`, or are in the wrong folder. | Use `uv run main.py` inside your project folder. |
 | `NameError` | Python does not know a name. | Check the spelling, and that you made the variable first. |
 | `IndentationError` | The spaces at the start of a line are wrong. | Line the code up with the lines around it. |
 | `SyntaxError` | Python cannot read a line. | Look for a missing bracket, quote, or colon. |
 
-All the `MinecraftRemote...` errors can be caught together with
-`MinecraftRemoteError`. More help is in [Troubleshooting](troubleshooting.md)
+All the `RemoteCraft...` errors can be caught together with
+`RemoteCraftError`. More help is in [Troubleshooting](troubleshooting.md)
 and [Words to know](glossary.md).

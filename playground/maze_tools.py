@@ -8,7 +8,7 @@ Your player always stands in the middle of a room. A room is one block big,
 and the next room is two blocks away, because a wall or a door is in between.
 """
 
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 ROOM_STEP = 2                 # blocks from one room to the next
 EXIT_FLOOR = "gold_block"

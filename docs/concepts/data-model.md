@@ -4,7 +4,7 @@ The SDK returns ordinary Python dictionaries and lists decoded from JSON. Field 
 
 ## Coordinates
 
-Minecraft Remote uses two related coordinate forms:
+RemoteCraft uses two related coordinate forms:
 
 - `position` contains floating-point entity coordinates such as `{"x": 10.35, "y": 64.0, "z": -2.72}`.
 - block coordinates such as `block_x`, `block_y`, and `block_z` are integers.
@@ -61,11 +61,11 @@ Both Python helpers animate the change when `seconds` is greater than zero.
 Example:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         state = mc.state()
         print(
             f"position=({state['position']['x']:.1f}, "
@@ -182,7 +182,7 @@ With a mod that has no `block_at` command, the SDK looks the position up in a `s
 | `merchant` | `offers` | Array of `{"index", "cost", "cost_2", "result", "out_of_stock"}`; `cost`, `cost_2`, and `result` are item stacks, `cost_2` is an empty stack when the trade takes one item |
 | `enchantment` | `enchant_costs` | Three integers: the experience level each option needs, `0` when there is no option |
 
-Menu slots of a furnace are `0` (input), `1` (fuel), and `2` (output); of a merchant `0` and `1` (payment) and `2` (result); of an enchanting table `0` (item) and `1` (lapis lazuli). The player's 36 inventory slots are always the last 36 of a menu. Survival helpers that need `kind` raise `MinecraftRemoteCommandError` with code `mod_too_old` when the mod does not send it.
+Menu slots of a furnace are `0` (input), `1` (fuel), and `2` (output); of a merchant `0` and `1` (payment) and `2` (result); of an enchanting table `0` (item) and `1` (lapis lazuli). The player's 36 inventory slots are always the last 36 of a menu. Survival helpers that need `kind` raise `RemoteCraftCommandError` with code `mod_too_old` when the mod does not send it.
 
 ## Advancement entries
 
@@ -294,4 +294,4 @@ The `chat_log` method returns the chat lines that the chat HUD holds, each with 
 
 ## Time and weather helpers
 
-`time_of_day`, `clock`, `is_day`, `is_raining`, `is_thundering`, and `is_sneaking` each call `state()` once and read one field (see [Player state](#player-state)). So do `health`, `food`, `is_hungry`, `xp_level`, `dimension`, `biome`, `light`, `is_alive`, `is_in_water`, `is_in_lava`, and `is_on_fire`. `clock` converts `time_of_day` to a 24-hour `"HH:MM"` string where `0` is `"06:00"`. With a mod that does not send these fields, they raise `MinecraftRemoteCommandError` with code `mod_too_old`.
+`time_of_day`, `clock`, `is_day`, `is_raining`, `is_thundering`, and `is_sneaking` each call `state()` once and read one field (see [Player state](#player-state)). So do `health`, `food`, `is_hungry`, `xp_level`, `dimension`, `biome`, `light`, `is_alive`, `is_in_water`, `is_in_lava`, and `is_on_fire`. `clock` converts `time_of_day` to a 24-hour `"HH:MM"` string where `0` is `"06:00"`. With a mod that does not send these fields, they raise `RemoteCraftCommandError` with code `mod_too_old`.

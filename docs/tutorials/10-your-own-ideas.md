@@ -60,7 +60,7 @@ question in the chat and waits. You press **T**, type the answer, and press
 **Enter**. Here the player picks how tall the tower from lesson 7 should be:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 answer = mc.ask("How tall should the tower be? Type 1, 2, 3, or 4", timeout=60)

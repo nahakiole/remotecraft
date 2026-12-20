@@ -6,6 +6,7 @@
   background: #2e7d32; color: #fff; font-size: 1.05rem; font-weight: 700;
 }
 .pcs-heading span { font-size: 0.65rem; font-weight: 400; opacity: 0.9; }
+.md-typeset .pcs-heading small { margin-left: 0.8em; font-size: 0.8em; opacity: 1; }
 .pcs-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 0.6rem; align-items: start; }
 @media screen and (max-width: 60em) { .pcs-columns { grid-template-columns: minmax(0, 1fr); } }
 .pcs-card {

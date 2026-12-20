@@ -1,4 +1,4 @@
-package dev.robin.mcremote;
+package dev.robin.remotecraft;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
@@ -6,8 +6,8 @@ import net.minecraft.client.Minecraft;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public final class MinecraftRemoteClient implements ClientModInitializer {
-    public static final String MOD_ID = "minecraft-remote";
+public final class RemoteCraftClient implements ClientModInitializer {
+    public static final String MOD_ID = "remotecraft";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     private volatile RemoteWebSocketServer server;
@@ -22,12 +22,12 @@ public final class MinecraftRemoteClient implements ClientModInitializer {
         RemoteCommandHandler commandHandler = new RemoteCommandHandler(client, inputController, lookController);
         String version = FabricLoader.getInstance()
             .getModContainer(MOD_ID)
-            .orElseThrow(() -> new IllegalStateException("Minecraft Remote mod metadata is missing"))
+            .orElseThrow(() -> new IllegalStateException("RemoteCraft mod metadata is missing"))
             .getMetadata()
             .getVersion()
             .getFriendlyString();
 
-        LOGGER.info("Minecraft Remote v{} initialized", version);
+        LOGGER.info("RemoteCraft v{} initialized", version);
         versionNotifier = new WorldVersionNotifier(client, version);
         versionNotifier.setWatcher(commandHandler::watchPause);
         versionNotifier.start();
@@ -43,10 +43,10 @@ public final class MinecraftRemoteClient implements ClientModInitializer {
                     Thread.currentThread().interrupt();
                 }
             }
-        }, "minecraft-remote-shutdown"));
+        }, "remotecraft-shutdown"));
 
         if (!config.enabled()) {
-            LOGGER.info("Minecraft Remote WebSocket server is disabled in config.");
+            LOGGER.info("RemoteCraft WebSocket server is disabled in config.");
             return;
         }
 
@@ -69,8 +69,8 @@ public final class MinecraftRemoteClient implements ClientModInitializer {
                     return;
                 }
             }
-            LOGGER.error("Minecraft Remote could not open its port. Is another Minecraft still running?");
-        }, "minecraft-remote-start");
+            LOGGER.error("RemoteCraft could not open its port. Is another Minecraft still running?");
+        }, "remotecraft-start");
         starter.setDaemon(true);
         starter.start();
     }

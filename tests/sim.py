@@ -4,7 +4,7 @@ Nobody can run the real game in CI, so walking is tested against this model:
 a block world, one player with Minecraft's walking numbers (acceleration,
 friction, jumping, gravity, a 0.6-wide hitbox, 0.6 step-up), a camera that
 eases like ``LookController``, and a virtual clock. The fake client plugs in
-at :meth:`MinecraftRemote.call`, so everything above the socket is the real
+at :meth:`RemoteCraft.call`, so everything above the socket is the real
 SDK code.
 
 Blocks are strings such as ``"minecraft:stone"`` or
@@ -22,8 +22,8 @@ from dataclasses import dataclass, field
 from typing import Any, Callable
 from unittest.mock import patch
 
-import minecraft_remote.client as client_module
-from minecraft_remote.client import MinecraftRemote
+import remotecraft.client as client_module
+from remotecraft.client import RemoteCraft
 
 Box = tuple[float, float, float, float, float, float]  # min x, y, z, max x, y, z
 FULL: tuple[Box, ...] = ((0.0, 0.0, 0.0, 1.0, 1.0, 1.0),)
@@ -128,7 +128,7 @@ def fluid(block: str | None) -> str:
 
 
 class Clock:
-    """Replacement for the ``time`` module inside ``minecraft_remote.client``."""
+    """Replacement for the ``time`` module inside ``remotecraft.client``."""
 
     def __init__(self, sim: "Sim") -> None:
         self.sim = sim
@@ -490,7 +490,7 @@ class Sim:
         if self.paused and method in ("key", "set_look", "attack", "place_block", "jump_place", "select_hotbar"):
             self.keys.clear()  # the mod releases every input when it refuses
             self.releases.clear()
-            raise MinecraftRemote._command_error({"code": "command_failed", "message": "Game is paused"})
+            raise RemoteCraft._command_error({"code": "command_failed", "message": "Game is paused"})
         if method == "state":
             return self.state()
         if method == "key":
@@ -594,10 +594,10 @@ class Sim:
         if method == "nav_scan" and self.nav_scan:
             self.advance(self.scan_cost)
             return self.nav_scan_payload(min(16, max(1, int(params.get("radius", 8)))))
-        raise MinecraftRemote._command_error({"code": "unknown_method", "message": f"Unknown method: {method}"})
+        raise RemoteCraft._command_error({"code": "unknown_method", "message": f"Unknown method: {method}"})
 
 
-class SimRemote(MinecraftRemote):
+class SimRemote(RemoteCraft):
     """The real SDK client, talking to a :class:`Sim` instead of a socket."""
 
     def __init__(self, sim: Sim) -> None:
@@ -668,7 +668,7 @@ class Result:
 def run(
     world: dict[tuple[int, int, int], str],
     start: tuple[float, float, float],
-    action: Callable[[MinecraftRemote], Any],
+    action: Callable[[RemoteCraft], Any],
     *,
     yaw: float = 0.0,
     settle: float = 1.0,

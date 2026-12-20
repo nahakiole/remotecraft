@@ -1,7 +1,7 @@
 import argparse
 from pprint import pprint
 
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 parser = argparse.ArgumentParser()
@@ -10,7 +10,7 @@ parser.add_argument("--button", type=int, default=0)
 parser.add_argument("--click-type", default="pickup")
 args = parser.parse_args()
 
-with MinecraftRemote() as mc:
+with RemoteCraft() as mc:
     mc.resume_game()
     if args.slot is None:
         pprint(mc.container())

@@ -14,7 +14,7 @@ screen, sorted by title. Each one has a `title`, a `description`, and
 `done`, which is `True` when you have it.
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 for adv in mc.advancements():
     if adv.done:
@@ -49,7 +49,7 @@ Each advancement has these attributes:
 `mc.has_advancement("Stone Age")` answers `True` or `False`.
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 if mc.has_advancement("Stone Age"):
     mc.chat("You have Stone Age")
@@ -70,7 +70,7 @@ Advancements with many steps show what is left. "Adventuring Time" wants
 you to visit many biomes:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 adv = mc.advancement("Adventuring Time")
 print(adv.title, "is", round(adv.percent * 100), "% done")
@@ -84,7 +84,7 @@ for biome in adv.remaining:
 This program prints how many you have, and what to do next:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 shown = mc.advancements()
 left = mc.advancements_left()

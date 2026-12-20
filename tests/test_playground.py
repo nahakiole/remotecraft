@@ -9,8 +9,8 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-from minecraft_remote.creative import CreativeHelpers
-from minecraft_remote.models import Position, block_coordinates
+from remotecraft.creative import CreativeHelpers
+from remotecraft.models import Position, block_coordinates
 
 ROOT = Path(__file__).resolve().parents[1]
 PLAYGROUND = ROOT / "docs" / "assets" / "js" / "playground.js"
@@ -122,7 +122,7 @@ class PretendMinecraft:
 
 def in_python(code: str) -> dict[str, Any]:
     mc = PretendMinecraft()
-    lines = [line for line in code.split("\n") if not line.startswith("from minecraft_remote")]
+    lines = [line for line in code.split("\n") if not line.startswith("from remotecraft")]
     exec("\n".join(lines), {"mc": mc, "print": mc.chat})  # noqa: S102 - our own programs
     return {"blocks": mc.blocks, "player": {"r": mc.right, "f": mc.forward, "way": mc.way}, "said": mc.said}
 

@@ -1,7 +1,7 @@
 # Getting started
 
 You are going to make Minecraft listen to a small Python program. You only
-need to install Fabric and `uv` yourself. The Minecraft Remote Python package
+need to install Fabric and `uv` yourself. The RemoteCraft Python package
 will download and install the matching mod for you.
 
 ![A program with four numbered commands, and a block world where the player walks 3 blocks, turns right, walks 2 blocks and says Hello](assets/images/getting-started/hello-code-world.svg)
@@ -17,19 +17,19 @@ will download and install the matching mod for you.
 | Piece | What it does |
 | --- | --- |
 | **Minecraft Java Edition** | The game you can see and play. |
-| **Fabric + Minecraft Remote mod** | Adds a local doorway that Python can talk through. |
-| **Minecraft Remote Python SDK** | Turns Python commands into messages Minecraft understands. |
+| **Fabric + RemoteCraft mod** | Adds a local doorway that Python can talk through. |
+| **RemoteCraft Python SDK** | Turns Python commands into messages Minecraft understands. |
 | **uv** | Sets up Python and keeps this project's tools together. |
 
 The connection stays on your own computer by default. Use it in a
 single-player practice world where it is okay to experiment.
 
-![Your program talks to the Minecraft Remote SDK, which sends messages through a local doorway to the mod in Minecraft. Below are the seven setup steps of this page](assets/images/getting-started/setup-journey.svg)
+![Your program talks to the RemoteCraft SDK, which sends messages through a local doorway to the mod in Minecraft. Below are the seven setup steps of this page](assets/images/getting-started/setup-journey.svg)
 
 ## 1. Install Fabric
 
 Fabric is a **mod loader**. It teaches Minecraft how to open extra pieces of
-code called mods. Minecraft Remote is one of those mods.
+code called mods. RemoteCraft is one of those mods.
 
 1. Open the [official Fabric Installer](https://fabricmc.net/use/installer/).
 2. Follow the instructions for your computer.
@@ -44,7 +44,7 @@ do not need to start it yet.
 
     Fabric creates a launcher profile and asks you which Minecraft installation
     to change. Keeping this visible lets you make that choice yourself. The
-    Minecraft Remote mod can be installed automatically after Fabric is ready.
+    RemoteCraft mod can be installed automatically after Fabric is ready.
 
 ## 2. Install uv
 
@@ -99,12 +99,12 @@ Then move the terminal into that folder:
 cd minecraft-python
 ```
 
-Last, install Minecraft Remote version `0.9.3`. This also records it as a
+Last, install RemoteCraft version `0.10.0`. This also records it as a
 project dependency and prepares a private Python environment inside the
 folder:
 
 ```sh
-uv add "minecraft-remote @ https://github.com/nahakiole/minecraft-remote/archive/refs/tags/v0.9.3.zip"
+uv add "remotecraft @ https://github.com/nahakiole/remotecraft/archive/refs/tags/v0.10.0.zip"
 ```
 
 `uv add` is the project-friendly version of `pip install`: it installs the
@@ -113,17 +113,17 @@ package and remembers the dependency so the project can be set up again later.
 !!! info "Why is there a version in the URL?"
 
     A version keeps the Python SDK and mod together as a tested pair. GitHub's
-    [latest release page](https://github.com/nahakiole/minecraft-remote/releases/latest)
+    [latest release page](https://github.com/nahakiole/remotecraft/releases/latest)
     is useful for people, but it is a web page rather than a Python package
     address. If the SDK is published to PyPI later, this command can become the
-    shorter `uv add minecraft-remote`.
+    shorter `uv add remotecraft`.
 
 ## 4. Let Python install the mod
 
 Make sure Minecraft is closed, then run:
 
 ```sh
-uv run minecraft-remote install
+uv run remotecraft install
 ```
 
 The command does the fiddly work for you:
@@ -133,7 +133,7 @@ The command does the fiddly work for you:
 3. chooses the Windows, macOS, or Linux ZIP;
 4. downloads and checks the ZIP;
 5. copies the mod jar into Minecraft's `mods` folder; and
-6. removes older Minecraft Remote jars while leaving other mods alone.
+6. removes older RemoteCraft jars while leaving other mods alone.
 
 At the end, you should see an `Installed` message and the location of the mod.
 
@@ -142,7 +142,7 @@ At the end, you should see an `Installed` message and the location of the mod.
     No. The install command asks GitHub's release API for the correct asset.
     By default it installs the release matching your Python SDK. Advanced
     users can request GitHub's newest release with
-    `uv run minecraft-remote install --latest`, but matching versions are
+    `uv run remotecraft install --latest`, but matching versions are
     safer.
 
 !!! tip "Using a different launcher?"
@@ -150,7 +150,7 @@ At the end, you should see an `Installed` message and the location of the mod.
     Pass its Minecraft folder explicitly:
 
     ```sh
-    uv run minecraft-remote install --minecraft-dir "/path/to/.minecraft"
+    uv run remotecraft install --minecraft-dir "/path/to/.minecraft"
     ```
 
     See the [installer reference](reference/installer.md) for every option.
@@ -164,11 +164,11 @@ At the end, you should see an `Installed` message and the location of the mod.
 5. Leave the world open.
 
 When the world opens, Minecraft should show a chat message like
-`Minecraft Remote v0.9.3 loaded`. This version comes from the installed mod
+`RemoteCraft v0.10.0 loaded`. This version comes from the installed mod
 JAR, so it is a quick way to confirm that Minecraft loaded the release you
 expected. The same message is also written to the Minecraft log.
 
-The game may warn you that it is modded. That is expected. Minecraft Remote is
+The game may warn you that it is modded. That is expected. RemoteCraft is
 now waiting for your Python program.
 
 !!! tip "Use a practice world"
@@ -182,18 +182,18 @@ Make sure your single-player world is still open. Then, in the terminal inside
 the `minecraft-python` folder, run:
 
 ```sh
-uv run minecraft-remote doctor
+uv run remotecraft doctor
 ```
 
 The **doctor** checks every piece, one after the other, and prints one line
 for each. When everything is ready, it looks roughly like this:
 
 ```text
-Checking your Minecraft Remote setup...
-OK       Python SDK: version 0.9.3
+Checking your RemoteCraft setup...
+OK       Python SDK: version 0.10.0
 OK       Minecraft folder: /Users/alex/Library/Application Support/minecraft
 OK       Fabric: fabric-loader-0.19.3-26.2
-OK       Minecraft Remote mod: minecraft-remote-0.9.3.jar
+OK       RemoteCraft mod: remotecraft-0.10.0.jar
 OK       Connection: Minecraft answered at ws://127.0.0.1:8765
 OK       World: a world is open
 OK       Game paused: yes, the pause menu is open
@@ -212,10 +212,10 @@ says what to do. Fix the first problem, then run the doctor again. The
 
 ## 7. Make your first program
 
-Ask Minecraft Remote to write a first program for you:
+Ask RemoteCraft to write a first program for you:
 
 ```sh
-uv run minecraft-remote new
+uv run remotecraft new
 ```
 
 It answers:
@@ -230,7 +230,7 @@ Open the `minecraft-python` folder in a code editor and open `main.py`. It
 contains this program:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 mc.chat("Hello from Python!")
@@ -264,7 +264,7 @@ run `uv run main.py`, Python follows your program from top to bottom.
 !!! info "Already have a `main.py`?"
 
     `new` does not overwrite a file that already exists. Give it another name,
-    such as `uv run minecraft-remote new hello.py`, and run that file with
+    such as `uv run remotecraft new hello.py`, and run that file with
     `uv run hello.py`.
 
 ![Press Esc, the game pauses and the Game Menu opens, and the mod lets go of every key so your player stops](assets/images/getting-started/safe-stop.svg)
@@ -277,17 +277,17 @@ run `uv run main.py`, Python follows your program from top to bottom.
 
 ## If something does not work
 
-1. **Ask the doctor first:** run `uv run minecraft-remote doctor` and follow
+1. **Ask the doctor first:** run `uv run remotecraft doctor` and follow
    the `Try this:` line under the first `PROBLEM`.
 2. **`uv` is not recognized:** close the terminal, open a new one, and try
    `uv --version` again.
 3. **No matching release exists:** make sure the version in `uv add` has been
-   published on the [releases page](https://github.com/nahakiole/minecraft-remote/releases).
+   published on the [releases page](https://github.com/nahakiole/remotecraft/releases).
 4. **The command cannot find Minecraft:** use `--minecraft-dir` for a custom
    launcher location.
 5. **Python says "I could not find Minecraft":** start Minecraft with the
    Fabric profile and open a single-player world.
-6. **Minecraft reports a mod error:** check that Fabric, Minecraft Remote, and
+6. **Minecraft reports a mod error:** check that Fabric, RemoteCraft, and
    Minecraft all target version **26.2**.
 
 You can still download a ZIP from the releases page and use its `.bat` or `.sh`

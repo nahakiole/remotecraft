@@ -17,7 +17,7 @@ Search the list, then click a name to copy it with its quotes.
 ## Where you use a block name
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 block = mc.nearest_block("oak_log")
 print(block)

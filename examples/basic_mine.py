@@ -2,7 +2,7 @@ import argparse
 import math
 import time
 
-from minecraft_remote import MinecraftRemote, MinecraftRemoteError, MinecraftRemotePauseError
+from remotecraft import RemoteCraft, RemoteCraftError, RemoteCraftPauseError
 
 
 ORE_BLOCKS = {
@@ -125,7 +125,7 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def check_stop(mc: MinecraftRemote) -> dict:
+def check_stop(mc: RemoteCraft) -> dict:
     state = mc.state()
     if state.get("pause_screen"):
         mc.release_all()
@@ -142,7 +142,7 @@ def describe(block: dict) -> str:
     return f'{block["id"]} at {block["x"]} {block["y"]} {block["z"]}'
 
 
-def scan_for(mc: MinecraftRemote, targets: set[str], radius: int) -> list[dict]:
+def scan_for(mc: RemoteCraft, targets: set[str], radius: int) -> list[dict]:
     blocks = [block for block in mc.scan_blocks(radius=radius) if block["id"] in targets]
     blocks.sort(key=lambda block: block["distance"])
     return blocks
@@ -163,7 +163,7 @@ def looking_at_block(state: dict) -> dict | None:
     return {"id": block["id"], "x": block["x"], "y": block["y"], "z": block["z"]}
 
 
-def block_at(mc: MinecraftRemote, target: dict, radius: int) -> dict | None:
+def block_at(mc: RemoteCraft, target: dict, radius: int) -> dict | None:
     target_key = block_key(target)
     for block in mc.scan_blocks(radius=radius):
         if block_key(block) == target_key:
@@ -179,7 +179,7 @@ def tool_kind_for(block_id: str) -> str | None:
     return None
 
 
-def hotbar_tools(mc: MinecraftRemote) -> dict[str, dict]:
+def hotbar_tools(mc: RemoteCraft) -> dict[str, dict]:
     tools = {}
     for slot in mc.inventory()["slots"]:
         if not 0 <= slot["slot"] <= 8:
@@ -192,7 +192,7 @@ def hotbar_tools(mc: MinecraftRemote) -> dict[str, dict]:
     return tools
 
 
-def check_tools(mc: MinecraftRemote, enabled: bool) -> None:
+def check_tools(mc: RemoteCraft, enabled: bool) -> None:
     if not enabled:
         return
     tools = hotbar_tools(mc)
@@ -203,7 +203,7 @@ def check_tools(mc: MinecraftRemote, enabled: bool) -> None:
         raise SystemExit(1)
 
 
-def select_tool_for(mc: MinecraftRemote, block_id: str, enabled: bool) -> bool:
+def select_tool_for(mc: RemoteCraft, block_id: str, enabled: bool) -> bool:
     if not enabled:
         return True
 
@@ -224,7 +224,7 @@ def select_tool_for(mc: MinecraftRemote, block_id: str, enabled: bool) -> bool:
     return True
 
 
-def mine_until_gone(mc: MinecraftRemote, target: dict, radius: int, timeout: float, use_tools: bool) -> bool:
+def mine_until_gone(mc: RemoteCraft, target: dict, radius: int, timeout: float, use_tools: bool) -> bool:
     existing = block_at(mc, target, radius=radius)
     if existing is None:
         return True
@@ -242,9 +242,9 @@ def mine_until_gone(mc: MinecraftRemote, target: dict, radius: int, timeout: flo
     mc.key("attack", True, blocking=False)
     try:
         mc.attack()
-    except MinecraftRemotePauseError:
+    except RemoteCraftPauseError:
         raise
-    except MinecraftRemoteError:
+    except RemoteCraftError:
         pass
 
     deadline = time.monotonic() + timeout
@@ -274,7 +274,7 @@ def yaw_for_direction(dx: int, dz: int) -> float:
     return math.degrees(math.atan2(-dx, dz))
 
 
-def turn_to(mc: MinecraftRemote, direction: tuple[int, int]) -> None:
+def turn_to(mc: RemoteCraft, direction: tuple[int, int]) -> None:
     mc.set_look(yaw_for_direction(*direction), 0.0, seconds=0.1)
 
 
@@ -292,7 +292,7 @@ def block(x: int, y: int, z: int) -> dict:
     return {"id": "target", "x": x, "y": y, "z": z}
 
 
-def mine_two_high(mc: MinecraftRemote, x: int, y: int, z: int, radius: int, timeout: float, use_tools: bool) -> bool:
+def mine_two_high(mc: RemoteCraft, x: int, y: int, z: int, radius: int, timeout: float, use_tools: bool) -> bool:
     return (
         mine_until_gone(mc, block(x, y + 1, z), radius=radius, timeout=timeout, use_tools=use_tools)
         and mine_until_gone(mc, block(x, y, z), radius=radius, timeout=timeout, use_tools=use_tools)
@@ -300,7 +300,7 @@ def mine_two_high(mc: MinecraftRemote, x: int, y: int, z: int, radius: int, time
 
 
 def mine_stair_cell(
-    mc: MinecraftRemote,
+    mc: RemoteCraft,
     x: int,
     y: int,
     z: int,
@@ -315,7 +315,7 @@ def mine_stair_cell(
     )
 
 
-def mine_stair_step(mc: MinecraftRemote, direction: tuple[int, int], radius: int, timeout: float, use_tools: bool) -> tuple[int, int, int] | None:
+def mine_stair_step(mc: RemoteCraft, direction: tuple[int, int], radius: int, timeout: float, use_tools: bool) -> tuple[int, int, int] | None:
     state = check_stop(mc)
     dx, dz = direction
     x = int(state["block_x"]) + dx
@@ -332,20 +332,20 @@ def mine_stair_step(mc: MinecraftRemote, direction: tuple[int, int], radius: int
     return x, y, z
 
 
-def walk_to(mc: MinecraftRemote, position: tuple[int, int, int], timeout: float) -> bool:
+def walk_to(mc: RemoteCraft, position: tuple[int, int, int], timeout: float) -> bool:
     x, y, z = position
     try:
         mc.walk_to_block(x, y, z, stop_distance=0.35, tolerance=0.2, timeout=timeout)
         return True
-    except MinecraftRemotePauseError:
+    except RemoteCraftPauseError:
         raise
-    except MinecraftRemoteError as error:
+    except RemoteCraftError as error:
         mc.release_all()
         print(f"Could not walk to {x} {y} {z}: {error}")
         return False
 
 
-def hazard_nearby(mc: MinecraftRemote, scan_radius: int, water_radius: float) -> bool:
+def hazard_nearby(mc: RemoteCraft, scan_radius: int, water_radius: float) -> bool:
     lava = scan_for(mc, LAVA_BLOCKS, radius=scan_radius)
     water = [block for block in scan_for(mc, WATER_BLOCKS, radius=scan_radius) if block["distance"] <= water_radius]
     if lava or water:
@@ -355,11 +355,11 @@ def hazard_nearby(mc: MinecraftRemote, scan_radius: int, water_radius: float) ->
     return False
 
 
-def report_targets(mc: MinecraftRemote, targets: set[str], radius: int) -> None:
+def report_targets(mc: RemoteCraft, targets: set[str], radius: int) -> None:
     report_blocks("Found target blocks:", scan_for(mc, targets, radius=radius))
 
 
-def same_height_targets(mc: MinecraftRemote, targets: set[str], radius: int, y: int) -> list[dict]:
+def same_height_targets(mc: RemoteCraft, targets: set[str], radius: int, y: int) -> list[dict]:
     blocks = [block for block in scan_for(mc, targets, radius=radius) if int(block["y"]) == y]
     blocks.sort(key=lambda block: block["distance"])
     return blocks
@@ -379,7 +379,7 @@ def branch_direction_toward(base: tuple[int, int, int], target: dict, forward: t
 
 
 def dig_side_branch(
-    mc: MinecraftRemote,
+    mc: RemoteCraft,
     base: tuple[int, int, int],
     direction: tuple[int, int],
     length: int,
@@ -400,7 +400,7 @@ def dig_side_branch(
 
 
 def branch_to_same_height_ore(
-    mc: MinecraftRemote,
+    mc: RemoteCraft,
     base: tuple[int, int, int],
     targets: set[str],
     forward: tuple[int, int],
@@ -419,7 +419,7 @@ def branch_to_same_height_ore(
 
 
 def dig_main_step(
-    mc: MinecraftRemote,
+    mc: RemoteCraft,
     direction: tuple[int, int],
     radius: int,
     timeout: float,
@@ -440,7 +440,7 @@ def dig_main_step(
     return x, y, z
 
 
-def build_stairs(mc: MinecraftRemote, direction: tuple[int, int], targets: set[str], args: argparse.Namespace) -> bool:
+def build_stairs(mc: RemoteCraft, direction: tuple[int, int], targets: set[str], args: argparse.Namespace) -> bool:
     for step in range(1, args.stair_steps + 1):
         print(f"\nStair step {step}/{args.stair_steps}")
         if hazard_nearby(mc, args.scan_radius, args.water_radius):
@@ -471,7 +471,7 @@ def build_stairs(mc: MinecraftRemote, direction: tuple[int, int], targets: set[s
     return True
 
 
-def strip_mine(mc: MinecraftRemote, args: argparse.Namespace) -> None:
+def strip_mine(mc: RemoteCraft, args: argparse.Namespace) -> None:
     check_tools(mc, enabled=args.tools)
     targets = set(PRESETS[args.preset]) | set(args.target)
     direction = direction_from_yaw(check_stop(mc)["yaw"])
@@ -500,7 +500,7 @@ def strip_mine(mc: MinecraftRemote, args: argparse.Namespace) -> None:
     print(f"Finished {args.stair_steps} stair step(s) and {args.steps} strip mine station(s).")
 
 
-def mine_crosshair_block(mc: MinecraftRemote, timeout: float, use_tools: bool) -> None:
+def mine_crosshair_block(mc: RemoteCraft, timeout: float, use_tools: bool) -> None:
     state = check_stop(mc)
     target = looking_at_block(state)
     if target is None:
@@ -511,7 +511,7 @@ def mine_crosshair_block(mc: MinecraftRemote, timeout: float, use_tools: bool) -
 
 args = parse_args()
 
-with MinecraftRemote() as mc:
+with RemoteCraft() as mc:
     mc.resume_game()
     if args.strip:
         strip_mine(mc, args)

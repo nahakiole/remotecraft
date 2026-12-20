@@ -1,6 +1,6 @@
 # Configuration
 
-The mod creates `minecraft-remote.json` in Fabric's Minecraft configuration directory on first launch.
+The mod creates `remotecraft.json` in Fabric's Minecraft configuration directory on first launch.
 
 ```json
 {
@@ -29,11 +29,11 @@ Missing fields use their defaults. If the file cannot be read or contains invali
 When you change the port, pass the same URL to the SDK:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote(url="ws://127.0.0.1:9000") as mc:
+    with RemoteCraft(url="ws://127.0.0.1:9000") as mc:
         print(mc.ping())
 
 
@@ -46,14 +46,14 @@ For a reusable project, keep the URL outside source code:
 ```python
 import os
 
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
-url = os.environ.get("MINECRAFT_REMOTE_URL", "ws://127.0.0.1:8765")
+url = os.environ.get("REMOTECRAFT_URL", "ws://127.0.0.1:8765")
 
 
 def main() -> None:
-    with MinecraftRemote(url=url, timeout=5.0) as mc:
+    with RemoteCraft(url=url, timeout=5.0) as mc:
         print(mc.ping())
 
 
@@ -62,7 +62,7 @@ if __name__ == "__main__":
 ```
 
 ```sh
-MINECRAFT_REMOTE_URL=ws://127.0.0.1:9000 uv run python bot.py
+REMOTECRAFT_URL=ws://127.0.0.1:9000 uv run python bot.py
 ```
 
 ## Network safety

@@ -19,7 +19,7 @@ from top to bottom, one line at a time.
 ## Run it
 
 1. Open your `minecraft-python` folder in your code editor. If you do not have
-   a `main.py` yet, make one by running `uv run minecraft-remote new` in the
+   a `main.py` yet, make one by running `uv run remotecraft new` in the
    terminal.
 2. Replace the code in `main.py` with the program above and save the file.
 3. Open a single-player world. A flat practice world is best.
@@ -47,7 +47,7 @@ z = -4
 Every program in this track starts with the same line:
 
 ```text
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 ```
 
 It brings in `mc`, your connection to Minecraft. Every command that talks to
@@ -99,7 +99,7 @@ message like this:
 Your program stopped. Here is what went wrong:
 It happened at line 3 of main.py:
     mc.resume_game()
-MinecraftRemoteConnectionError: I could not find Minecraft at ...
+RemoteCraftConnectionError: I could not find Minecraft at ...
 ```
 
 The second and third lines tell you which line of your program was running.
@@ -107,7 +107,7 @@ The last line says what went wrong.
 
 1. **"I could not find Minecraft":** Minecraft is not running with the Fabric
    profile, or no world is open. The message lists what to check. You can also
-   run `uv run minecraft-remote doctor`, which checks your setup step by step.
+   run `uv run remotecraft doctor`, which checks your setup step by step.
 2. **"Stopped: the pause menu is open in Minecraft.":** the game stayed paused.
    Click into the Minecraft window and run the program again.
 3. **`SyntaxError` or `NameError` with a longer message:** these come from

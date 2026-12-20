@@ -15,9 +15,11 @@ from urllib.request import Request, urlopen
 from zipfile import BadZipFile, ZipFile
 
 
-REPOSITORY = "nahakiole/minecraft-remote"
+REPOSITORY = "nahakiole/remotecraft"
 API_ROOT = f"https://api.github.com/repos/{REPOSITORY}/releases"
 MAX_DOWNLOAD_BYTES = 100 * 1024 * 1024
+# The mod was called minecraft-remote up to version 0.9.3. Both cannot run together.
+MOD_JAR_GLOBS = ("remotecraft*.jar", "minecraft-remote*.jar")
 
 
 class ModInstallError(RuntimeError):
@@ -78,7 +80,7 @@ def _read_url(url: str) -> bytes:
         url,
         headers={
             "Accept": "application/vnd.github+json",
-            "User-Agent": "minecraft-remote-installer",
+            "User-Agent": "remotecraft-installer",
             "X-GitHub-Api-Version": "2022-11-28",
         },
     )
@@ -180,7 +182,7 @@ def _verify_digest(data: bytes, digest: Any) -> None:
 
 
 def jar_from_release_zip(archive_data: bytes) -> tuple[str, bytes]:
-    """Read the single runnable Minecraft Remote jar from a release ZIP."""
+    """Read the single runnable RemoteCraft jar from a release ZIP."""
 
     try:
         with ZipFile(io.BytesIO(archive_data)) as archive:
@@ -189,7 +191,7 @@ def jar_from_release_zip(archive_data: bytes) -> tuple[str, bytes]:
                 filename = Path(member.filename).name
                 if (
                     not member.is_dir()
-                    and filename.startswith("minecraft-remote-")
+                    and filename.startswith("remotecraft-")
                     and filename.endswith(".jar")
                     and not filename.endswith("-sources.jar")
                     and "-dev" not in filename
@@ -208,7 +210,7 @@ def jar_from_release_zip(archive_data: bytes) -> tuple[str, bytes]:
 
 
 def install_jar(jar_name: str, jar_data: bytes, minecraft_dir: Path) -> tuple[Path, tuple[Path, ...]]:
-    """Atomically install a jar and remove older Minecraft Remote jars."""
+    """Atomically install a jar and remove older RemoteCraft jars."""
 
     mods_dir = minecraft_dir.expanduser() / "mods"
     mods_dir.mkdir(parents=True, exist_ok=True)
@@ -222,7 +224,7 @@ def install_jar(jar_name: str, jar_data: bytes, minecraft_dir: Path) -> tuple[Pa
         raise ModInstallError(f"Could not write the mod to {mods_dir}: {error}") from error
 
     removed = []
-    for old_jar in sorted(mods_dir.glob("minecraft-remote*.jar")):
+    for old_jar in sorted(path for pattern in MOD_JAR_GLOBS for path in mods_dir.glob(pattern)):
         if old_jar != target:
             try:
                 old_jar.unlink()

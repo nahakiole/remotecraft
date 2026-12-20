@@ -250,8 +250,8 @@ class Block(dict):
         block.x, block.y, block.z
         block.distance  # how many blocks away it was when scanned
 
-    You can hand a ``Block`` straight to :meth:`MinecraftRemote.walk_to`,
-    :meth:`MinecraftRemote.look_at`, and :meth:`MinecraftRemote.mine_block`.
+    You can hand a ``Block`` straight to :meth:`RemoteCraft.walk_to`,
+    :meth:`RemoteCraft.look_at`, and :meth:`RemoteCraft.mine_block`.
     """
 
     __slots__ = ()
@@ -310,7 +310,7 @@ class Block(dict):
 
         For example a wheat crop has ``{"age": "7"}`` and a door has
         ``{"open": "false", ...}``. Only blocks from
-        :meth:`MinecraftRemote.block_at` and the crosshair carry details; for
+        :meth:`RemoteCraft.block_at` and the crosshair carry details; for
         blocks from a scan this is empty.
         """
 

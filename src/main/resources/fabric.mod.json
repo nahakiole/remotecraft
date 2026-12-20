@@ -1,23 +1,35 @@
 {
   "schemaVersion": 1,
-  "id": "minecraft-remote",
+  "id": "remotecraft",
   "version": "${version}",
-  "name": "Minecraft Remote",
-  "description": "Local WebSocket control API for single-player programming exercises.",
+  "name": "RemoteCraft",
+  "description": "Control Minecraft with Python. Local WebSocket control API for single-player programming exercises. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.",
   "authors": [
-    "Robin"
+    {
+      "name": "Robin",
+      "contact": {
+        "homepage": "https://robinglauser.ch"
+      }
+    }
   ],
-  "contact": {},
+  "contact": {
+    "homepage": "https://nahakiole.github.io/remotecraft/",
+    "sources": "https://github.com/nahakiole/remotecraft",
+    "issues": "https://github.com/nahakiole/remotecraft/issues"
+  },
   "license": "MIT",
   "environment": "client",
   "entrypoints": {
     "client": [
-      "dev.robin.mcremote.MinecraftRemoteClient"
+      "dev.robin.remotecraft.RemoteCraftClient"
     ]
   },
   "depends": {
     "fabricloader": ">=${loader_version}",
     "minecraft": "${minecraft_version}",
     "java": ">=${java_version}"
+  },
+  "breaks": {
+    "minecraft-remote": "*"
   }
 }

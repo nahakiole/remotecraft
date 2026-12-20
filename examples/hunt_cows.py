@@ -4,11 +4,11 @@ import argparse
 import math
 import time
 
-from minecraft_remote import (
-    MinecraftRemote,
-    MinecraftRemoteNavigationError,
-    MinecraftRemotePauseError,
-    MinecraftRemoteTimeoutError,
+from remotecraft import (
+    RemoteCraft,
+    RemoteCraftNavigationError,
+    RemoteCraftPauseError,
+    RemoteCraftTimeoutError,
 )
 
 
@@ -24,19 +24,19 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def cows_nearby(mc: MinecraftRemote, radius: float) -> list[dict]:
+def cows_nearby(mc: RemoteCraft, radius: float) -> list[dict]:
     cows = [entity for entity in mc.scan_entities(radius) if entity["type"] == COW_ID]
     return sorted(cows, key=lambda entity: entity["distance"])
 
 
-def cow_with_id(mc: MinecraftRemote, entity_id: int, radius: float) -> dict | None:
+def cow_with_id(mc: RemoteCraft, entity_id: int, radius: float) -> dict | None:
     return next(
         (cow for cow in cows_nearby(mc, radius) if cow["id"] == entity_id),
         None,
     )
 
 
-def aim_at_cow(mc: MinecraftRemote, cow: dict) -> dict:
+def aim_at_cow(mc: RemoteCraft, cow: dict) -> dict:
     position = cow["position"]
     mc.look_at(
         float(position["x"]),
@@ -48,7 +48,7 @@ def aim_at_cow(mc: MinecraftRemote, cow: dict) -> dict:
     return mc.looking_at
 
 
-def approach_last_position(mc: MinecraftRemote, cow: dict, timeout: float) -> None:
+def approach_last_position(mc: RemoteCraft, cow: dict, timeout: float) -> None:
     if float(cow["distance"]) <= 2.8:
         return
     position = cow["position"]
@@ -66,7 +66,7 @@ def approach_last_position(mc: MinecraftRemote, cow: dict, timeout: float) -> No
 
 
 def hunt_cow(
-    mc: MinecraftRemote,
+    mc: RemoteCraft,
     *,
     radius: float,
     max_hits: int,
@@ -86,7 +86,7 @@ def hunt_cow(
     while time.monotonic() < deadline and hits < max_hits:
         state = mc.state()
         if state.get("pause_screen"):
-            raise MinecraftRemotePauseError("Game is paused")
+            raise RemoteCraftPauseError("Game is paused")
 
         cow = cow_with_id(mc, entity_id, radius)
         if cow is None:
@@ -96,7 +96,7 @@ def hunt_cow(
         remaining = max(1.0, deadline - time.monotonic())
         try:
             approach_last_position(mc, cow, timeout=min(12.0, remaining))
-        except (MinecraftRemoteNavigationError, MinecraftRemoteTimeoutError) as error:
+        except (RemoteCraftNavigationError, RemoteCraftTimeoutError) as error:
             # The destination is only the cow's last known position. Partial
             # progress is useful, so reacquire the moving cow and try again.
             print(f"Could not finish this approach ({error}); reacquiring cow")
@@ -135,7 +135,7 @@ def main() -> int:
         raise SystemExit("--radius must be between 1 and 64")
 
     try:
-        with MinecraftRemote() as mc:
+        with RemoteCraft() as mc:
             mc.resume_game()
             try:
                 hits = hunt_cow(
@@ -149,10 +149,10 @@ def main() -> int:
                 mc.release_all()
         print(f"Finished after {hits} hit(s)")
         return 0
-    except MinecraftRemotePauseError:
+    except RemoteCraftPauseError:
         print("Stopped because Escape opened the Game Menu")
         return 0
-    except (MinecraftRemoteNavigationError, MinecraftRemoteTimeoutError) as error:
+    except (RemoteCraftNavigationError, RemoteCraftTimeoutError) as error:
         print(f"Could not reach the cow safely: {error}")
         return 2
 

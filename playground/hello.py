@@ -1,28 +1,16 @@
-from minecraft_remote import MinecraftRemoteTargetError
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
-MAX_LOGS = 4
+BLOCK = "cobblestone"
 
 mc.resume_game()
-log = mc.nearest_block("*_log", radius=50)
+mc.chat("Building a fence around me")
 
-if log is None:
-    mc.chat("No tree nearby")
-else:
-    mc.walk_to(log)
+for up in range(0, 2):
+    for forward in range(-2, 3):
+        for right in range(-2, 3):
+            on_the_edge = abs(forward) == 2 or abs(right) == 2
+            is_the_gate = forward == 2 and right == 0
+            if on_the_edge and not is_the_gate:
+                mc.place_block(mc.position_ahead(forward, right=right,up=up), block=BLOCK)
 
-    chopped = 0
-    for round_number in range(MAX_LOGS):
-        print("Round", round_number + 1)
-        log = mc.nearest_block("*_log", radius=4)
-        if log is None:
-            mc.chat("No more logs close by")
-            break
-        try:
-            mc.mine_block(log)
-            chopped = chopped + 1
-        except MinecraftRemoteTargetError:
-            mc.chat("I cannot reach the next log, so I will stop here")
-            break
-
-    mc.chat("Chopped", chopped, "logs")
+mc.chat("Done. The gap in front of you is the way out")

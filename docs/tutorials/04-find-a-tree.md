@@ -80,8 +80,8 @@ player should turn toward the tree and walk until it is about two blocks away.
 1. **"No tree nearby" even though you can see one:** the tree is further away
    than `SEARCH_RADIUS`. Walk closer, or raise the number. The highest useful
    value is 16.
-2. **The program stops with `MinecraftRemoteNavigationError` or
-   `MinecraftRemoteTimeoutError`:** the short message points at the
+2. **The program stops with `RemoteCraftNavigationError` or
+   `RemoteCraftTimeoutError`:** the short message points at the
    `mc.walk_to(log)` line, and a message such as
    `I could not find a safe way to walk to (12, 64, -3). ...`. The program
    could not find a safe path to the tree, for example across water or up a

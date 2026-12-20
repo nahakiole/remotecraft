@@ -1,4 +1,4 @@
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 ITEMS = ["oak_log", "oak_planks", "cobblestone", "torch", "wheat_seeds"]
 

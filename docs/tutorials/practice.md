@@ -99,7 +99,7 @@ Every exercise is a complete program. Copy one into a file, give yourself the
 blocks, and run it in Minecraft. This is exercise 9:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 for row in range(3):
     for column in range(-2, 3):

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 
-from minecraft_remote.navigation import NavigationGrid, plan_path
+from remotecraft.navigation import NavigationGrid, plan_path
 
 
 def flat_blocks(radius: int = 5, ground_y: int = 63) -> list[dict[str, object]]:

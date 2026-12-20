@@ -1,4 +1,4 @@
-package dev.robin.mcremote;
+package dev.robin.remotecraft;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -14,7 +14,7 @@ public final class WorldVersionNotifier {
     private final Minecraft client;
     private final String version;
     private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor(runnable -> {
-        Thread thread = new Thread(runnable, "minecraft-remote-world-version");
+        Thread thread = new Thread(runnable, "remotecraft-world-version");
         thread.setDaemon(true);
         return thread;
     });
@@ -49,9 +49,9 @@ public final class WorldVersionNotifier {
         watcher.run();
         boolean isWorldOpen = client.player != null && client.level != null;
         if (isWorldOpen && !worldOpen) {
-            String message = "Minecraft Remote v" + version + " loaded";
+            String message = "RemoteCraft v" + version + " loaded";
             client.player.sendSystemMessage(Component.literal(message));
-            MinecraftRemoteClient.LOGGER.info(message);
+            RemoteCraftClient.LOGGER.info(message);
         }
         worldOpen = isWorldOpen;
     }

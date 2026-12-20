@@ -85,7 +85,7 @@ def build_mod() -> None:
 
 def find_mod_jar() -> Path:
     candidates = [
-        path for path in (ROOT / "build" / "libs").glob("minecraft-remote-*.jar")
+        path for path in (ROOT / "build" / "libs").glob("remotecraft-*.jar")
         if not path.name.endswith("-sources.jar") and "dev" not in path.name
     ]
     if not candidates:
@@ -94,7 +94,7 @@ def find_mod_jar() -> Path:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build and install the Minecraft Remote Fabric mod.")
+    parser = argparse.ArgumentParser(description="Build and install the RemoteCraft Fabric mod.")
     parser.add_argument("--minecraft-dir", type=Path, default=minecraft_dir(), help="Path to the .minecraft directory.")
     parser.add_argument("--skip-build", action="store_true", help="Copy the newest existing jar without running Gradle.")
     args = parser.parse_args()
@@ -106,6 +106,10 @@ def main() -> int:
     mods_dir = args.minecraft_dir / "mods"
     mods_dir.mkdir(parents=True, exist_ok=True)
     target = mods_dir / jar.name
+    # minecraft-remote is the old name of this mod.
+    for pattern in ("remotecraft*.jar", "minecraft-remote*.jar"):
+        for old_jar in mods_dir.glob(pattern):
+            old_jar.unlink()
     shutil.copy2(jar, target)
     print(f"Installed {jar.name} to {target}")
     print(f"Make sure your launcher profile uses Fabric Loader for Minecraft {MINECRAFT_VERSION}.")

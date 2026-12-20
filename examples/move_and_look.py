@@ -1,9 +1,9 @@
 import time
 
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
-with MinecraftRemote() as mc:
+with RemoteCraft() as mc:
     mc.resume_game()
     time.sleep(2)
     mc.chat("Python remote control test")

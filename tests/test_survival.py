@@ -3,13 +3,13 @@ from __future__ import annotations
 import unittest
 from unittest.mock import patch
 
-from minecraft_remote import (
-    MinecraftRemote,
-    MinecraftRemoteCommandError,
-    MinecraftRemotePauseError,
-    MinecraftRemoteTargetError,
+from remotecraft import (
+    RemoteCraft,
+    RemoteCraftCommandError,
+    RemoteCraftPauseError,
+    RemoteCraftTargetError,
 )
-from minecraft_remote.survival import Advancement, SurvivalHelpers, Trade
+from remotecraft.survival import Advancement, SurvivalHelpers, Trade
 
 
 def _id(name: str) -> str:
@@ -376,7 +376,7 @@ class FakeGame:
 class SurvivalTestCase(unittest.TestCase):
     def setUp(self) -> None:
         self.clock = Clock()
-        self.mc = MinecraftRemote()
+        self.mc = RemoteCraft()
         for patcher in (
             patch("time.sleep", self.clock.sleep),
             patch("time.monotonic", self.clock.monotonic),
@@ -386,7 +386,7 @@ class SurvivalTestCase(unittest.TestCase):
 
     def game(self, items=None) -> FakeGame:
         game = FakeGame(self.clock, items)
-        patcher = patch.object(MinecraftRemote, "call", side_effect=game)
+        patcher = patch.object(RemoteCraft, "call", side_effect=game)
         patcher.start()
         self.addCleanup(patcher.stop)
         return game
@@ -394,7 +394,7 @@ class SurvivalTestCase(unittest.TestCase):
 
 class MixinTests(SurvivalTestCase):
     def test_client_has_the_survival_helpers(self) -> None:
-        self.assertTrue(issubclass(MinecraftRemote, SurvivalHelpers))
+        self.assertTrue(issubclass(RemoteCraft, SurvivalHelpers))
         for name in ("eat", "drop", "equip", "smelt", "sleep_in_bed", "respawn", "fight",
                      "attack_entity", "open_trades", "trade", "enchant", "use_on", "wait_until",
                      "advancements", "advancement", "has_advancement", "advancements_left"):
@@ -439,7 +439,7 @@ class AdvancementTests(SurvivalTestCase):
 
     def test_unknown_name_suggests_close_matches(self) -> None:
         self.game().advancement_list = ADVANCEMENTS
-        with self.assertRaises(MinecraftRemoteTargetError) as caught:
+        with self.assertRaises(RemoteCraftTargetError) as caught:
             self.mc.advancement("Stone Ag")
         self.assertIn('Did you mean "Stone Age"', str(caught.exception))
 
@@ -466,8 +466,8 @@ class PropertyTests(SurvivalTestCase):
         self.assertEqual(self.mc.xp_level, 7)
 
     def test_old_mod_is_reported(self) -> None:
-        with patch.object(MinecraftRemote, "call", return_value={"health": 20}):
-            with self.assertRaises(MinecraftRemoteCommandError) as caught:
+        with patch.object(RemoteCraft, "call", return_value={"health": 20}):
+            with self.assertRaises(RemoteCraftCommandError) as caught:
                 self.mc.dimension
         self.assertEqual(caught.exception.code, "mod_too_old")
 
@@ -484,7 +484,7 @@ class WaitUntilTests(SurvivalTestCase):
     def test_pause_stops_waiting(self) -> None:
         game = self.game()
         game.state_extra["pause_screen"] = True
-        with self.assertRaises(MinecraftRemotePauseError):
+        with self.assertRaises(RemoteCraftPauseError):
             self.mc.wait_until(lambda: False, timeout=5)
 
     def test_needs_a_function(self) -> None:
@@ -504,25 +504,25 @@ class EatTests(SurvivalTestCase):
 
     def test_not_hungry(self) -> None:
         self.game({0: ("bread", 5)})
-        with self.assertRaises(MinecraftRemoteTargetError) as caught:
+        with self.assertRaises(RemoteCraftTargetError) as caught:
             self.mc.eat()
         self.assertIn("not hungry", str(caught.exception))
 
     def test_no_food_and_risky_food(self) -> None:
         game = self.game({0: ("dirt", 5)})
         game.food = 10
-        with self.assertRaises(MinecraftRemoteTargetError) as caught:
+        with self.assertRaises(RemoteCraftTargetError) as caught:
             self.mc.eat()
         self.assertIn("no food", str(caught.exception))
         game.inv[1] = ["minecraft:rotten_flesh", 2]
-        with self.assertRaises(MinecraftRemoteTargetError) as caught:
+        with self.assertRaises(RemoteCraftTargetError) as caught:
             self.mc.eat()
         self.assertIn('mc.eat("rotten_flesh")', str(caught.exception))
 
     def test_dead_player_gets_a_hint(self) -> None:
         game = self.game({0: ("bread", 5)})
         game.alive = False
-        with self.assertRaises(MinecraftRemoteTargetError) as caught:
+        with self.assertRaises(RemoteCraftTargetError) as caught:
             self.mc.eat()
         self.assertIn("mc.respawn()", str(caught.exception))
         self.assertTrue(self.mc.respawn())
@@ -540,7 +540,7 @@ class DropTests(SurvivalTestCase):
 
     def test_too_many(self) -> None:
         self.game({0: ("dirt", 5)})
-        with self.assertRaises(MinecraftRemoteTargetError) as caught:
+        with self.assertRaises(RemoteCraftTargetError) as caught:
             self.mc.drop("dirt", 6)
         self.assertIn("only 5", str(caught.exception))
         with self.assertRaises(ValueError):
@@ -565,7 +565,7 @@ class EquipTests(SurvivalTestCase):
 
     def test_not_wearable(self) -> None:
         self.game({0: ("dirt", 1)})
-        with self.assertRaises(MinecraftRemoteTargetError) as caught:
+        with self.assertRaises(RemoteCraftTargetError) as caught:
             self.mc.equip("dirt")
         self.assertIn("not something you can wear", str(caught.exception))
 
@@ -592,21 +592,21 @@ class SmeltTests(SurvivalTestCase):
 
     def test_missing_items_fuel_and_furnace(self) -> None:
         game = self.game({0: ("raw_iron", 2)})
-        with self.assertRaises(MinecraftRemoteTargetError) as caught:
+        with self.assertRaises(RemoteCraftTargetError) as caught:
             self.mc.smelt("raw_iron", 3)
         self.assertIn("You have 2", str(caught.exception))
-        with self.assertRaises(MinecraftRemoteTargetError) as caught:
+        with self.assertRaises(RemoteCraftTargetError) as caught:
             self.mc.smelt("raw_iron", 1)
         self.assertIn("no fuel", str(caught.exception))
         game.inv[1] = ["minecraft:coal", 1]
-        with self.assertRaises(MinecraftRemoteTargetError) as caught:
+        with self.assertRaises(RemoteCraftTargetError) as caught:
             self.mc.smelt("raw_iron", 1)
         self.assertIn("no furnace", str(caught.exception))
 
     def test_unsmeltable_item_is_taken_back(self) -> None:
         game = self.game({0: ("dirt", 2), 1: ("coal", 1)})
         game.blocks = [FURNACE]
-        with self.assertRaises(MinecraftRemoteTargetError) as caught:
+        with self.assertRaises(RemoteCraftTargetError) as caught:
             self.mc.smelt("dirt", 2)
         self.assertIn("cannot smelt dirt", str(caught.exception))
         self.assertEqual(game.inv[0], ["minecraft:dirt", 2])
@@ -643,11 +643,11 @@ class SleepTests(SurvivalTestCase):
         game = self.game()
         game.time_of_day = 6000
         game.blocks = [{"id": "minecraft:red_bed", "x": 1, "y": 64, "z": 0, "distance": 1.0}]
-        with self.assertRaises(MinecraftRemoteTargetError) as caught:
+        with self.assertRaises(RemoteCraftTargetError) as caught:
             self.mc.sleep_in_bed()
         self.assertIn("only sleep at night", str(caught.exception))
         game.dimension = "minecraft:the_nether"
-        with self.assertRaises(MinecraftRemoteTargetError) as caught:
+        with self.assertRaises(RemoteCraftTargetError) as caught:
             self.mc.sleep_in_bed()
         self.assertIn("Beds explode", str(caught.exception))
 
@@ -678,7 +678,7 @@ class FightTests(SurvivalTestCase):
         game.entities = [dict(ZOMBIE)]
         self.assertEqual(self.mc.attack_entity(ZOMBIE), {"hit": True, "gone": False})
         game.entities = []
-        with self.assertRaises(MinecraftRemoteTargetError):
+        with self.assertRaises(RemoteCraftTargetError):
             self.mc.attack_entity(ZOMBIE)
 
 
@@ -711,10 +711,10 @@ class TradeTests(SurvivalTestCase):
     def test_cannot_pay_or_unknown(self) -> None:
         self.fake.inv[1] = None
         self.mc.open_trades()
-        with self.assertRaises(MinecraftRemoteTargetError) as caught:
+        with self.assertRaises(RemoteCraftTargetError) as caught:
             self.mc.trade(1)
         self.assertIn("To buy bread you need 1 emerald. You have 0.", str(caught.exception))
-        with self.assertRaises(MinecraftRemoteTargetError) as caught:
+        with self.assertRaises(RemoteCraftTargetError) as caught:
             self.mc.trade("diamond")
         self.assertIn("does not sell", str(caught.exception))
 
@@ -734,7 +734,7 @@ class EnchantTests(SurvivalTestCase):
         game = self.game({0: ("diamond_sword", 1), 5: ("lapis_lazuli", 5)})
         game.level = 4
         game.blocks = [{"id": "minecraft:enchanting_table", "x": 2, "y": 64, "z": 0, "distance": 2.0}]
-        with self.assertRaises(MinecraftRemoteTargetError) as caught:
+        with self.assertRaises(RemoteCraftTargetError) as caught:
             self.mc.enchant(2)
         self.assertIn("needs level 5", str(caught.exception))
         self.assertEqual(game.inv[0], ["minecraft:diamond_sword", 1])
@@ -742,7 +742,7 @@ class EnchantTests(SurvivalTestCase):
 
     def test_no_lapis(self) -> None:
         self.game({0: ("diamond_sword", 1)}).level = 30
-        with self.assertRaises(MinecraftRemoteTargetError) as caught:
+        with self.assertRaises(RemoteCraftTargetError) as caught:
             self.mc.enchant()
         self.assertIn("lapis", str(caught.exception))
 
@@ -757,7 +757,7 @@ class UseOnTests(SurvivalTestCase):
 
     def test_use_on_far_block(self) -> None:
         self.game()
-        with self.assertRaises(MinecraftRemoteTargetError) as caught:
+        with self.assertRaises(RemoteCraftTargetError) as caught:
             self.mc.use_on((20, 64, 0))
         self.assertIn("too far", str(caught.exception))
 
@@ -771,7 +771,7 @@ class SimilarItemsHintTests(unittest.TestCase):
     }
 
     def hint(self, wanted, owned=None) -> str:
-        from minecraft_remote.survival import similar_items_hint
+        from remotecraft.survival import similar_items_hint
 
         return similar_items_hint(wanted, self.OWNED if owned is None else owned)
 

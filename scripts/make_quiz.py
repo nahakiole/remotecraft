@@ -31,7 +31,7 @@ TOPICS = {
     "lists": "Lists",
     "functions": "Functions",
     "errors": "Red error messages",
-    "minecraft": "Minecraft Remote",
+    "minecraft": "RemoteCraft",
     "write": "Write the code (no timer)",
 }
 
@@ -336,7 +336,7 @@ QUESTIONS: list[dict[str, Any]] = [
     q("errors", 'for i in range(3):\n    print(i)\n  print("done")', ["SyntaxError", "NameError", "TypeError"],
       "The last line is moved in by 2 spaces. That fits neither inside the loop (4 spaces) nor outside (0).", ask=ERROR),
 
-    # --- Minecraft Remote (answers written by hand) --------------------------
+    # --- RemoteCraft (answers written by hand) --------------------------
     q("minecraft", "", ["mc.forward(3)", "mc.walk(3 blocks)", "walk_forward.mc(3)"],
       "Commands start with mc. and then the name: mc.walk_forward(3).",
       ask="Which line makes your player walk 3 blocks forward?", answer="mc.walk_forward(3)"),
@@ -360,7 +360,7 @@ QUESTIONS: list[dict[str, Any]] = [
       ask="How many blocks does this place?", answer="15"),
     q("minecraft", "", ["import minecraft", "mc = Minecraft()", "start mc"],
       "This line gives you mc, the remote control for your player.",
-      ask="Which first line does every easy program need?", answer="from minecraft_remote.easy import mc"),
+      ask="Which first line does every easy program need?", answer="from remotecraft.easy import mc"),
     q("minecraft", "spot = mc.position_ahead(2, right=-2)", ["2 ahead, 2 to your right", "2 behind, 2 up", "4 blocks ahead"],
       "right with a minus sign goes the other way: to your left.",
       ask="Where is spot?", answer="2 ahead, 2 to your left"),
@@ -509,7 +509,7 @@ QUESTIONS += [
     q("errors", 'def hello():\nprint("hi")', ["SyntaxError", "NameError", "TypeError"],
       "The line under def must be moved in by 4 spaces.", ask=ERROR),
 
-    # --- Minecraft Remote (answers written by hand) --------------------------
+    # --- RemoteCraft (answers written by hand) --------------------------
     q("minecraft", "", ['print("Hello")', "mc.say(Hello)", 'chat.mc("Hello")'],
       "mc.chat writes into the Minecraft chat. print only writes into the terminal.",
       ask="Which line writes Hello into the game chat?", answer='mc.chat("Hello")'),
@@ -576,7 +576,7 @@ EXAMPLES = {
         "mc.turn_right()      # 90 degrees\nmc.turn_right(45)    # half as far\nmc.turn_around()     # 180 degrees",
         'if mc.count("oak_log") >= 4:\n    mc.craft("oak_planks", 4)',
         "# row 0: 5 blocks\n# row 1: 5 blocks\n# row 2: 5 blocks\n# 5 + 5 + 5 = 15",
-        'from minecraft_remote.easy import mc\n\nmc.chat("Hello!")',
+        'from remotecraft.easy import mc\n\nmc.chat("Hello!")',
         "mc.position_ahead(2, right=2)    # 2 ahead, 2 to the right\nmc.position_ahead(2, right=0)    # straight ahead\nmc.position_ahead(2, right=-2)   # 2 ahead, 2 to the left",
         "for side in range(3):     # 3 sides...\n    mc.walk_forward(3)\n    mc.turn_right(120)    # ...make a triangle",
         'mc.has("bread")      # True or False\nmc.count("bread")    # a number, such as 3',

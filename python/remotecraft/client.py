@@ -38,25 +38,25 @@ class _NavigationActionFailed(Exception):
     """Breaking or building on the way did not work; the walk plans around it."""
 
 
-class MinecraftRemoteError(RuntimeError):
-    """Base class for all errors raised by the Minecraft Remote client."""
+class RemoteCraftError(RuntimeError):
+    """Base class for all errors raised by the RemoteCraft client."""
 
     pass
 
 
-class MinecraftRemoteConnectionError(MinecraftRemoteError):
+class RemoteCraftConnectionError(RemoteCraftError):
     """Raised when the WebSocket cannot connect, send, or receive."""
 
 
-class MinecraftRemoteTimeoutError(MinecraftRemoteError, TimeoutError):
+class RemoteCraftTimeoutError(RemoteCraftError, TimeoutError):
     """Raised when a socket operation or blocking helper reaches its deadline."""
 
 
-class MinecraftRemoteProtocolError(MinecraftRemoteError):
+class RemoteCraftProtocolError(RemoteCraftError):
     """Raised when the mod returns an invalid response envelope."""
 
 
-class MinecraftRemoteCommandError(MinecraftRemoteError):
+class RemoteCraftCommandError(RemoteCraftError):
     """Raised when the mod rejects a valid command.
 
     Attributes:
@@ -70,20 +70,20 @@ class MinecraftRemoteCommandError(MinecraftRemoteError):
         super().__init__(f"{code}: {message}")
 
 
-class MinecraftRemotePauseError(MinecraftRemoteCommandError):
+class RemoteCraftPauseError(RemoteCraftCommandError):
     """Raised when the Game Menu stops an input-related command."""
 
 
-class MinecraftRemoteNavigationError(MinecraftRemoteError):
+class RemoteCraftNavigationError(RemoteCraftError):
     """Raised when safe navigation cannot find or make progress on a route."""
 
 
-class MinecraftRemoteTargetError(MinecraftRemoteError):
+class RemoteCraftTargetError(RemoteCraftError):
     """Raised when a requested block or entity is not the actionable target."""
 
 
 class PlayerPosition(Position):
-    """Player coordinates returned by :attr:`MinecraftRemote.player_position`.
+    """Player coordinates returned by :attr:`RemoteCraft.player_position`.
 
     A :class:`Position` with decimals: read ``.x``, ``.y`` and ``.z``, unpack
     it with ``x, y, z = mc.player_position``, or calculate with it.
@@ -97,18 +97,18 @@ def _blocks(count: int) -> str:
 
 
 @dataclass(slots=True)
-class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
-    """Synchronous client for the Minecraft Remote WebSocket API.
+class RemoteCraft(SurvivalHelpers, CreativeHelpers):
+    """Synchronous client for the RemoteCraft WebSocket API.
 
     Use the client as a context manager so the socket is always closed. This
     complete script is also safe to import because it opens the connection only
     from ``main()``::
 
-        from minecraft_remote import MinecraftRemote
+        from remotecraft import RemoteCraft
 
 
         def main() -> None:
-            with MinecraftRemote() as mc:
+            with RemoteCraft() as mc:
                 mc.resume_game()
                 print(mc.state())
 
@@ -128,7 +128,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             stands, the player walks out of the way. ``False`` switches that off.
         timeout: Socket connection and receive timeout in seconds.
         debug: Write socket and movement trace records as JSON lines. The
-            ``MINECRAFT_REMOTE_DEBUG=1`` environment variable also enables it.
+            ``REMOTECRAFT_DEBUG=1`` environment variable also enables it.
         debug_stream: Destination for debug records. Defaults to stderr.
         debug_max_length: Maximum serialized payload length in a trace record.
             Set to zero to keep complete large scan responses.
@@ -157,7 +157,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
     def __post_init__(self) -> None:
         if self.timeout <= 0:
             raise ValueError("timeout must be greater than zero")
-        self.debug = self.debug or os.environ.get("MINECRAFT_REMOTE_DEBUG", "").lower() in {
+        self.debug = self.debug or os.environ.get("REMOTECRAFT_DEBUG", "").lower() in {
             "1", "true", "yes", "on",
         }
         self._ids = itertools.count(1)
@@ -188,9 +188,9 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
                 separators=(",", ":"),
             )
         stream = self.debug_stream or sys.stderr
-        print(f"[minecraft-remote] {encoded}", file=stream, flush=True)
+        print(f"[remotecraft] {encoded}", file=stream, flush=True)
 
-    def __enter__(self) -> "MinecraftRemote":
+    def __enter__(self) -> "RemoteCraft":
         self.connect()
         return self
 
@@ -259,58 +259,58 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             except Exception as close_error:
                 self._trace("connection.discard_failed", error=repr(close_error))
 
-    def _connect_error(self, error: Exception) -> MinecraftRemoteError:
-        if isinstance(error, MinecraftRemoteError):
+    def _connect_error(self, error: Exception) -> RemoteCraftError:
+        if isinstance(error, RemoteCraftError):
             return error
         checklist = (
             "Check these things, then run your program again:\n"
             "  1. Is Minecraft open, started with the Fabric profile?\n"
             "  2. Is a single-player world open? Open a world, not only the title screen.\n"
-            "  3. Did the chat show \"Minecraft Remote v... loaded\" when you entered the world?\n"
-            "     If not, run: uv run minecraft-remote install\n"
+            "  3. Did the chat show \"RemoteCraft v... loaded\" when you entered the world?\n"
+            "     If not, run: uv run remotecraft install\n"
             f"(Technical detail: {type(error).__name__}: {error})"
         )
         if isinstance(error, (TimeoutError, WebSocketTimeoutException)):
-            return MinecraftRemoteTimeoutError(
+            return RemoteCraftTimeoutError(
                 f"Minecraft did not answer at {self.url} within {self.timeout:g} seconds.\n{checklist}"
             )
-        return MinecraftRemoteConnectionError(
+        return RemoteCraftConnectionError(
             f"I could not find Minecraft at {self.url}.\n{checklist}"
         )
 
     @staticmethod
-    def _transport_error(error: Exception, phase: str) -> MinecraftRemoteError:
-        if isinstance(error, MinecraftRemoteError):
+    def _transport_error(error: Exception, phase: str) -> RemoteCraftError:
+        if isinstance(error, RemoteCraftError):
             return error
         if isinstance(error, (TimeoutError, WebSocketTimeoutException)):
-            return MinecraftRemoteTimeoutError(
+            return RemoteCraftTimeoutError(
                 f"Minecraft took too long to answer (WebSocket {phase} timed out). "
                 "Is the game still running and not frozen?"
             )
-        return MinecraftRemoteConnectionError(
+        return RemoteCraftConnectionError(
             f"The connection to Minecraft was lost (WebSocket {phase} failed: {error}). "
             "Did the game or the world close? Open the world again and rerun your program."
         )
 
     @staticmethod
-    def _command_error(error: dict[str, Any]) -> MinecraftRemoteCommandError:
+    def _command_error(error: dict[str, Any]) -> RemoteCraftCommandError:
         code = str(error.get("code") or "command_failed")
         message = str(error.get("message") or "Minecraft rejected the command")
         if message.strip().casefold() == "game is paused":
-            return MinecraftRemotePauseError(message, code=code)
+            return RemoteCraftPauseError(message, code=code)
         if message.startswith("Unknown method:"):
             method = message.split(":", 1)[1].strip()
-            return MinecraftRemoteCommandError(
-                f"The Minecraft Remote mod in your game is too old to understand '{method}'. "
-                "Close Minecraft, run: uv run minecraft-remote install, then start Minecraft again.",
+            return RemoteCraftCommandError(
+                f"The RemoteCraft mod in your game is too old to understand '{method}'. "
+                "Close Minecraft, run: uv run remotecraft install, then start Minecraft again.",
                 code="mod_too_old",
             )
-        return MinecraftRemoteCommandError(message, code=code)
+        return RemoteCraftCommandError(message, code=code)
 
     @staticmethod
     def _raise_if_paused(state: dict[str, Any]) -> None:
         if state.get("pause_screen"):
-            raise MinecraftRemotePauseError("Game is paused")
+            raise RemoteCraftPauseError("Game is paused")
 
     def _movement_cleanup(self) -> None:
         if self._connection_failed:
@@ -329,7 +329,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             if not handling_error:
                 raise
             return
-        if handling_error and not isinstance(pending, MinecraftRemotePauseError):
+        if handling_error and not isinstance(pending, RemoteCraftPauseError):
             self._land_after_error()
 
     def _land_after_error(self) -> None:
@@ -360,10 +360,10 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             The command's result object.
 
         Raises:
-            MinecraftRemoteCommandError: If the mod rejects the command.
-            MinecraftRemoteTimeoutError: If a socket operation times out.
-            MinecraftRemoteConnectionError: If the WebSocket fails.
-            MinecraftRemoteProtocolError: If the response is malformed.
+            RemoteCraftCommandError: If the mod rejects the command.
+            RemoteCraftTimeoutError: If a socket operation times out.
+            RemoteCraftConnectionError: If the WebSocket fails.
+            RemoteCraftProtocolError: If the response is malformed.
         """
 
         with self._call_lock:
@@ -385,7 +385,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
                 raise
             websocket = self._ws
             if websocket is None:  # Defensive: connect() either succeeds or raises.
-                raise MinecraftRemoteConnectionError("WebSocket connection is not available")
+                raise RemoteCraftConnectionError("WebSocket connection is not available")
             message = json.dumps(payload, separators=(",", ":"))
             self._trace("socket.send", id=request_id, method=method, message=payload)
             try:
@@ -427,10 +427,10 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
                         error=repr(error),
                     )
                     self._fail_connection("invalid_json", error)
-                    raise MinecraftRemoteProtocolError("Server returned invalid JSON") from error
+                    raise RemoteCraftProtocolError("Server returned invalid JSON") from error
                 self._trace("socket.receive", id=request_id, method=method, message=response)
                 if not isinstance(response, dict):
-                    raise MinecraftRemoteProtocolError("Server returned a non-object response")
+                    raise RemoteCraftProtocolError("Server returned a non-object response")
                 if response.get("id") != request_id:
                     self._trace(
                         "response.ignored",
@@ -450,10 +450,10 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
                     )
                     if isinstance(error, dict):
                         raise self._command_error(error)
-                    raise MinecraftRemoteProtocolError("Server returned an invalid error object")
+                    raise RemoteCraftProtocolError("Server returned an invalid error object")
                 result = response.get("result", {})
                 if not isinstance(result, dict):
-                    raise MinecraftRemoteProtocolError("Server returned a non-object result")
+                    raise RemoteCraftProtocolError("Server returned a non-object result")
                 self._trace(
                     "request.completed",
                     id=request_id,
@@ -488,9 +488,9 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             The first state response for which ``pause_screen`` is false.
 
         Raises:
-            MinecraftRemotePauseError: If the game remains paused through the
+            RemoteCraftPauseError: If the game remains paused through the
                 deadline.
-            MinecraftRemoteError: If another client or server error occurs.
+            RemoteCraftError: If another client or server error occurs.
         """
 
         deadline = time.monotonic() + timeout
@@ -501,7 +501,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             if not state.get("pause_screen"):
                 return state
             time.sleep(poll_seconds)
-        raise MinecraftRemotePauseError(
+        raise RemoteCraftPauseError(
             "The game is still paused. Open Minecraft, close the pause menu, then run your program again."
         )
 
@@ -575,9 +575,9 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
     def _state_value(self, key: str) -> Any:
         state = self.state()
         if key not in state:
-            raise MinecraftRemoteCommandError(
-                "The Minecraft Remote mod in your game is too old to tell me that. "
-                "Close Minecraft, run: uv run minecraft-remote install, then start Minecraft again.",
+            raise RemoteCraftCommandError(
+                "The RemoteCraft mod in your game is too old to tell me that. "
+                "Close Minecraft, run: uv run remotecraft install, then start Minecraft again.",
                 code="mod_too_old",
             )
         return state[key]
@@ -625,7 +625,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
 
         target = self.state()["looking_at"]
         if not isinstance(target, dict):
-            raise MinecraftRemoteProtocolError("Minecraft returned an invalid crosshair target")
+            raise RemoteCraftProtocolError("Minecraft returned an invalid crosshair target")
         if target.get("type") == "entity" and "entity_type" in target:
             # Older mods report only the type ID. Fill in the readable fields.
             entity_type = str(target["entity_type"])
@@ -823,11 +823,11 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             async_: Alias that forces non-blocking estimated movement.
 
         Raises:
-            MinecraftRemoteNavigationError: If something blocks the way and
+            RemoteCraftNavigationError: If something blocks the way and
                 the player stops moving.
-            MinecraftRemoteTimeoutError: If blocking movement does not reach the
+            RemoteCraftTimeoutError: If blocking movement does not reach the
                 requested displacement before the deadline.
-            MinecraftRemotePauseError: If the Game Menu is opened while walking.
+            RemoteCraftPauseError: If the Game Menu is opened while walking.
         """
 
         blocking = blocking and not async_
@@ -880,7 +880,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             hopped = False
             while True:
                 if time.monotonic() >= deadline:
-                    raise MinecraftRemoteTimeoutError(
+                    raise RemoteCraftTimeoutError(
                         f"I only walked {moved:.1f} of {distance:g} blocks because it took too long. "
                         "Something may be in the way."
                     )
@@ -916,7 +916,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
                         anchor_time = now
                         continue
                     self._trace("walk_forward.blocked", position=result.get("position"), obstacle=obstacle)
-                    raise MinecraftRemoteNavigationError(
+                    raise RemoteCraftNavigationError(
                         f"I only walked {moved:.1f} of {distance:g} blocks. "
                         + (f"{short_name(obstacle)} is in the way." if obstacle else "Something is in the way.")
                     )
@@ -1035,7 +1035,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             if time.monotonic() >= deadline:
                 if abs(error) <= 0.1:
                     break
-                raise MinecraftRemoteTimeoutError(
+                raise RemoteCraftTimeoutError(
                     f"I only walked {max(0.0, along(result)):.1f} of {distance:g} blocks because it took too long. "
                     "Something may be in the way."
                 )
@@ -1079,7 +1079,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
                     result = self._wait_until_still(deadline=time.monotonic() + 0.8)
                     continue
                 self._trace("walk_forward.blocked", position=result.get("position"), obstacle=obstacle)
-                raise MinecraftRemoteNavigationError(
+                raise RemoteCraftNavigationError(
                     f"I only walked {moved:.1f} of {distance:g} blocks. "
                     + (f"{short_name(obstacle)} is in the way." if obstacle else "Something is in the way.")
                 )
@@ -1103,8 +1103,8 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
 
         try:
             grid = self._navigation_grid(2, state, {"avoid_cliffs": False}, set(), [True])
-        except MinecraftRemoteCommandError as error:
-            if isinstance(error, MinecraftRemotePauseError):
+        except RemoteCraftCommandError as error:
+            if isinstance(error, RemoteCraftPauseError):
                 raise
             return None, False
         position = state["position"]
@@ -1216,7 +1216,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             ``"target is 6 blocks below"``.
 
         Raises:
-            MinecraftRemoteError: If the target is not approached before the
+            RemoteCraftError: If the target is not approached before the
                 deadline or a state/input command fails.
         """
 
@@ -1358,10 +1358,10 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             the target is far above or below the end point.
 
         Raises:
-            MinecraftRemoteNavigationError: If no safe route exists or the
+            RemoteCraftNavigationError: If no safe route exists or the
                 player gets stuck three times.
-            MinecraftRemoteTimeoutError: If the navigation deadline expires.
-            MinecraftRemotePauseError: If the Game Menu is opened while walking.
+            RemoteCraftTimeoutError: If the navigation deadline expires.
+            RemoteCraftPauseError: If the Game Menu is opened while walking.
         """
 
         _ = waypoint_tolerance
@@ -1525,7 +1525,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
                         reason = grid.describe_obstacle(endpoint, target)
                         hint = self._build_hint(grid, start, target, stop_distance, facts["scaffold"], scaffold_names)
                         self._trace("navigation.no_route", start=start, target=target, reason=reason, hint=hint)
-                        raise MinecraftRemoteNavigationError(
+                        raise RemoteCraftNavigationError(
                             f"I could not find a safe way to walk to {where}. "
                             + (
                                 f"The way is blocked by {reason.replace('minecraft:', '')}. "
@@ -1564,7 +1564,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
                             no_build.add(plan.nodes[index - 1])
                             no_build.add(action.stand)
                         if work["failures"] >= 3:
-                            raise MinecraftRemoteNavigationError(
+                            raise RemoteCraftNavigationError(
                                 f"I tried to {'break' if action.kind == 'break' else 'build'} a way to {where}, "
                                 f"but it did not work. {work['last_failure']} Walk around it and try again."
                             )
@@ -1627,7 +1627,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
                     previous_endpoint_distance = math.inf  # what is reachable has changed
                     if stalls >= 3:
                         name = self._blocker_name(grid, stuck_cell)
-                        raise MinecraftRemoteNavigationError(
+                        raise RemoteCraftNavigationError(
                             f"I got stuck on the way to {where}, blocked by {name.replace('minecraft:', '')}. "
                             "Walk around it and try again."
                         )
@@ -1656,7 +1656,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
                                 node[0] + 0.5 - float(spot["x"]), node[2] + 0.5 - float(spot["z"])))
                         try:
                             self._center_on(here, 0.15, deadline)
-                        except MinecraftRemoteNavigationError:
+                        except RemoteCraftNavigationError:
                             pass
                         result = self.state()
                 else:
@@ -1674,7 +1674,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
                                 held[key] = False
                             try:
                                 self._center_on(here, 0.15, deadline)
-                            except MinecraftRemoteNavigationError:
+                            except RemoteCraftNavigationError:
                                 pass
                             result = self.state()
 
@@ -1682,7 +1682,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             self._raise_if_paused(final_state)
             final_distance = self._horizontal_distance(final_state["position"], target_position)
             self._trace("navigation.timeout", distance=final_distance, target=target)
-            raise MinecraftRemoteTimeoutError(
+            raise RemoteCraftTimeoutError(
                 f"I stopped {final_distance:.1f} blocks away from {where} because it took too long. "
                 "Something may be in the way."
             )
@@ -1731,9 +1731,9 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             return facts
         try:
             inventory = self.inventory()
-        except MinecraftRemotePauseError:
+        except RemoteCraftPauseError:
             raise
-        except MinecraftRemoteError as error:
+        except RemoteCraftError as error:
             self._trace("navigation.inventory_unavailable", error=repr(error))
             return facts
         facts["selected"] = inventory.get("selected_hotbar")
@@ -2085,7 +2085,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             current = self.state()
             if current.get("selected_hotbar") != selected:
                 self.select_hotbar(int(selected))
-        except MinecraftRemotePauseError:
+        except RemoteCraftPauseError:
             if sys.exc_info()[0] is None:
                 raise
 
@@ -2107,9 +2107,9 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
                 self._raise_if_paused(state)
                 try:
                     block_id = str(self.call("block_at", x=cell[0], y=cell[1], z=cell[2]).get("id") or "")
-                except MinecraftRemotePauseError:
+                except RemoteCraftPauseError:
                     raise
-                except MinecraftRemoteError:
+                except RemoteCraftError:
                     block_id = ""
                 if block_id in ("", "minecraft:air", "minecraft:cave_air", "minecraft:void_air"):
                     if block_id:
@@ -2126,7 +2126,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
                 seconds = breaking_seconds(block_id, float(facts.get("shovel_speed", 1.0)))
                 try:
                     self.mine_block(*cell, timeout=max(3.0, min(deadline - time.monotonic(), seconds * 4 + 2.0)))
-                except (MinecraftRemoteTargetError, MinecraftRemoteTimeoutError) as error:
+                except (RemoteCraftTargetError, RemoteCraftTimeoutError) as error:
                     raise _NavigationActionFailed(str(error)) from None
                 work["broken"] += 1
             return self.state()
@@ -2267,7 +2267,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
                 # for the right moment is too slow when the game draws slowly.
                 try:
                     outcome = self.call("jump_place", x=cell[0], y=cell[1], z=cell[2])
-                except MinecraftRemoteCommandError as error:
+                except RemoteCraftCommandError as error:
                     if error.code != "mod_too_old":
                         raise
                     self._mod_jump_places = False
@@ -2368,7 +2368,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             try:
                 payload = self.call("nav_scan", radius=radius)
                 return NavigationGrid.from_nav_scan(payload, blocked=blocked, **options)
-            except MinecraftRemoteCommandError as error:
+            except RemoteCraftCommandError as error:
                 if error.code != "mod_too_old":
                     raise
                 use_nav_scan[0] = False
@@ -2476,7 +2476,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             self._raise_if_paused(final_state)
             final_distance = self._horizontal_distance(final_state["position"], target)
             self._trace("direct_walk.timeout", distance=final_distance)
-            raise MinecraftRemoteTimeoutError(
+            raise RemoteCraftTimeoutError(
                 f"I stopped {final_distance:.1f} blocks away from ({x}, {y}, {z}) because it took too long. "
                 "Something may be in the way."
             )
@@ -2830,7 +2830,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
     ) -> bool:
         """Return whether a player passed a waypoint inside its safe corridor."""
 
-        progress, lateral_distance = MinecraftRemote._waypoint_progress(position, previous, waypoint)
+        progress, lateral_distance = RemoteCraft._waypoint_progress(position, previous, waypoint)
         corridor = max(0.75, tolerance * 1.5)
         return progress >= 1.0 and lateral_distance <= corridor
 
@@ -3100,10 +3100,10 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
 
         Raises:
             ValueError: If coordinates are incomplete or timing values invalid.
-            MinecraftRemoteTargetError: If no requested block is under the
+            RemoteCraftTargetError: If no requested block is under the
                 crosshair.
-            MinecraftRemotePauseError: If the Game Menu is opened while mining.
-            MinecraftRemoteTimeoutError: If the block is not gone by the deadline.
+            RemoteCraftPauseError: If the Game Menu is opened while mining.
+            RemoteCraftTimeoutError: If the block is not gone by the deadline.
         """
 
         if x is not None and not isinstance(x, (int, float)):
@@ -3127,7 +3127,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             state = self.state()
             visible = state.get("looking_at", {})
             if not isinstance(visible, dict) or visible.get("type") != "block":
-                raise MinecraftRemoteTargetError("You are not looking at a block. Look at a block first, or tell mine_block() which block to mine.")
+                raise RemoteCraftTargetError("You are not looking at a block. Look at a block first, or tell mine_block() which block to mine.")
             target_coordinates = (
                 int(visible["x"]),
                 int(visible["y"]),
@@ -3152,7 +3152,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             visible = state.get("looking_at", {})
         if not self._is_block_target(visible, target_coordinates):
             tx, ty, tz = target_coordinates
-            raise MinecraftRemoteTargetError(
+            raise RemoteCraftTargetError(
                 f"I could not aim at the block at ({tx}, {ty}, {tz}). "
                 "Something is in front of it, or it is too far away. Walk closer first."
             )
@@ -3182,16 +3182,16 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
                     state = self.look_at(*target_coordinates, seconds=look_seconds)
                     if not self._is_block_target(state.get("looking_at", {}), target_coordinates):
                         tx, ty, tz = target_coordinates
-                        raise MinecraftRemoteTargetError(
+                        raise RemoteCraftTargetError(
                             f"I lost sight of the block at ({tx}, {ty}, {tz}) before it broke. "
                             "Stand still, a little closer, and try again."
                         )
                     self.key("attack", True, blocking=False)
                 if state.get("pause_screen"):
-                    raise MinecraftRemotePauseError("Game is paused")
+                    raise RemoteCraftPauseError("Game is paused")
                 if time.monotonic() >= deadline:
                     self._trace("mining.timeout", target=target_record)
-                    raise MinecraftRemoteTimeoutError(
+                    raise RemoteCraftTimeoutError(
                         f"Breaking the block at ({target_coordinates[0]}, {target_coordinates[1]}, "
                         f"{target_coordinates[2]}) took too long. Try holding a better tool."
                     )
@@ -3210,9 +3210,9 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             return False
         try:
             found = self.call("block_at", x=coordinates[0], y=coordinates[1], z=coordinates[2])
-        except MinecraftRemotePauseError:
+        except RemoteCraftPauseError:
             raise
-        except MinecraftRemoteError:
+        except RemoteCraftError:
             return False  # An older mod cannot say; trust the crosshair.
         return isinstance(found, Mapping) and found.get("id") == block_id
 
@@ -3323,7 +3323,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
 
         try:
             return self._ahead_frame(self.state())
-        except (MinecraftRemoteError, KeyError, TypeError, ValueError):
+        except (RemoteCraftError, KeyError, TypeError, ValueError):
             return None
 
     def _keep_ahead(self, frame: tuple[Node, int] | None) -> None:
@@ -3339,7 +3339,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
         try:
             state = self.state()
             self._ahead_kept = (frame[0], frame[1], self._state_block_node(state), round(float(state["yaw"]) / 90.0) % 4)
-        except (MinecraftRemoteError, KeyError, TypeError, ValueError):
+        except (RemoteCraftError, KeyError, TypeError, ValueError):
             self._ahead_kept = None
 
     def _walk_into_reach(self, x: int, y: int, z: int) -> bool:
@@ -3350,7 +3350,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             if not -1 <= y - feet <= 4:
                 return False  # Too high or too low: walking closer does not help.
             self.walk_to(x, feet, z, stop_distance=2.5)
-        except (MinecraftRemoteError, KeyError, TypeError, ValueError):
+        except (RemoteCraftError, KeyError, TypeError, ValueError):
             return False
         return True
 
@@ -3389,7 +3389,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             the new block.
 
         Raises:
-            MinecraftRemoteTargetError: If the block could not be placed. The
+            RemoteCraftTargetError: If the block could not be placed. The
                 message explains why.
         """
 
@@ -3430,7 +3430,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             self._keep_ahead(frame)
         if result.get("placed"):
             return result
-        raise MinecraftRemoteTargetError(self._place_failure(result, (x, y, z)))
+        raise RemoteCraftTargetError(self._place_failure(result, (x, y, z)))
 
     def _place_looking(self, x: int, y: int, z: int, pause: bool = True) -> dict[str, Any]:
         """Turn to the spot, place the block, and wait a moment, like a player would.
@@ -3468,7 +3468,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             return
         try:
             self.set_look(facing[0], facing[1], seconds=max(0.0, float(self.place_seconds)) * 0.3)
-        except MinecraftRemoteError:
+        except RemoteCraftError:
             pass  # The real error, if any, is already on its way to the user.
 
     def _mine_for_replace(self, x: int, y: int, z: int, block: str | None) -> None:
@@ -3489,7 +3489,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
 
         try:
             found = self.call("block_at", x=x, y=y, z=z)
-        except MinecraftRemoteCommandError:
+        except RemoteCraftCommandError:
             return None
         name = short_name(str(found.get("id", "air")))
         soft = {
@@ -3520,7 +3520,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             return False
         try:
             self.walk_back(0.5)
-        except (MinecraftRemoteNavigationError, MinecraftRemoteTimeoutError):
+        except (RemoteCraftNavigationError, RemoteCraftTimeoutError):
             return False
         return True
 
@@ -3567,7 +3567,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             How many blocks were placed. This is ``height`` when all went well.
 
         Raises:
-            MinecraftRemoteTargetError: If you carry no fitting block, run out
+            RemoteCraftTargetError: If you carry no fitting block, run out
                 of blocks, or something is in the way above you. The message
                 says how far the pillar got.
         """
@@ -3586,15 +3586,15 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
         work = {"placed": 0}
         facing = self._facing_now()  # the pillar looks down; turn back afterwards
 
-        def stopped(why: str) -> MinecraftRemoteTargetError:
+        def stopped(why: str) -> RemoteCraftTargetError:
             done = work["placed"]
             so_far = f"I placed {done} of {height} blocks. " if done else ""
-            return MinecraftRemoteTargetError(so_far + why)
+            return RemoteCraftTargetError(so_far + why)
 
         try:
             for _ in range(height):
                 if time.monotonic() >= deadline:
-                    raise MinecraftRemoteTimeoutError(
+                    raise RemoteCraftTimeoutError(
                         f"Building the pillar took too long. I placed {work['placed']} of {height} blocks."
                     )
                 if not self._hold_scaffold(names, selected):
@@ -3638,7 +3638,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             The position ``(x, y, z)`` where the block was placed.
 
         Raises:
-            MinecraftRemoteTargetError: If no free spot is close by.
+            RemoteCraftTargetError: If no free spot is close by.
         """
 
         if block is not None:
@@ -3665,10 +3665,10 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
                 if result.get("placed"):
                     return Position(x, y, z)
                 if result.get("reason") == "not_holding_block":
-                    raise MinecraftRemoteTargetError(self._place_failure(result, (x, y, z)))
+                    raise RemoteCraftTargetError(self._place_failure(result, (x, y, z)))
         finally:
             self._face_again(facing)
-        raise MinecraftRemoteTargetError(
+        raise RemoteCraftTargetError(
             "I could not find a free spot on the ground near you. Walk to a more open place and try again."
         )
 
@@ -3704,7 +3704,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             How many blocks were placed.
 
         Raises:
-            MinecraftRemoteTargetError: If some positions could not be built.
+            RemoteCraftTargetError: If some positions could not be built.
                 The message says how many were placed and why the rest failed.
         """
 
@@ -3745,7 +3745,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
                         waiting.append(position)
                         progress = True
                     elif reason == "not_holding_block":
-                        raise MinecraftRemoteTargetError(
+                        raise RemoteCraftTargetError(
                             f"I placed {_blocks(placed)} and then ran out. "
                             + self._place_failure(result, position)
                         )
@@ -3758,7 +3758,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             self._keep_ahead(frame)
         if pending:
             first = pending[0]
-            raise MinecraftRemoteTargetError(
+            raise RemoteCraftTargetError(
                 f"I placed {_blocks(placed)}, but {len(pending)} could not be placed. "
                 f"The first problem: {self._place_failure(failures[first], first)}"
             )
@@ -3791,16 +3791,16 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
         x, y, z = (int(value) for value in block_coordinates(x, y, z))
         try:
             return Block(self.call("block_at", x=x, y=y, z=z))
-        except MinecraftRemoteCommandError as error:
+        except RemoteCraftCommandError as error:
             if error.code != "mod_too_old":
                 raise
         # Older mods have no block_at command: look the block up in a scan.
         px, py, pz = self._state_block_node(self.state())
         radius = max(abs(x - px), abs(y - py), abs(z - pz), 1)
         if radius > 16:
-            raise MinecraftRemoteTargetError(
+            raise RemoteCraftTargetError(
                 f"({x}, {y}, {z}) is too far away to look up with the mod in your game. "
-                "Update it with: uv run minecraft-remote install"
+                "Update it with: uv run remotecraft install"
             ) from None
         for found in self.scan_blocks(radius=radius):
             if (found.x, found.y, found.z) == (x, y, z):
@@ -3820,7 +3820,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             The player state at the end of the wait.
 
         Raises:
-            MinecraftRemotePauseError: If the pause menu is opened.
+            RemoteCraftPauseError: If the pause menu is opened.
         """
 
         deadline = time.monotonic() + max(0.0, seconds)
@@ -3917,7 +3917,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             The inventory slot that is now in your hand.
 
         Raises:
-            MinecraftRemoteTargetError: If you do not have the item, or a
+            RemoteCraftTargetError: If you do not have the item, or a
                 screen is open and the item is not on the hotbar.
         """
 
@@ -3925,10 +3925,10 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
         wanted = item_id if isinstance(item_id, str) else " or ".join(item_id)
         if not slots:
             if "*" in wanted:
-                raise MinecraftRemoteTargetError(
+                raise RemoteCraftTargetError(
                     f"You have nothing matching {wanted} in your inventory." + similar_items_hint(item_id, self._owned())
                 )
-            raise MinecraftRemoteTargetError(
+            raise RemoteCraftTargetError(
                 f"You have no {wanted} in your inventory." + similar_items_hint(item_id, self._owned())
             )
         # With several matches, such as "*_pickaxe", prefer the best material,
@@ -3942,12 +3942,12 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
                 return slot
         storage = [slot for slot in slots if 9 <= int(slot["slot"]) <= 35]
         if not storage:
-            raise MinecraftRemoteTargetError(
+            raise RemoteCraftTargetError(
                 f"Your {wanted} is in an armor or off-hand slot. Move it into your inventory first."
             )
         state = self.state()
         if state.get("screen"):
-            raise MinecraftRemoteTargetError(
+            raise RemoteCraftTargetError(
                 f"Close the open screen before calling hold(). Your {wanted} is not on the hotbar."
             )
         # With no screen open, menu slots 9-35 are the same inventory slots,
@@ -3993,7 +3993,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
                 self._chat_seen = int(self.call("chat_log", since=2**62).get("last_id", 0))
                 return []
             result = self.call("chat_log", since=self._chat_seen)
-        except MinecraftRemoteCommandError as error:
+        except RemoteCraftCommandError as error:
             if error.code == "mod_too_old" and quiet:
                 return []
             raise
@@ -4028,7 +4028,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             The typed text, or ``None`` when nobody answered in time.
 
         Raises:
-            MinecraftRemotePauseError: If the pause menu is opened.
+            RemoteCraftPauseError: If the pause menu is opened.
         """
 
         self._chat_new_lines(quiet=False)
@@ -4058,13 +4058,13 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             timeout: How long to wait for the chest to open.
 
         Raises:
-            MinecraftRemoteTargetError: If there is no chest or it does not open.
+            RemoteCraftTargetError: If there is no chest or it does not open.
         """
 
         if chest is None:
             chest = self.nearest_block(["chest", "trapped_chest", "barrel", "*shulker_box"], radius=4)
             if chest is None:
-                raise MinecraftRemoteTargetError("There is no chest within 4 blocks. Walk to one first.")
+                raise RemoteCraftTargetError("There is no chest within 4 blocks. Walk to one first.")
         before = int(self.container().get("container_id", 0))
         self.interact_block(chest)
         deadline = time.monotonic() + timeout
@@ -4074,7 +4074,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
                 return self._chest_stacks(container)
             self._raise_if_paused(self.state())
             time.sleep(0.05)
-        raise MinecraftRemoteTargetError("The chest did not open. Stand closer, with nothing in between, and try again.")
+        raise RemoteCraftTargetError("The chest did not open. Stand closer, with nothing in between, and try again.")
 
     @staticmethod
     def _chest_stacks(container: Mapping[str, Any], *, player: bool = False) -> list[dict[str, Any]]:
@@ -4086,7 +4086,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
     def _open_chest_container(self) -> dict[str, Any]:
         container = self.container()
         if int(container.get("container_id", 0)) == 0 or len(container.get("slots", [])) <= 36:
-            raise MinecraftRemoteTargetError("No chest is open. Call mc.open_chest() first.")
+            raise RemoteCraftTargetError("No chest is open. Call mc.open_chest() first.")
         return container
 
     def chest_items(self) -> list[dict[str, Any]]:
@@ -4178,9 +4178,9 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             ]
             if wanted is not None:
                 if any("item" not in found for found in items):
-                    raise MinecraftRemoteCommandError(
-                        "The Minecraft Remote mod in your game is too old to tell which items lie on the ground. "
-                        "Close Minecraft, run: uv run minecraft-remote install, then start Minecraft again.",
+                    raise RemoteCraftCommandError(
+                        "The RemoteCraft mod in your game is too old to tell which items lie on the ground. "
+                        "Close Minecraft, run: uv run remotecraft install, then start Minecraft again.",
                         code="mod_too_old",
                     )
                 items = [found for found in items if wanted(found.get("item"))]
@@ -4194,7 +4194,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
                     stop_distance=0.7,
                     timeout=max(1.0, min(8.0, deadline - time.monotonic())),
                 )
-            except (MinecraftRemoteNavigationError, MinecraftRemoteTimeoutError, MinecraftRemoteTargetError):
+            except (RemoteCraftNavigationError, RemoteCraftTimeoutError, RemoteCraftTargetError):
                 continue  # That one cannot be reached; try the next.
             reached += 1
             self.wait(0.3)
@@ -4235,7 +4235,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             you have now.
 
         Raises:
-            MinecraftRemoteTargetError: If the recipe is unknown, an
+            RemoteCraftTargetError: If the recipe is unknown, an
                 ingredient or the crafting table is missing, or Minecraft did
                 not make the item. Nothing is left in the crafting grid.
         """
@@ -4295,7 +4295,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
             try:
                 reply = self.call("find_blocks", ids=[full_id(name) for name in names], radius=int(radius))
                 found = [Block(block) for block in reply["blocks"]]
-            except MinecraftRemoteCommandError as error:
+            except RemoteCraftCommandError as error:
                 if error.code != "mod_too_old":
                     raise
                 # An older mod: it sends every block nearby and Python picks.
@@ -4492,7 +4492,7 @@ class MinecraftRemote(SurvivalHelpers, CreativeHelpers):
         horizontal = math.hypot(dx, dz)
         yaw = math.degrees(math.atan2(-dx, dz))
         pitch = -math.degrees(math.atan2(dy, horizontal))
-        return yaw, MinecraftRemote._clamp_pitch(pitch)
+        return yaw, RemoteCraft._clamp_pitch(pitch)
 
     @staticmethod
     def _shortest_angle_delta(start: float, target: float) -> float:

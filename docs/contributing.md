@@ -85,7 +85,7 @@ Live Minecraft behavior still needs a controlled single-player test world. Recor
 - Distinguish guaranteed behavior from lightweight heuristics.
 - Cross-link the generated API instead of copying every signature.
 - Make every fenced Python example a complete script with `main()`, an import
-  guard, and `MinecraftRemote() as mc`; keep reusable helpers at module level.
+  guard, and `RemoteCraft() as mc`; keep reusable helpers at module level.
 
 See [Documentation development](development.md) for preview and deployment commands.
 
@@ -97,6 +97,6 @@ Before a release, keep these versions aligned:
 
 - `gradle.properties` → `mod_version`
 - `pyproject.toml` → `[project].version`
-- the Git tag, such as `v0.9.3`
+- the Git tag, such as `v0.10.0`
 
 Run all checks against the exact release commit before creating the tag.

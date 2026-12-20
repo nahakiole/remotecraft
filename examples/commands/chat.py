@@ -1,10 +1,10 @@
 import sys
 
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
-message = " ".join(sys.argv[1:]) or "Hello from minecraft_remote"
+message = " ".join(sys.argv[1:]) or "Hello from remotecraft"
 
-with MinecraftRemote() as mc:
+with RemoteCraft() as mc:
     mc.resume_game()
     print(mc.chat(message))

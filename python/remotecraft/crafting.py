@@ -1,6 +1,6 @@
 """Crafting recipes and the clicks that craft them.
 
-Most programs use :meth:`MinecraftRemote.craft` and :meth:`MinecraftRemote.recipes`.
+Most programs use :meth:`RemoteCraft.craft` and :meth:`RemoteCraft.recipes`.
 This module holds the recipe table and the step-by-step crafting procedure.
 Every function takes the client as its first argument and uses only commands
 that older mods already understand (``state``, ``inventory``, ``container``,
@@ -29,11 +29,11 @@ import time
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Mapping
 
-from .client import MinecraftRemoteError, MinecraftRemotePauseError, MinecraftRemoteTargetError
+from .client import RemoteCraftError, RemoteCraftPauseError, RemoteCraftTargetError
 from .models import full_id, name_matcher, short_name
 
 if TYPE_CHECKING:  # pragma: no cover
-    from .client import MinecraftRemote
+    from .client import RemoteCraft
 
 
 INVENTORY_SCREEN = "InventoryScreen"
@@ -532,7 +532,7 @@ def find_recipes(item: str) -> tuple[Recipe, ...]:
     ``"minecraft:"`` and plural ``s`` are optional.
 
     Raises:
-        MinecraftRemoteTargetError: If there is no such recipe. The message
+        RemoteCraftTargetError: If there is no such recipe. The message
             suggests close names.
     """
 
@@ -546,7 +546,7 @@ def find_recipes(item: str) -> tuple[Recipe, ...]:
     if suggestions:
         message += " Did you mean " + " or ".join(f'"{suggestion}"' for suggestion in suggestions) + "?"
     message += " Try mc.recipes() to see what I can craft."
-    raise MinecraftRemoteTargetError(message)
+    raise RemoteCraftTargetError(message)
 
 
 def find_recipe(item: str) -> Recipe:
@@ -585,7 +585,7 @@ def _hint(ingredient: Ingredient, missing: int, counts: Mapping[str, int]) -> st
             times = -(-missing // recipe.makes)
             try:
                 plan_crafts(recipe, counts, times, hints=False)
-            except MinecraftRemoteTargetError:
+            except RemoteCraftTargetError:
                 continue
             call = f'mc.craft("{name}")' if times == 1 else f'mc.craft("{name}", count={times})'
             return f" Try {call} first."
@@ -601,7 +601,7 @@ def plan_crafts(
     plank type. Different crafts may use different kinds when one runs out.
 
     Raises:
-        MinecraftRemoteTargetError: If the inventory does not hold enough.
+        RemoteCraftTargetError: If the inventory does not hold enough.
             When a missing ingredient can be crafted from what the inventory
             holds, the message says how (``Try mc.craft("stick") first.``).
     """
@@ -617,7 +617,7 @@ def plan_crafts(
                 f"To craft {_what(recipe, times)} you need {need * times} {ingredient.label}. You have {have}.{hint}"
             )
     if problems:
-        raise MinecraftRemoteTargetError(" ".join(problems))
+        raise RemoteCraftTargetError(" ".join(problems))
 
     left = dict(counts)
     plan: list[dict[str, str]] = []
@@ -627,7 +627,7 @@ def plan_crafts(
             ingredient = recipe.keys[key]
             options = [item for item in ingredient.items if left.get(item, 0) >= need]
             if not options:
-                raise MinecraftRemoteTargetError(
+                raise RemoteCraftTargetError(
                     f"To craft {_what(recipe, times)} you need {need} {ingredient.label} of one kind for each craft. "
                     f"Your {ingredient.label} are different kinds, and there are not enough of any one kind."
                 )
@@ -649,21 +649,21 @@ def choose_recipe(
     """Return the first recipe the inventory can make ``times`` times, with its plan.
 
     Raises:
-        MinecraftRemoteTargetError: If none of them works. The message explains
+        RemoteCraftTargetError: If none of them works. The message explains
             the preferred recipe and names the ingredients of the others.
     """
 
-    first_error: MinecraftRemoteTargetError | None = None
+    first_error: RemoteCraftTargetError | None = None
     for recipe in recipes:
         try:
             return recipe, plan_crafts(recipe, counts, times)
-        except MinecraftRemoteTargetError as error:
+        except RemoteCraftTargetError as error:
             first_error = first_error or error
     assert first_error is not None
     if len(recipes) == 1:
         raise first_error
     others = " ".join(f"Another recipe for {recipe.title} uses {_describe(recipe)}." for recipe in recipes[1:])
-    raise MinecraftRemoteTargetError(f"{first_error} {others}") from None
+    raise RemoteCraftTargetError(f"{first_error} {others}") from None
 
 
 def craftable_now(inventory: Mapping[str, Any], pattern: str | None = None) -> list[str]:
@@ -679,7 +679,7 @@ def craftable_now(inventory: Mapping[str, Any], pattern: str | None = None) -> l
         for recipe in RECIPE_INDEX[name]:
             try:
                 plan_crafts(recipe, counts, 1, hints=False)
-            except MinecraftRemoteTargetError:
+            except RemoteCraftTargetError:
                 continue
             names.append(name)
             break
@@ -750,20 +750,20 @@ def _stored(container: Mapping[str, Any], layout: GridLayout, item: str) -> int:
 
 def _raise_if_paused(state: Mapping[str, Any]) -> None:
     if state.get("pause_screen"):
-        raise MinecraftRemotePauseError("Game is paused")
+        raise RemoteCraftPauseError("Game is paused")
 
 
-def nearest_table(mc: "MinecraftRemote", recipe: Recipe):
+def nearest_table(mc: "RemoteCraft", recipe: Recipe):
     tables = mc.find_nearby_blocks("crafting_table", radius=TABLE_SEARCH_RADIUS)
     if not tables:
-        raise MinecraftRemoteTargetError(
+        raise RemoteCraftTargetError(
             f"Crafting {recipe.name} needs a crafting table. "
             f"Place one within {TABLE_SEARCH_RADIUS} blocks and try again."
         )
     return tables[0]
 
 
-def open_table(mc: "MinecraftRemote", table: Any) -> GridLayout:
+def open_table(mc: "RemoteCraft", table: Any) -> GridLayout:
     """Use a crafting table block and wait until its menu is active."""
 
     before = mc.container().get("container_id")
@@ -778,12 +778,12 @@ def open_table(mc: "MinecraftRemote", table: Any) -> GridLayout:
         if time.monotonic() >= deadline:
             break
         time.sleep(POLL_SECONDS)
-    raise MinecraftRemoteTargetError(
+    raise RemoteCraftTargetError(
         "I could not open the crafting table. Walk a little closer to it and try again."
     )
 
 
-def close_table(mc: "MinecraftRemote") -> bool:
+def close_table(mc: "RemoteCraft") -> bool:
     """Close the crafting table screen with the inventory key.
 
     Returns false, after a chat hint, when the screen is still open.
@@ -794,9 +794,9 @@ def close_table(mc: "MinecraftRemote") -> bool:
     try:
         if not mc.close_screen().get("screen"):
             return True
-    except MinecraftRemotePauseError:
+    except RemoteCraftPauseError:
         raise
-    except MinecraftRemoteError:
+    except RemoteCraftError:
         # Older mods have no close_screen command: try the inventory key.
         mc.press("inventory", seconds=0.1)
     deadline = time.monotonic() + CLOSE_TIMEOUT
@@ -817,7 +817,7 @@ def close_table(mc: "MinecraftRemote") -> bool:
 class _Grid:
     """Clicks one crafting grid and remembers what is on the mouse cursor."""
 
-    def __init__(self, mc: "MinecraftRemote", layout: GridLayout) -> None:
+    def __init__(self, mc: "RemoteCraft", layout: GridLayout) -> None:
         self.mc = mc
         self.layout = layout
         # Menu slot the cursor stack came from, while something is on the cursor.
@@ -827,7 +827,7 @@ class _Grid:
     def container(self) -> dict[str, Any]:
         container = self.mc.container()
         if container.get("container_id") != self.layout.container_id:
-            raise MinecraftRemoteTargetError(
+            raise RemoteCraftTargetError(
                 "The crafting screen closed while I was crafting. Stay near the crafting table and try again."
             )
         return container
@@ -842,7 +842,7 @@ class _Grid:
         for number in self.grid_items(container):
             container = self.mc.click_slot(number, click_type="quick_move")
         if strict and self.grid_items(self.container()):
-            raise MinecraftRemoteTargetError(
+            raise RemoteCraftTargetError(
                 "The crafting grid has items in it and your inventory has no room for them. "
                 "Make some space in your inventory and try again."
             )
@@ -885,13 +885,13 @@ class _Grid:
                     None,
                 )
                 if source is None:
-                    raise MinecraftRemoteTargetError(
+                    raise RemoteCraftTargetError(
                         f"I ran out of {short_name(item)} while filling the crafting grid."
                     )
                 carried = int(_slot(container, source).get("count", 0))
                 container = self.mc.click_slot(source)
                 if _holds(_slot(container, source), item):
-                    raise MinecraftRemoteTargetError(
+                    raise RemoteCraftTargetError(
                         f"Minecraft did not let me pick up the {short_name(item)}. Close any open screen and try again."
                     )
                 self.carried_from, self.carried_item = source, item
@@ -906,7 +906,7 @@ class _Grid:
             for number in targets:
                 slot = _slot(container, number)
                 if not _holds(slot, choice[key]) or int(slot.get("count", 0)) != 1:
-                    raise MinecraftRemoteTargetError(
+                    raise RemoteCraftTargetError(
                         "The crafting grid did not fill the way I expected, so I took the items out again."
                     )
 
@@ -918,7 +918,7 @@ class _Grid:
         deadline = time.monotonic() + RESULT_TIMEOUT
         while not _holds(_slot(container, self.layout.result), output):
             if time.monotonic() >= deadline:
-                raise MinecraftRemoteTargetError(
+                raise RemoteCraftTargetError(
                     f"Minecraft did not make {name} from the items in the crafting grid, "
                     "so I took them out again."
                 )
@@ -930,7 +930,7 @@ class _Grid:
         deadline = time.monotonic() + RESULT_TIMEOUT
         while _stored(container, self.layout, output) <= before:
             if time.monotonic() >= deadline:
-                raise MinecraftRemoteTargetError(
+                raise RemoteCraftTargetError(
                     f"I made {name}, but it did not go into your inventory. "
                     "Is your inventory full? Make some space and try again."
                 )
@@ -946,15 +946,15 @@ def _cleanup_after_error(original: BaseException, *steps) -> None:
     program stops the way it does everywhere else.
     """
 
-    pause: MinecraftRemotePauseError | None = None
+    pause: RemoteCraftPauseError | None = None
     for step in steps:
         try:
             step()
-        except MinecraftRemotePauseError as error:
+        except RemoteCraftPauseError as error:
             pause = pause or error
         except Exception:
             pass
-    if pause is not None and not isinstance(original, MinecraftRemotePauseError):
+    if pause is not None and not isinstance(original, RemoteCraftPauseError):
         raise pause from original
 
 
@@ -962,8 +962,8 @@ def _cleanup_after_error(original: BaseException, *steps) -> None:
 # Public entry points
 # ---------------------------------------------------------------------------
 
-def craft(mc: "MinecraftRemote", item: str, count: int = 1) -> dict[str, Any]:
-    """Craft ``item`` ``count`` times. See :meth:`MinecraftRemote.craft`."""
+def craft(mc: "RemoteCraft", item: str, count: int = 1) -> dict[str, Any]:
+    """Craft ``item`` ``count`` times. See :meth:`RemoteCraft.craft`."""
 
     if isinstance(count, bool) or not isinstance(count, int) or count < 1:
         raise ValueError("count must be a whole number, 1 or more")
@@ -975,7 +975,7 @@ def craft(mc: "MinecraftRemote", item: str, count: int = 1) -> dict[str, Any]:
 
     screen = state.get("screen")
     if screen and screen not in (INVENTORY_SCREEN, TABLE_SCREEN):
-        raise MinecraftRemoteTargetError("Close the open screen in Minecraft first, then try crafting again.")
+        raise RemoteCraftTargetError("Close the open screen in Minecraft first, then try crafting again.")
     use_table = screen == TABLE_SCREEN or not recipe.fits_inventory_grid
 
     opened = False
@@ -985,7 +985,7 @@ def craft(mc: "MinecraftRemote", item: str, count: int = 1) -> dict[str, Any]:
     else:
         layout = read_layout(mc.container(), "table" if use_table else "inventory")
         if layout is None:
-            raise MinecraftRemoteTargetError(
+            raise RemoteCraftTargetError(
                 "I do not understand the screen that is open in Minecraft. Close it and try crafting again."
             )
 

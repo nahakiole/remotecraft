@@ -16,11 +16,11 @@ idea and goes with a lesson in the "First adventures" tutorial
 | `08_build_a_wall.py` | Builds a cobblestone wall, bottom row first | Nested loops and constants |
 | `09_what_do_i_have.py` | Reports some inventory counts and holds your best pickaxe | Lists and `elif` |
 
-All nine use easy mode: they start with `from minecraft_remote.easy import mc`
+All nine use easy mode: they start with `from remotecraft.easy import mc`
 and then list their commands, with no `main()` function. `mc` connects to
 Minecraft when it is first used, lets go of all keys when the program ends,
 and prints a short message instead of a traceback when Minecraft cannot do
-something. Set `MINECRAFT_REMOTE_TRACEBACK=1` to see the full traceback.
+something. Set `REMOTECRAFT_TRACEBACK=1` to see the full traceback.
 
 There are no command-line options. To change what a program does, open the
 file and change the values near the top, such as `SIDE_LENGTH`, `HEIGHT`, or

@@ -12,7 +12,7 @@ base {
 
 loom {
     mods {
-        "minecraft-remote" {
+        "remotecraft" {
             sourceSet sourceSets.main
         }
     }

@@ -23,7 +23,7 @@ program, even if it looks different from the one here.
     example `/give @s oak_planks 64`. Block names are on the
     [coordinates page](../concepts/coordinates.md#block-names).
 
-Every solution starts with `from minecraft_remote.easy import mc`, like the
+Every solution starts with `from remotecraft.easy import mc`, like the
 lessons. Replace the code in `main.py` with it and run `uv run main.py`.
 
 ## Starter challenges
@@ -45,7 +45,7 @@ Walk in a triangle and end up roughly where you started.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     SIDE_LENGTH = 4
 
@@ -74,7 +74,7 @@ Walk a square spiral: each side is one block longer than the one before.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     SIDES = 8
 
@@ -107,7 +107,7 @@ row.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     ROUNDS = 3
 
@@ -143,7 +143,7 @@ and Z numbers changed.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     DISTANCE = 5
 
@@ -179,7 +179,7 @@ under the crosshair.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     mc.resume_game()
 
@@ -210,7 +210,7 @@ nearest one is.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     mc.resume_game()
 
@@ -238,7 +238,7 @@ is packed and what is missing.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     CHECKLIST = ["*_pickaxe", "*_sword", "torch", "bread"]
 
@@ -276,7 +276,7 @@ Chat the time once a minute, five times.
     ```python
     import time
 
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     MINUTES = 5
 
@@ -307,7 +307,7 @@ are.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     mc.resume_game()
 
@@ -346,7 +346,7 @@ Build a tower with a different block on top, such as glowstone.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     HEIGHT = 4
     TOWER_BLOCK = "stone_bricks"
@@ -382,7 +382,7 @@ four. Then climb them yourself.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     STEPS = 4
     BLOCK = "oak_planks"
@@ -422,7 +422,7 @@ you so you can get out.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     BLOCK = "oak_fence"
 
@@ -458,7 +458,7 @@ Build a flat square platform of 5 by 5 blocks in front of you.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     SIZE = 5
     BLOCK = "smooth_stone"
@@ -504,7 +504,7 @@ Build the front of a pyramid: a row of 7 blocks, then 5 on top, then 3, then 1.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     LAYERS = 4
     BLOCK = "sandstone"
@@ -537,7 +537,7 @@ as a list of strings.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     # Top row first, like a picture. Y is yellow, B is black.
     PICTURE = [
@@ -586,7 +586,7 @@ Write your initials on a wall, in one block on a background of another.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     # The letters H and I. Change the picture to your own initials.
     PICTURE = [
@@ -629,7 +629,7 @@ ahead, fill it with a block.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     LENGTH = 8
     BLOCK = "cobblestone"
@@ -669,14 +669,14 @@ Dig a tunnel 2 blocks high and 3 blocks deep into a hillside.
     `mc.mine_block(...)` also takes a position from `position_ahead`. Mine
     `up=1` and `up=0` one block ahead, then walk forward one block, three
     times. If a spot is already empty, `mine_block` raises
-    `MinecraftRemoteTargetError`, so catch it. Hold a pickaxe if you have
+    `RemoteCraftTargetError`, so catch it. Hold a pickaxe if you have
     one.
 
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote import MinecraftRemoteTargetError
-    from minecraft_remote.easy import mc
+    from remotecraft import RemoteCraftTargetError
+    from remotecraft.easy import mc
 
     LENGTH = 3
 
@@ -690,7 +690,7 @@ Dig a tunnel 2 blocks high and 3 blocks deep into a hillside.
             spot = mc.position_ahead(1, up=level)
             try:
                 mc.mine_block(spot)
-            except MinecraftRemoteTargetError:
+            except RemoteCraftTargetError:
                 print("Nothing to mine at", spot)
         mc.look_straight()
         mc.walk_forward(1)
@@ -720,7 +720,7 @@ mostly north, south, east, or west of you.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     mc.resume_game()
 
@@ -777,7 +777,7 @@ The program picks a secret spot near you. You walk around, and it chats
     ```python
     import random
 
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     CHECKS = 120
 
@@ -832,7 +832,7 @@ things such as dropped items.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     RADIUS = 32
 
@@ -869,8 +869,8 @@ Follow the nearest sheep for 20 seconds.
     `import time`. `time.monotonic()` is a clock in seconds, so
     `time.monotonic() + 20` is the time to stop. Search for the sheep again in
     every round, because it moves. `walk_to` can fail when the sheep is hard
-    to reach, so catch `MinecraftRemoteNavigationError` and
-    `MinecraftRemoteTimeoutError`. Keep a `range(...)` limit too, so the loop
+    to reach, so catch `RemoteCraftNavigationError` and
+    `RemoteCraftTimeoutError`. Keep a `range(...)` limit too, so the loop
     always ends.
 
 ??? example "One way to solve it"
@@ -878,8 +878,8 @@ Follow the nearest sheep for 20 seconds.
     ```python
     import time
 
-    from minecraft_remote import MinecraftRemoteNavigationError, MinecraftRemoteTimeoutError
-    from minecraft_remote.easy import mc
+    from remotecraft import RemoteCraftNavigationError, RemoteCraftTimeoutError
+    from remotecraft.easy import mc
 
     SECONDS = 20
 
@@ -895,7 +895,7 @@ Follow the nearest sheep for 20 seconds.
             break
         try:
             mc.walk_to(sheep)
-        except (MinecraftRemoteNavigationError, MinecraftRemoteTimeoutError):
+        except (RemoteCraftNavigationError, RemoteCraftTimeoutError):
             mc.chat("The sheep is hard to reach. Trying again")
         mc.wait(0.5)
 
@@ -918,7 +918,7 @@ each one is.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     MOST = 5
 
@@ -955,7 +955,7 @@ Watch your health for a minute and chat whenever it goes down or up.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     CHECKS = 60
 
@@ -996,8 +996,8 @@ Chop a few logs, pick them up, and report how many new logs you have.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote import MinecraftRemoteTargetError
-    from minecraft_remote.easy import mc
+    from remotecraft import RemoteCraftTargetError
+    from remotecraft.easy import mc
 
     MAX_LOGS = 3
 
@@ -1015,7 +1015,7 @@ Chop a few logs, pick them up, and report how many new logs you have.
                 break
             try:
                 mc.mine_block(log)
-            except MinecraftRemoteTargetError:
+            except RemoteCraftTargetError:
                 break
 
         # Walk into the spot where the logs fell, to pick them up.
@@ -1043,7 +1043,7 @@ Chat whether you are facing north, south, east, or west.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     mc.resume_game()
 
@@ -1080,8 +1080,8 @@ Find up to three flowers nearby and walk to each one.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote import MinecraftRemoteNavigationError, MinecraftRemoteTimeoutError
-    from minecraft_remote.easy import mc
+    from remotecraft import RemoteCraftNavigationError, RemoteCraftTimeoutError
+    from remotecraft.easy import mc
 
     FLOWERS = ["dandelion", "poppy", "cornflower", "oxeye_daisy", "azure_bluet"]
     MOST = 3
@@ -1097,7 +1097,7 @@ Find up to three flowers nearby and walk to each one.
             mc.chat("Visiting:", flower.name)
             try:
                 mc.walk_to(flower)
-            except (MinecraftRemoteNavigationError, MinecraftRemoteTimeoutError):
+            except (RemoteCraftNavigationError, RemoteCraftTimeoutError):
                 mc.chat("I could not get to that one")
         mc.chat("Flower tour finished")
     ```
@@ -1122,7 +1122,7 @@ Chat every recipe that has a word you choose in its name, such as `birch`.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     WORD = "birch"
     MOST = 10
@@ -1160,7 +1160,7 @@ crafting table, then the pickaxe. Then hold it.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     LOGS_NEEDED = 3
 
@@ -1202,7 +1202,7 @@ where the first few are.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     MOST = 3
 
@@ -1244,7 +1244,7 @@ door opens or closes.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     CHECKS = 60
 
@@ -1286,7 +1286,7 @@ row of 5 blocks across the top. Walk through it when it is done.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     BLOCK = "stone_bricks"
 
@@ -1335,7 +1335,7 @@ more than 6, because Minecraft does not let a hungry player sprint.
     ```python
     import time
 
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     DISTANCE = 12
 
@@ -1379,14 +1379,14 @@ a tree within 16 blocks. An axe is faster, but not needed.
     Search again before every chop with `mc.nearest_block("*_log",
     radius=4)`, because the nearest log changes each time one breaks. Logs
     high up or hidden behind leaves cannot be reached: `mine_block` raises
-    `MinecraftRemoteTargetError`, so stop there. `mc.pick_up_items(radius=8)`
+    `RemoteCraftTargetError`, so stop there. `mc.pick_up_items(radius=8)`
     walks to every item lying nearby and says how many piles it reached.
 
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote import MinecraftRemoteTargetError
-    from minecraft_remote.easy import mc
+    from remotecraft import RemoteCraftTargetError
+    from remotecraft.easy import mc
 
     MOST_LOGS = 10
 
@@ -1407,7 +1407,7 @@ a tree within 16 blocks. An axe is faster, but not needed.
                 break
             try:
                 mc.mine_block(log)
-            except MinecraftRemoteTargetError:
+            except RemoteCraftTargetError:
                 mc.chat("The rest of the tree is out of reach")
                 break
 
@@ -1437,7 +1437,7 @@ the **Q** key, in different places. Keep some free space in your inventory.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     RADIUS = 10
 
@@ -1472,7 +1472,7 @@ on the ground next to you.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     LOGS_NEEDED = 3
 
@@ -1517,7 +1517,7 @@ Build a rug, 5 blocks wide and 3 deep, in two colors, like a checkerboard.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     ROWS = 3
     COLUMNS = 5
@@ -1565,7 +1565,7 @@ room inside and a doorway in the middle of the front wall. Then walk in.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     BLOCK = "oak_planks"
 
@@ -1609,7 +1609,7 @@ Turn planks into sticks, and sticks into ladders. Then hold the ladders.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     STICKS_NEEDED = 7
 
@@ -1644,15 +1644,15 @@ hoe. Chat which ones worked.
 
     The tools need 9 sticks between them, so craft sticks 3 times first.
     Then loop over a list of tool names. Put each `mc.craft(tool)` inside
-    `try`/`except MinecraftRemoteTargetError`, so one tool that fails does
-    not stop the rest. `except MinecraftRemoteTargetError as error` keeps
+    `try`/`except RemoteCraftTargetError`, so one tool that fails does
+    not stop the rest. `except RemoteCraftTargetError as error` keeps
     the message, and `mc.chat(error)` shows it.
 
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote import MinecraftRemoteTargetError
-    from minecraft_remote.easy import mc
+    from remotecraft import RemoteCraftTargetError
+    from remotecraft.easy import mc
 
     TOOLS = ["wooden_pickaxe", "wooden_axe", "wooden_shovel", "wooden_sword", "wooden_hoe"]
 
@@ -1672,7 +1672,7 @@ hoe. Chat which ones worked.
                 mc.craft(tool)
                 mc.chat("Made a", tool)
                 made = made + 1
-            except MinecraftRemoteTargetError as error:
+            except RemoteCraftTargetError as error:
                 mc.chat(error)
 
         mc.chat("Toolkit:", made, "of", len(TOOLS), "tools")
@@ -1703,7 +1703,7 @@ usually has some.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     RADIUS = 32
 
@@ -1755,7 +1755,7 @@ each.
     ```python
     import random
 
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     GOALS = {
         "a log": "_log",
@@ -1808,7 +1808,7 @@ grown, and look at it.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     mc.resume_game()
 
@@ -1858,7 +1858,7 @@ arrived.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     KIT = {"oak_planks": 64, "stone_bricks": 64, "glass": 32, "torch": 16}
 
@@ -1900,7 +1900,7 @@ with a chat message for each part.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     SHOW = [
         ("time set day", "Good morning"),
@@ -1952,7 +1952,7 @@ under it, so you can test your building programs again and again.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     CLEAR = "fill ~-5 ~ ~-5 ~5 ~6 ~5 air"
     GROUND = "fill ~-5 ~-1 ~-5 ~5 ~-1 ~5 grass_block"
@@ -2000,8 +2000,8 @@ works well.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote import MinecraftRemoteNavigationError, MinecraftRemoteTimeoutError
-    from minecraft_remote.easy import mc
+    from remotecraft import RemoteCraftNavigationError, RemoteCraftTimeoutError
+    from remotecraft.easy import mc
 
     ROUNDS = 2
     SIZE = 6
@@ -2018,7 +2018,7 @@ works well.
             try:
                 mc.walk_to(corners[stop])
                 mode = "look"
-            except (MinecraftRemoteNavigationError, MinecraftRemoteTimeoutError):
+            except (RemoteCraftNavigationError, RemoteCraftTimeoutError):
                 mc.chat("Corner", stop + 1, "is blocked. Skipping it")
                 mode = "next"
         elif mode == "look":
@@ -2070,7 +2070,7 @@ Ask the player what to build: a tower or a wall. Then build it.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     BLOCK = "cobblestone"
 
@@ -2114,7 +2114,7 @@ keeps score.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     QUIZ = [
         ("How many planks does one log make?", "4"),
@@ -2159,7 +2159,7 @@ type `/time set 11500` in the chat first: that is just before sunset.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     CHECK_SECONDS = 10
     MAX_CHECKS = 60
@@ -2209,7 +2209,7 @@ the treasure items in your inventory.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     TREASURE = ["diamond", "emerald", "gold_ingot", "iron_ingot", "coal"]
 
@@ -2252,7 +2252,7 @@ can climb it.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     HEIGHT = 4
 
@@ -2293,7 +2293,7 @@ the spot you stand on as a checkpoint. At the end it lists them.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     SECONDS = 30
 
@@ -2356,7 +2356,7 @@ report how many blocks it placed.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     mc.resume_game()
     mc.set_look(0, 0)
@@ -2398,7 +2398,7 @@ how many leaves the walker broke.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     mc.resume_game()
     mc.set_look(0, 0)
@@ -2432,15 +2432,15 @@ the first try and chat it.
     Build a solid stone box 3 high, then fill its inside with air. That
     leaves walls all around a courtyard, too high to jump. With
     `break_leaves=False, dig_earth=False, place_blocks=False` the walker has
-    no way in, so `walk_to` raises `MinecraftRemoteNavigationError`. Import
-    it from `minecraft_remote` and catch it with `try`/`except`.
+    no way in, so `walk_to` raises `RemoteCraftNavigationError`. Import
+    it from `remotecraft` and catch it with `try`/`except`.
     `str(error)` is the message as text.
 
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote import MinecraftRemoteNavigationError
-    from minecraft_remote.easy import mc
+    from remotecraft import RemoteCraftNavigationError
+    from remotecraft.easy import mc
 
     mc.resume_game()
     mc.set_look(0, 0)
@@ -2457,7 +2457,7 @@ the first try and chat it.
     try:
         mc.walk_to(goal, break_leaves=False, dig_earth=False, place_blocks=False)
         mc.chat("I got in without building")
-    except MinecraftRemoteNavigationError as error:
+    except RemoteCraftNavigationError as error:
         mc.chat("The walker said:", str(error))
 
     mc.wait(2)
@@ -2492,7 +2492,7 @@ check how close you came.
     ```python
     import math
 
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     STEPS = 3
 
@@ -2516,7 +2516,7 @@ check how close you came.
     Each step takes about a second, so the dance takes about 12 seconds. Try
     `STEPS = 1` for a tiny square, or `turn_left()` for the other way round.
     Short walks need the current mod; if the gap is large, run
-    `uv run minecraft-remote install`.
+    `uv run remotecraft install`.
 
 ## Survival challenges
 
@@ -2549,7 +2549,7 @@ gives you bread and makes you hungry with Minecraft's Hunger effect.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     mc.resume_game()
     mc.command("give @s bread 8")
@@ -2594,7 +2594,7 @@ Face open ground, so the items have somewhere to land.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     JUNK = ["dirt", "gravel", "rotten_flesh"]
 
@@ -2637,7 +2637,7 @@ around you. The program gives you 24 iron ingots and a crafting table.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     ARMOR = ["iron_helmet", "iron_chestplate", "iron_leggings", "iron_boots"]
 
@@ -2682,7 +2682,7 @@ table.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     mc.resume_game()
     mc.command("give @s raw_iron 3")
@@ -2726,7 +2726,7 @@ make sure no monsters are near: they stop you from sleeping.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     mc.resume_game()
     mc.command("time set 12000")
@@ -2767,7 +2767,7 @@ Do this only in a practice world: `fill` replaces blocks for good.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     mc.resume_game()
     mc.command("give @s iron_hoe")
@@ -2822,7 +2822,7 @@ brings a farmer villager 2 blocks away. With `NoAI:1b` it stands still.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     BREAD_TRADE = '{buy:{id:"minecraft:emerald",count:1},sell:{id:"minecraft:bread",count:6},maxUses:16}'
     FARMER = (
@@ -2872,7 +2872,7 @@ are done, and how many are still to go.
 ??? example "One way to solve it"
 
     ```python
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     TABS = {
         "story": "Minecraft",

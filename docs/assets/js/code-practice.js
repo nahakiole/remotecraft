@@ -45,7 +45,7 @@
 
   /* Colour one line of Python: strings, numbers and keywords. */
   function colourLine(line) {
-    if (window.MinecraftRemoteEditor && window.MinecraftRemoteEditor.paint) { return window.MinecraftRemoteEditor.paint(line); }   // the same colours as in the editors
+    if (window.RemoteCraftEditor && window.RemoteCraftEditor.paint) { return window.RemoteCraftEditor.paint(line); }   // the same colours as in the editors
     return line.split(/("[^"]*")/).map(function (part, index) {
       if (index % 2 === 1) { return '<span class="bp-string">' + escapeHtml(part) + "</span>"; }
       return escapeHtml(part)
@@ -70,7 +70,7 @@
     node.className = "bp-message";
     if (kind === "try") { void node.offsetWidth; }       // so the red box shakes again for every new mistake
     node.className = "bp-message" + (kind ? " bp-message--" + kind : "");
-    if (kind === "try" && text) { window.MinecraftRemoteEditor.closable(node); window.MinecraftRemoteEditor.reveal(node); }
+    if (kind === "try" && text) { window.RemoteCraftEditor.closable(node); window.RemoteCraftEditor.reveal(node); }
   }
 
   /* The row of numbered exercises, and the room below it for one exercise. */
@@ -117,7 +117,7 @@
         number: index + 1,
         solved: function () {
           done[exercise.id] = true; save(store, done); drawTabs();
-          if (typeof window.MinecraftRemoteParty === "function") { window.MinecraftRemoteParty(exercise.title); }
+          if (typeof window.RemoteCraftParty === "function") { window.RemoteCraftParty(exercise.title); }
           // The task is finished: "Next" becomes the yellow button, so it is clear where to go.
           var next = body.querySelector(".bp-next");
           if (next) {
@@ -300,7 +300,7 @@
     var pre = element("pre", "bp-code cp-code--gaps"), message = element("p", "bp-message"), hint = element("p", "bp-hint");
     var buttons = element("div", "bp-buttons"), boards = element("div", "cp-boards");
     message.setAttribute("role", "status");
-    window.MinecraftRemoteEditor.rich(hint, version.hint); hint.hidden = true;
+    window.RemoteCraftEditor.rich(hint, version.hint); hint.hidden = true;
     var picks = {}, selects = {}, result = null, runs = 0;
     parts.top.appendChild(task); parts.top.appendChild(pre);
     parts.left.appendChild(buttons); parts.left.appendChild(message); parts.left.appendChild(hint);
@@ -418,7 +418,7 @@
     text.split("\n").forEach(function (raw, index) {
       var line = index + 1, code = raw.replace(/\s+$/, "");
       if (!code.trim() || code.trim().charAt(0) === "#") { return; }
-      if (/^from\s+minecraft_remote(\.easy)?\s+import\s+mc$/.test(code.trim())) { return; }
+      if (/^from\s+remotecraft(\.easy)?\s+import\s+mc$/.test(code.trim())) { return; }
       if (/\t/.test(code)) { throw new Problem(line, "This line has a tab in it. Use spaces to indent."); }
       var indent = code.length - code.replace(/^ +/, "").length, body = code.trim();
       var top = stack[stack.length - 1];
@@ -505,16 +505,16 @@
     var inserts = element("div", "cp-inserts"), counter = element("p", "cp-counter"), message = element("p", "bp-message");
     var hint = element("p", "bp-hint"), buttons = element("div", "bp-buttons"), map = element("div", "cp-map");
     message.setAttribute("role", "status");
-    window.MinecraftRemoteEditor.rich(hint, level.hint); hint.hidden = true;
+    window.RemoteCraftEditor.rich(hint, level.hint); hint.hidden = true;
     area.spellcheck = false;
     area.setAttribute("aria-label", "Your program");
     area.setAttribute("autocapitalize", "off"); area.setAttribute("autocomplete", "off");
-    var store = "minecraft-remote-walk-code-" + level.id;
-    var START = "from minecraft_remote.easy import mc\n\n";
+    var store = "remotecraft-walk-code-" + level.id;
+    var START = "from remotecraft.easy import mc\n\n";
     var saved = load(store).code;
     area.value = typeof saved === "string" ? saved : START;
-    window.MinecraftRemoteEditor.colour(area);
-    window.MinecraftRemoteEditor.complete(area, {
+    window.RemoteCraftEditor.colour(area);
+    window.RemoteCraftEditor.complete(area, {
       commands: [{ name: "walk_forward", note: "(squares)" }, { name: "turn_left", end: "()" }, { name: "turn_right", end: "()" }, { name: "turn_around", end: "()" }]
         .concat(level.explore ? [{ name: "position_ahead", note: "(squares, up=0, right=0)" }, { name: "block_at", note: "(spot)" }, { name: "chat", note: "(text)" }] : [])
         .concat(level.explore ? [{ name: "nearest_entity", note: "(\"chicken\" or \"item\")" }, { name: "nearest_block", note: "(\"gold_block\")" }, { name: "look_at", note: "(animal, block or spot)" }] : [])
@@ -601,14 +601,14 @@
       if (first) {
         // Three maps are shown. But first the program is tried on many more: if it fails
         // on one of them, that map is shown, so a lucky program does not pass.
-        var bad = explorer.failing(window.MinecraftRemotePython.run, level, area.value, 60);
+        var bad = explorer.failing(window.RemoteCraftPython.run, level, area.value, 60);
         if (bad) { made = bad; hidden = true; } else if (hidden) { fresh(); }
       }
       reset();
       save(store, { code: area.value });
-      var result = explorer.simulate(window.MinecraftRemotePython.run, level, made, area.value);
-      if (result.problem && result.problem.indent && typeof window.MinecraftRemoteIndentFail === "function") { window.MinecraftRemoteIndentFail(); }
-      if (result.problem && result.problem.indent) { window.MinecraftRemoteEditor.flag(area, result.problem.line, "indent"); }
+      var result = explorer.simulate(window.RemoteCraftPython.run, level, made, area.value);
+      if (result.problem && result.problem.indent && typeof window.RemoteCraftIndentFail === "function") { window.RemoteCraftIndentFail(); }
+      if (result.problem && result.problem.indent) { window.RemoteCraftEditor.flag(area, result.problem.line, "indent"); }
       say(message, "Running ...", "");
       running(true);
       var at = 0, pace = result.actions.length > 40 ? 90 : 200;
@@ -677,8 +677,8 @@
       try { tree = parse(area.value); list = actions(tree); } catch (problem) {
         if (!(problem instanceof Problem)) { throw problem; }
         activeLine = problem.line;
-        if (problem.indent && typeof window.MinecraftRemoteIndentFail === "function") { window.MinecraftRemoteIndentFail(); }
-        if (problem.indent) { window.MinecraftRemoteEditor.flag(area, problem.line, "indent"); }
+        if (problem.indent && typeof window.RemoteCraftIndentFail === "function") { window.RemoteCraftIndentFail(); }
+        if (problem.indent) { window.RemoteCraftEditor.flag(area, problem.line, "indent"); }
         say(message, "Line " + problem.line + ": " + problem.text, "try");
         drawMap(); drawGutter();
         return;
@@ -731,7 +731,7 @@
       var lines = value.split("\n"), lastLine = lines[lines.length - 1] || "";
       var indent = /^ */.exec(lastLine)[0];
       if (/:$/.test(lastLine)) { indent += "    "; }
-      window.MinecraftRemoteEditor.put(area, value.length, area.value.length,
+      window.RemoteCraftEditor.put(area, value.length, area.value.length,
         "\n" + (lastLine.indexOf("import mc") !== -1 ? "\n" : "") + indent + text + "\n");
     }
 
@@ -756,7 +756,7 @@
       var start = area.selectionStart, value = area.value, add = null;
       if (event.key === "Tab" && !event.ctrlKey && !event.metaKey && !event.altKey) {
         event.preventDefault();
-        window.MinecraftRemoteEditor.tab(area, event.shiftKey);
+        window.RemoteCraftEditor.tab(area, event.shiftKey);
         return;
       }
       if (event.key === "Enter") {
@@ -765,7 +765,7 @@
       }
       if (add === null) { return; }
       event.preventDefault();
-      window.MinecraftRemoteEditor.put(area, start, area.selectionEnd, add);
+      window.RemoteCraftEditor.put(area, start, area.selectionEnd, add);
     });
 
     var runButton = button(buttons, "play", "Run my program", "md-button--primary", runProgram);
@@ -834,7 +834,7 @@
       save(store, { code: area.value });
       var list, problem = null, outcome = "";
       if (explorer) {
-        var result = explorer.simulate(window.MinecraftRemotePython.run, level, made, area.value);
+        var result = explorer.simulate(window.RemoteCraftPython.run, level, made, area.value);
         list = result.actions; problem = result.problem; outcome = result.outcome; var lastNames = result.names;
       } else {
         try { var tree = parse(area.value); list = actions(tree); } catch (wrong) {
@@ -1266,7 +1266,7 @@
     [["cp-bugs", "bugs", showBug], ["cp-blanks", "blanks", showBlank], ["cp-walk", "walk", showWalk], ["cp-trace", "trace", showTrace]]
       .forEach(function (page) {
         var root = document.getElementById(page[0]);
-        if (root) { shell(root, "minecraft-remote-" + page[0], page[1] === "walk" ? walks : data[page[1]], page[2]); }
+        if (root) { shell(root, "remotecraft-" + page[0], page[1] === "walk" ? walks : data[page[1]], page[2]); }
       });
   }
 

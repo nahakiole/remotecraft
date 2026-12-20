@@ -16,7 +16,7 @@ then add one thing at a time.
     Give every loop a limit, such as `range(20)`, so your program always
     ends.
 
-!!! info "What Minecraft Remote cannot do (yet)"
+!!! info "What RemoteCraft cannot do (yet)"
 
     Some ideas run into things the Python commands cannot do. There is no
     command for reading signs, shooting a bow, fishing, brewing, taming, or
@@ -400,7 +400,7 @@ table, and hold it.
   first one you have enough of. Remember the recipes name them `"iron"`,
   `"stone"`, and `"wooden"` (`"iron_pickaxe"`), while the items you count
   are `"iron_ingot"`, `"cobblestone"`, and `"*_planks"`.
-- Catch `MinecraftRemoteTargetError` so one missing ingredient does not stop
+- Catch `RemoteCraftTargetError` so one missing ingredient does not stop
   the whole program, and chat what was missing.
 - Finish with `mc.hold("*_pickaxe")`, which picks the best pickaxe you have.
 
@@ -536,7 +536,7 @@ what was missing.
 **Start small:** a dictionary of orders, such as `{"torch": 1, "chest": 1}`,
 where each number is how many times to craft. Loop over it, call
 `mc.craft(item, count=...)` inside `try`/`except
-MinecraftRemoteTargetError`, and chat each result.
+RemoteCraftTargetError`, and chat each result.
 
 **Make it better:**
 
@@ -733,7 +733,7 @@ ingot). After each step it prints what it has earned so far.
 after each step you do by hand:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 GOALS = ["Minecraft", "Stone Age", "Getting an Upgrade", "Acquire Hardware"]
 

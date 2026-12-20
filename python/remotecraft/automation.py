@@ -7,7 +7,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import TextIO
 
-from .client import MinecraftRemote, MinecraftRemoteError, MinecraftRemotePauseError
+from .client import RemoteCraft, RemoteCraftError, RemoteCraftPauseError
 
 
 WOOD_TYPES = {
@@ -96,12 +96,12 @@ def log(message: str) -> None:
         LOG_HANDLE.flush()
 
 
-def resume_game(mc: MinecraftRemote) -> None:
+def resume_game(mc: RemoteCraft) -> None:
     state = mc.resume_game()
     log(f"game state paused={state.get('paused')} screen={state.get('screen')}")
 
 
-def check_stop(mc: MinecraftRemote) -> dict:
+def check_stop(mc: RemoteCraft) -> dict:
     state = mc.state()
     if state.get("pause_screen"):
         mc.release_all()
@@ -118,7 +118,7 @@ def describe(block: dict) -> str:
     return f'{block["id"]} at {block["x"]} {block["y"]} {block["z"]}'
 
 
-def find_tree(mc: MinecraftRemote, radius: int = 16, skipped: set[tuple[int, int, int]] | None = None) -> list[dict]:
+def find_tree(mc: RemoteCraft, radius: int = 16, skipped: set[tuple[int, int, int]] | None = None) -> list[dict]:
     skipped = skipped or set()
     wood_blocks = [
         block
@@ -134,7 +134,7 @@ def find_tree(mc: MinecraftRemote, radius: int = 16, skipped: set[tuple[int, int
 
 
 def chop_one_wood(
-    mc: MinecraftRemote,
+    mc: RemoteCraft,
     tree: list[dict],
     radius: int = 16,
     skipped: set[tuple[int, int, int]] | None = None,
@@ -161,13 +161,13 @@ def chop_one_wood(
     return None
 
 
-def collect_drops(mc: MinecraftRemote, block: dict) -> None:
+def collect_drops(mc: RemoteCraft, block: dict) -> None:
     log(f"collect drops near {describe(block)}")
     try:
         mc.walk_to_block(block["x"], block["y"], block["z"], stop_distance=1.0, timeout=3.0)
-    except MinecraftRemotePauseError:
+    except RemoteCraftPauseError:
         raise
-    except MinecraftRemoteError as error:
+    except RemoteCraftError as error:
         log(f"could not walk to drops: {error}")
     finally:
         mc.release_all()
@@ -201,7 +201,7 @@ def connected_clusters(blocks: list[dict]) -> list[list[dict]]:
     return clusters
 
 
-def walk_near(mc: MinecraftRemote, block: dict, radius: int) -> bool:
+def walk_near(mc: RemoteCraft, block: dict, radius: int) -> bool:
     distance = horizontal_distance(check_stop(mc)["position"], block)
     if distance <= 4.0:
         return True
@@ -210,9 +210,9 @@ def walk_near(mc: MinecraftRemote, block: dict, radius: int) -> bool:
     try:
         mc.walk_to_block(block["x"], block["y"], block["z"], stop_distance=2.5, timeout=5.0)
         return True
-    except MinecraftRemotePauseError:
+    except RemoteCraftPauseError:
         raise
-    except MinecraftRemoteError as error:
+    except RemoteCraftError as error:
         mc.release_all()
         log(f"walk blocked near {describe(block)}: {error}")
 
@@ -221,9 +221,9 @@ def walk_near(mc: MinecraftRemote, block: dict, radius: int) -> bool:
         try:
             mc.walk_to_block(block["x"], block["y"], block["z"], stop_distance=2.5, timeout=5.0)
             return True
-        except MinecraftRemotePauseError:
+        except RemoteCraftPauseError:
             raise
-        except MinecraftRemoteError as error:
+        except RemoteCraftError as error:
             log(f"cannot reach {describe(block)}: {error}")
 
     mc.release_all()
@@ -231,7 +231,7 @@ def walk_near(mc: MinecraftRemote, block: dict, radius: int) -> bool:
 
 
 def look_for_wood(
-    mc: MinecraftRemote,
+    mc: RemoteCraft,
     wood: dict,
     tree_keys: set[tuple[int, int, int]],
     skipped: set[tuple[int, int, int]],
@@ -264,7 +264,7 @@ def look_for_wood(
     return None
 
 
-def clear_leaves_toward(mc: MinecraftRemote, block: dict, radius: int) -> bool:
+def clear_leaves_toward(mc: RemoteCraft, block: dict, radius: int) -> bool:
     for point in aim_points(mc, block):
         mc.look_at(*point, seconds=0.2, center=False)
         leaf = looking_at(check_stop(mc), CLEARABLE_BLOCKS)
@@ -276,14 +276,14 @@ def clear_leaves_toward(mc: MinecraftRemote, block: dict, radius: int) -> bool:
     return False
 
 
-def mine_block(mc: MinecraftRemote, block: dict, allowed_ids: set[str], radius: int, timeout: float) -> bool:
+def mine_block(mc: RemoteCraft, block: dict, allowed_ids: set[str], radius: int, timeout: float) -> bool:
     log(f"mine {describe(block)}")
     mc.key("attack", True, blocking=False)
     try:
         mc.attack()
-    except MinecraftRemotePauseError:
+    except RemoteCraftPauseError:
         raise
-    except MinecraftRemoteError:
+    except RemoteCraftError:
         pass
 
     deadline = time.monotonic() + timeout
@@ -301,7 +301,7 @@ def mine_block(mc: MinecraftRemote, block: dict, allowed_ids: set[str], radius: 
     return False
 
 
-def block_exists(mc: MinecraftRemote, target: dict, allowed_ids: set[str], radius: int) -> bool:
+def block_exists(mc: RemoteCraft, target: dict, allowed_ids: set[str], radius: int) -> bool:
     target_key = block_key(target)
     return any(
         block_key(block) == target_key and block["id"] in allowed_ids
@@ -316,7 +316,7 @@ def looking_at(state: dict, allowed_ids: set[str]) -> dict | None:
     return {"id": block["id"], "x": block["x"], "y": block["y"], "z": block["z"]}
 
 
-def aim_points(mc: MinecraftRemote, block: dict) -> list[tuple[float, float, float]]:
+def aim_points(mc: RemoteCraft, block: dict) -> list[tuple[float, float, float]]:
     position = check_stop(mc)["position"]
     center_x = float(block["x"]) + 0.5
     center_y = float(block["y"]) + 0.5

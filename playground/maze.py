@@ -12,7 +12,7 @@ It changes the world and there is no undo, so use a practice world.
 
 import random
 
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 WIDTH = 6            # rooms from left to right
 DEPTH = 6            # rooms from front to back

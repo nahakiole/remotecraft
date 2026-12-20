@@ -11,11 +11,11 @@ does, which is how crafting works underneath.
 you one number.
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         logs = mc.count("oak_log")
         mc.chat("You have", logs, "oak logs.")
 
@@ -40,11 +40,11 @@ If you have none, the answer is `0`.
 you start something that needs materials.
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         if mc.has("oak_planks", 4):
             mc.chat("Enough planks for a crafting table.")
@@ -63,11 +63,11 @@ Leave out the amount to ask "do I have at least one?": `mc.has("torch")`.
 `mc.hold("name")` finds the item and puts it in your hand.
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         mc.hold("*_pickaxe")
         mc.chat("Pickaxe ready.")
@@ -92,7 +92,7 @@ hotbar wins.
 ### When you do not have it
 
 If there is no matching item, `hold()` stops the program with a
-`MinecraftRemoteTargetError` and a plain message such as:
+`RemoteCraftTargetError` and a plain message such as:
 
 ```text
 You have no diamond_pickaxe in your inventory.
@@ -107,15 +107,15 @@ You have nothing matching *_pickaxe in your inventory.
 To keep going instead, check with `mc.has()` first, or catch the error:
 
 ```python
-from minecraft_remote import MinecraftRemote, MinecraftRemoteTargetError
+from remotecraft import RemoteCraft, RemoteCraftTargetError
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         try:
             mc.hold("diamond_pickaxe")
-        except MinecraftRemoteTargetError as error:
+        except RemoteCraftTargetError as error:
             mc.chat("No luck:", error)
             mc.hold("*_pickaxe")
 
@@ -138,11 +138,11 @@ stack it finds. Each entry is a small dictionary (a set of named values, read
 with `slot["count"]`).
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         stacks = mc.find_inventory_item("*_log")
         for stack in stacks:
             print("Slot", stack["slot"], "has", stack["count"], stack["name"])
@@ -181,11 +181,11 @@ item. Programs count slots from 0, not from 1.
 1 to 9. Slot `0` is the key 1, and slot `8` is the key 9.
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         mc.select_hotbar(0)
         mc.chat("Now holding hotbar slot 1.")
@@ -207,7 +207,7 @@ for you.
 program turns one log into planks, then planks into sticks:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 mc.craft("oak_planks")
@@ -233,7 +233,7 @@ opens the nearest one, crafts, and closes it again. If a crafting table is
 already open, it uses that one.
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 if mc.nearest_block("crafting_table", radius=4) is None:
@@ -251,7 +251,7 @@ The pickaxe needs 3 planks and 2 sticks. The crafting table takes 4 planks.
 nearly 400:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 names = mc.recipes()
 print(len(names), "recipes")
@@ -271,7 +271,7 @@ cake, and golden apples, and blocks of iron, gold, diamond, and more.
 Give a pattern to see only some of them. `*` means "any letters":
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 print(mc.recipes("iron_*"))
 print(mc.recipes("*_boat"))
@@ -284,7 +284,7 @@ print(mc.recipes("*_boat"))
 items you carry:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 for name in mc.craftable_now():
     print("I can craft", name)
@@ -310,7 +310,7 @@ Recipes that are not in the list need the slot clicks under
 ### When crafting fails
 
 `craft` checks your inventory before it clicks anything. When something is
-missing, it stops with a `MinecraftRemoteTargetError` and a plain message.
+missing, it stops with a `RemoteCraftTargetError` and a plain message.
 Nothing is left behind in the crafting grid.
 
 | Message | What to do |
@@ -327,14 +327,14 @@ Nothing is left behind in the crafting grid.
 To keep going after a failed craft, catch the error:
 
 ```python
-from minecraft_remote import MinecraftRemoteTargetError
-from minecraft_remote.easy import mc
+from remotecraft import RemoteCraftTargetError
+from remotecraft.easy import mc
 
 mc.resume_game()
 try:
     mc.craft("chest")
     mc.chat("Made a chest.")
-except MinecraftRemoteTargetError as error:
+except RemoteCraftTargetError as error:
     mc.chat("No chest:", error)
 ```
 
@@ -350,7 +350,7 @@ A chest keeps your things safe. Your program can open one, see what is
 inside, and move items in and out.
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 stacks = mc.open_chest()
@@ -382,7 +382,7 @@ Each stack in the list is a small dictionary, like the ones from
 and `stack["count"]` is how many.
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 for stack in mc.open_chest():
@@ -423,11 +423,11 @@ operating system.
 plus the selected hotbar slot:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         inventory = mc.inventory()
         print("selected hotbar slot:", inventory["selected_hotbar"])
         for slot in inventory["slots"]:
@@ -446,11 +446,11 @@ To choose your own rule, filter the list yourself. This finds every pickaxe
 (a list comprehension: a short way to build a list from another list):
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         tools = [
             slot
             for slot in mc.inventory()["slots"]
@@ -471,11 +471,11 @@ selects the nearest end slot instead of failing. Check which item is there
 before you select:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         hotbar = {
             slot["slot"]: slot
             for slot in mc.inventory()["slots"]
@@ -512,11 +512,11 @@ in the current screen (the menu index). The same item can have a different
 number on a different screen.
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         menu = mc.container()
         print("container id:", menu["container_id"])
         for slot in menu["slots"]:
@@ -550,11 +550,11 @@ Each slot from `container()` has:
 screen first, because pressing it again closes the inventory:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         if mc.state().get("screen") != "InventoryScreen":
             mc.press("inventory", seconds=0.2)
@@ -575,11 +575,11 @@ versions. After you update Minecraft, check them again with `state()`.
 index from `container()`.
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.click_slot(slot=10)                              # normal left click: pick up
         mc.click_slot(slot=10, button=1)                    # right click
         mc.click_slot(slot=10, click_type="quick_move")    # shift-click
@@ -615,11 +615,11 @@ few times with a short pause.
 clicks each slot in `over` in order, and then clicks `target`:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.drag_slots(source=10, over=[11, 12], target=13)
 
 
@@ -653,7 +653,7 @@ table is `1` to `9`, counted left to right, top to bottom. Read `container()`
 to confirm them in your game version.
 
 The included
-[`craft_planks.py`](https://github.com/nahakiole/minecraft-remote/blob/main/examples/craft_planks.py)
+[`craft_planks.py`](https://github.com/nahakiole/remotecraft/blob/main/examples/craft_planks.py)
 example does all of this for several 2×2 and 3×3 recipes:
 
 ```sh
@@ -682,11 +682,11 @@ changed, the recipe might be wrong, or the mouse pointer might already carry a
 stack. After every click that changes something, read again and compare:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         before = sum(
             slot.get("count", 0)
             for slot in mc.container()["slots"]

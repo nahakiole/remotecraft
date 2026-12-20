@@ -14,13 +14,13 @@ import subprocess
 import unittest
 from pathlib import Path
 
-from minecraft_remote.models import Block, Entity, Position
+from remotecraft.models import Block, Entity, Position
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "docs" / "assets" / "js"
 MOVES = [(0, -1), (1, 0), (0, 1), (-1, 0)]
 FLOORS = {".": "grass_block", "G": "gold_block", "E": "emerald_block", "L": "lava", "~": "water", "P": "oak_planks"}
-HEAD = "from minecraft_remote.easy import mc\n\n"
+HEAD = "from remotecraft.easy import mc\n\n"
 
 NODE = """
 const pg = require(process.argv[1] + '/playground.js'), ex = require(process.argv[1] + '/walk-explorer.js');

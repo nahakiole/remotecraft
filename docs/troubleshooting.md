@@ -14,11 +14,11 @@ find out what the problem is and what to try next.
 Open a terminal in your `minecraft-python` folder and run:
 
 ```sh
-uv run minecraft-remote doctor
+uv run remotecraft doctor
 ```
 
 The doctor checks your setup step by step: Python, your Minecraft folder,
-Fabric, the Minecraft Remote mod, the connection to the game, the open world,
+Fabric, the RemoteCraft mod, the connection to the game, the open world,
 and the pause menu. Each line starts with one of three words:
 
 | Word | What it means |
@@ -30,11 +30,11 @@ and the pause menu. Each line starts with one of three words:
 Here is what it can look like when Minecraft is not running yet:
 
 ```text
-Checking your Minecraft Remote setup...
-OK       Python SDK: version 0.9.3
+Checking your RemoteCraft setup...
+OK       Python SDK: version 0.10.0
 OK       Minecraft folder: /Users/alex/Library/Application Support/minecraft
 OK       Fabric: fabric-loader-0.19.3-26.2
-OK       Minecraft Remote mod: minecraft-remote-0.9.3.jar
+OK       RemoteCraft mod: remotecraft-0.10.0.jar
 PROBLEM  Connection: Minecraft did not answer at ws://127.0.0.1:8765
          Try this: Start Minecraft with the Fabric profile and open a single-player world.
 SKIPPED  World: no connection
@@ -55,13 +55,13 @@ line says `Everything looks good. Try: uv run main.py`.
 
 When your program stops, the terminal shows a message. In
 [easy mode](glossary.md#easy-mode) (programs that start with
-`from minecraft_remote.easy import mc`) it is short and looks like this:
+`from remotecraft.easy import mc`) it is short and looks like this:
 
 ```text
 Your program stopped. Here is what went wrong:
 It happened at line 4 of main.py:
     mc.walk_forward(3)
-MinecraftRemoteNavigationError: I only walked 1.2 of 3 blocks. oak_log is in the way.
+RemoteCraftNavigationError: I only walked 1.2 of 3 blocks. oak_log is in the way.
 ```
 
 The second and third lines tell you **which line of your program** was
@@ -78,12 +78,12 @@ that is the line with the error name and the message.
 **What you see**
 
 ```text
-MinecraftRemoteConnectionError: I could not find Minecraft at ws://127.0.0.1:8765.
+RemoteCraftConnectionError: I could not find Minecraft at ws://127.0.0.1:8765.
 Check these things, then run your program again:
   1. Is Minecraft open, started with the Fabric profile?
   2. Is a single-player world open? Open a world, not only the title screen.
-  3. Did the chat show "Minecraft Remote v... loaded" when you entered the world?
-     If not, run: uv run minecraft-remote install
+  3. Did the chat show "RemoteCraft v... loaded" when you entered the world?
+     If not, run: uv run remotecraft install
 (Technical detail: ConnectionRefusedError: [Errno 61] Connection refused)
 ```
 
@@ -99,10 +99,10 @@ is not running, or it was started without the mod.
 1. Start Minecraft from the launcher with the **Fabric** profile, not the
    normal one.
 2. Open a single-player world and wait until you can see it.
-3. Look in the chat for `Minecraft Remote v... loaded`. If it is not there,
-   close Minecraft, run `uv run minecraft-remote install`, and start Minecraft
+3. Look in the chat for `RemoteCraft v... loaded`. If it is not there,
+   close Minecraft, run `uv run remotecraft install`, and start Minecraft
    again.
-4. Run `uv run minecraft-remote doctor`.
+4. Run `uv run remotecraft doctor`.
 5. Did you just close Minecraft and start it again? The mod keeps trying to
    open its connection for about a minute, until the old game has let go of
    it. Wait a minute, then run your program or the doctor again.
@@ -112,7 +112,7 @@ is not running, or it was started without the mod.
 **What you see**
 
 ```text
-MinecraftRemoteTimeoutError: Minecraft did not answer at ws://127.0.0.1:8765 within 10 seconds.
+RemoteCraftTimeoutError: Minecraft did not answer at ws://127.0.0.1:8765 within 10 seconds.
 Check these things, then run your program again:
   1. Is Minecraft open, started with the Fabric profile?
   ...
@@ -144,7 +144,7 @@ busy loading, frozen, or it may have closed while your program was running.
 **What you see**
 
 ```text
-MinecraftRemoteCommandError: Open a single-player world before using this command
+RemoteCraftCommandError: Open a single-player world before using this command
 ```
 
 **What it means**
@@ -163,7 +163,7 @@ until a world is open.
 **What you see**
 
 ```text
-MinecraftRemoteCommandError: The Minecraft Remote mod in your game is too old to understand 'place_block'. Close Minecraft, run: uv run minecraft-remote install, then start Minecraft again.
+RemoteCraftCommandError: The RemoteCraft mod in your game is too old to understand 'place_block'. Close Minecraft, run: uv run remotecraft install, then start Minecraft again.
 ```
 
 The word in quotes is the command your program used.
@@ -171,12 +171,12 @@ The word in quotes is the command your program used.
 **What it means**
 
 Your Python side knows a newer command than the mod inside Minecraft. The two
-halves of Minecraft Remote need to be the same version.
+halves of RemoteCraft need to be the same version.
 
 **What to try**
 
 1. Close Minecraft completely.
-2. In the terminal, run `uv run minecraft-remote install`.
+2. In the terminal, run `uv run remotecraft install`.
 3. Start Minecraft with the **Fabric** profile and open your world.
 4. Check the chat message from the next section.
 
@@ -188,7 +188,7 @@ When you open a world, the chat shows a message like this, but with a
 different number than you expected:
 
 ```text
-Minecraft Remote v0.9.3 loaded
+RemoteCraft v0.10.0 loaded
 ```
 
 If there is no such message at all, the mod did not load.
@@ -202,10 +202,10 @@ older copy of the mod.
 **What to try**
 
 1. Close Minecraft.
-2. Run `uv run minecraft-remote install`. It removes old Minecraft Remote mod
+2. Run `uv run remotecraft install`. It removes old RemoteCraft mod
    files and puts in the matching one.
 3. Start Minecraft with the **Fabric** profile and open a world.
-4. Run `uv run minecraft-remote doctor`. The `Minecraft Remote mod` line shows
+4. Run `uv run remotecraft doctor`. The `RemoteCraft mod` line shows
    which file it found.
 
 ## Problems running your program
@@ -240,27 +240,45 @@ installed yet, or the terminal was opened before uv was installed.
 
 ### `No module named 'minecraft_remote'`
 
+**What it means**
+
+RemoteCraft was called Minecraft Remote before version 0.10.0, and your program
+still uses the old name.
+
+**What to try**
+
+Change the first lines of your program. `minecraft_remote` is now `remotecraft`,
+and `MinecraftRemote` is now `RemoteCraft`, also in error names:
+
+```python
+from remotecraft.easy import mc
+
+mc.chat("It works again")
+```
+
+### `No module named 'remotecraft'`
+
 **What you see**
 
 ```text
-ModuleNotFoundError: No module named 'minecraft_remote'
+ModuleNotFoundError: No module named 'remotecraft'
 ```
 
 **What it means**
 
-Python cannot find the Minecraft Remote package. This happens when you start
+Python cannot find the RemoteCraft package. This happens when you start
 your program with `python main.py` instead of `uv run main.py`, or when the
 terminal is in a different folder from your project.
 
 **What to try**
 
 1. Run your program with `uv run main.py`, not `python main.py`. Only
-   `uv run` uses your project's own Python with Minecraft Remote installed.
+   `uv run` uses your project's own Python with RemoteCraft installed.
 2. Check that the terminal is inside your `minecraft-python` folder. If not,
    move there with `cd minecraft-python`.
 3. If it still happens, run `uv sync` in that folder, then try again.
-4. Make sure no file or folder of yours is called `minecraft_remote.py` or
-   `minecraft_remote`. Python would look at that instead of the real package.
+4. Make sure no file or folder of yours is called `remotecraft.py` or
+   `remotecraft`. Python would look at that instead of the real package.
 
 ### The pause menu stopped the program
 
@@ -273,7 +291,7 @@ Stopped: the pause menu is open in Minecraft.
 ```
 
 In the full form, the last line of the traceback names
-`MinecraftRemotePauseError`, with `Game is paused` or
+`RemoteCraftPauseError`, with `Game is paused` or
 `The game is still paused. Open Minecraft, close the pause menu, then run your program again.`.
 
 **What it means**
@@ -313,7 +331,7 @@ Only a pause menu that **you** opened with Escape stops the program.
 
 1. If your program stops with the pause message although you never pressed
    Escape, the mod in your game is an older one. Update it with
-   `uv run minecraft-remote install`.
+   `uv run remotecraft install`.
 2. If you want to watch the terminal, place the windows side by side before
    you start, so you do not have to click.
 3. The Minecraft window jumps to the front whenever your program moves the
@@ -348,7 +366,7 @@ when Python disconnects or the game pauses, but something interrupted that.
 **What you see**
 
 ```text
-MinecraftRemoteNavigationError: I only walked 1.2 of 3 blocks. oak_log is in the way.
+RemoteCraftNavigationError: I only walked 1.2 of 3 blocks. oak_log is in the way.
 ```
 
 The numbers mean: you moved 1.2 blocks of the 3 blocks you asked for. The
@@ -357,7 +375,7 @@ second sentence names the block in front of you, or says
 slow, you see this instead:
 
 ```text
-MinecraftRemoteTimeoutError: I only walked 1.2 of 3 blocks because it took too long. Something may be in the way.
+RemoteCraftTimeoutError: I only walked 1.2 of 3 blocks because it took too long. Something may be in the way.
 ```
 
 **What it means**
@@ -378,7 +396,7 @@ Water, soul sand, or an animal can make the walk too slow.
 **What you see**
 
 ```text
-MinecraftRemoteNavigationError: I could not find a safe way to walk to (12, 64, -3). The way is blocked by water at 10, 63, -3. Try walking closer yourself first.
+RemoteCraftNavigationError: I could not find a safe way to walk to (12, 64, -3). The way is blocked by water at 10, 63, -3. Try walking closer yourself first.
 ```
 
 The middle sentence names what is in the way, such as `water`,
@@ -410,13 +428,13 @@ find a safe way.
 **What you see**
 
 ```text
-MinecraftRemoteNavigationError: I could not find a safe way to walk to (12, 64, -3). It may be too far away, behind a wall, or across a cliff. I could build a way with a few blocks, but you have no dirt or cobblestone to place. Try walking closer yourself first.
+RemoteCraftNavigationError: I could not find a safe way to walk to (12, 64, -3). It may be too far away, behind a wall, or across a cliff. I could build a way with a few blocks, but you have no dirt or cobblestone to place. Try walking closer yourself first.
 ```
 
 Or, when you have some blocks but not enough:
 
 ```text
-MinecraftRemoteNavigationError: I could not find a safe way to walk to (12, 64, -3). It may be too far away, behind a wall, or across a cliff. I could build a way with 5 blocks, but you only have 2. Try walking closer yourself first.
+RemoteCraftNavigationError: I could not find a safe way to walk to (12, 64, -3). It may be too far away, behind a wall, or across a cliff. I could build a way with 5 blocks, but you only have 2. Try walking closer yourself first.
 ```
 
 **What it means**
@@ -438,7 +456,7 @@ choices instead of dirt and cobblestone.
 **What you see**
 
 ```text
-MinecraftRemoteNavigationError: I tried to build a way to (12, 64, -3), but it did not work. You have no blocks left to build with. Walk around it and try again.
+RemoteCraftNavigationError: I tried to build a way to (12, 64, -3), but it did not work. You have no blocks left to build with. Walk around it and try again.
 ```
 
 **What it means**
@@ -469,7 +487,7 @@ as earth or leaves.
 Switch the three parts off for that walk:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 spot = mc.position_ahead(6)
@@ -502,7 +520,7 @@ Nothing is wrong. For long distances, walk them in one call, such as
 **What you see**
 
 ```text
-MinecraftRemoteNavigationError: I got stuck on the way to (12, 64, -3), blocked by oak_fence at 11, 64, -3. Walk around it and try again.
+RemoteCraftNavigationError: I got stuck on the way to (12, 64, -3), blocked by oak_fence at 11, 64, -3. Walk around it and try again.
 ```
 
 **What it means**
@@ -520,7 +538,7 @@ getting closer. Each time, the planner tried another way.
 **What you see**
 
 ```text
-MinecraftRemoteTimeoutError: I stopped 4.2 blocks away from (12, 64, -3) because it took too long. Something may be in the way.
+RemoteCraftTimeoutError: I stopped 4.2 blocks away from (12, 64, -3) because it took too long. Something may be in the way.
 ```
 
 **What it means**
@@ -590,7 +608,7 @@ the program tried to read `.x` (or another attribute) from it.
 **What you see**
 
 ```text
-MinecraftRemoteTargetError: I could not aim at the block at (12, 64, -3). Something is in front of it, or it is too far away. Walk closer first.
+RemoteCraftTargetError: I could not aim at the block at (12, 64, -3). Something is in front of it, or it is too far away. Walk closer first.
 ```
 
 **What it means**
@@ -618,7 +636,7 @@ only reach blocks about 4 blocks away.
 ## Problems with building
 
 `mc.place_block(...)` and `mc.build(...)` explain every problem in plain
-words. All of these messages are `MinecraftRemoteTargetError`.
+words. All of these messages are `RemoteCraftTargetError`.
 
 | What you see | What it means | What to try |
 | --- | --- | --- |
@@ -637,14 +655,14 @@ A ladder or a torch that is not placed usually has nothing to hang on. Put
 the spot right next to a wall (a ladder) or on a floor or next to a wall (a
 torch). Check the result with `mc.block_at(spot).name`.
 
-If you see "The Minecraft Remote mod in your game is too old to understand
+If you see "The RemoteCraft mod in your game is too old to understand
 'place_block'", update the mod as described in
 ["The mod in your game is too old"](#the-mod-in-your-game-is-too-old).
 
 ## Problems with the inventory
 
 `mc.hold(...)` puts an item in your hand. These are its messages, all
-`MinecraftRemoteTargetError`:
+`RemoteCraftTargetError`:
 
 | What you see | What it means | What to try |
 | --- | --- | --- |
@@ -653,7 +671,7 @@ If you see "The Minecraft Remote mod in your game is too old to understand
 | `Your diamond_pickaxe is in an armor or off-hand slot. Move it into your inventory first.` | You wear it or hold it in your other hand. | Open your inventory in Minecraft and drag it into a normal slot. |
 | `Close the open screen before calling hold(). Your diamond_pickaxe is not on the hotbar.` | A chest or another screen is open. | Add `mc.close_screen()` before `hold`, or close the screen yourself. |
 
-The chest helpers have their own messages, also `MinecraftRemoteTargetError`:
+The chest helpers have their own messages, also `RemoteCraftTargetError`:
 
 | What you see | What it means | What to try |
 | --- | --- | --- |
@@ -677,7 +695,7 @@ the chest or your inventory is full.
 
 `mc.craft(...)` checks your inventory before it clicks anything, and leaves
 nothing behind in the crafting grid when it fails. These are its messages,
-all `MinecraftRemoteTargetError`:
+all `RemoteCraftTargetError`:
 
 | What you see | What it means | What to try |
 | --- | --- | --- |
@@ -703,7 +721,7 @@ all `MinecraftRemoteTargetError`:
 
 The helpers from [Survive: eat, sleep, smelt, fight, trade](guides/survival.md)
 explain problems in plain words. These messages are all
-`MinecraftRemoteTargetError` unless the table says otherwise. The survival
+`RemoteCraftTargetError` unless the table says otherwise. The survival
 page has [the full list](guides/survival.md#what-the-message-means).
 
 | What you see | What it means | What to try |
@@ -711,11 +729,11 @@ page has [the full list](guides/survival.md#what-the-message-means).
 | `You died. Call mc.respawn() to go on.` | Your player is dead. | Call `mc.respawn()`. In a practice world, `/gamerule keep_inventory true` keeps your things when you die. |
 | `You are not hungry: your food bar is full (20 of 20). ...` | Minecraft only lets you eat when the food bar is not full. | Check `mc.is_hungry` first. On Peaceful the food bar fills itself again. |
 | `In creative mode you never get hungry, so you do not need to eat.` | You are in creative mode. | Switch to survival mode to test eating. |
-| `I held the bread to your mouth for 4 seconds, but nothing was eaten. ...` | A block or creature right in front of you took the right-click. (`MinecraftRemoteTimeoutError`) | Turn away from it, then eat. |
+| `I held the bread to your mouth for 4 seconds, but nothing was eaten. ...` | A block or creature right in front of you took the right-click. (`RemoteCraftTimeoutError`) | Turn away from it, then eat. |
 | `Close the open screen first, then eat. mc.close_screen() does that.` | A chest or other screen is open. | Add `mc.close_screen()` first. |
 | `There is no furnace within 4 blocks, and you have none to place. ...` | `smelt` needs a furnace. | Craft one with `mc.craft("furnace")`, or walk to one. |
 | `The furnace ran out of fuel. ...` | The fuel burned up. | Add more coal, planks, or logs. |
-| `Smelting took too long. I smelted 0 of 2 dirt and took the rest back.` | Time ran out. A furnace that was still burning from earlier can hide the real reason: the item cannot be smelted. (`MinecraftRemoteTimeoutError`) | Check the item name. Raw iron, raw gold, sand, cobblestone, and raw meat smelt. |
+| `Smelting took too long. I smelted 0 of 2 dirt and took the rest back.` | Time ran out. A furnace that was still burning from earlier can hide the real reason: the item cannot be smelted. (`RemoteCraftTimeoutError`) | Check the item name. Raw iron, raw gold, sand, cobblestone, and raw meat smelt. |
 | `You can only sleep at night or during a thunderstorm. It is 07:05 in the game now.` | It is day. | Wait with `mc.wait_until(lambda: mc.time_of_day >= 12600, timeout=600)`. |
 | `You may not rest now, there are monsters nearby: zombie. ...` | A monster is close to the bed. | Deal with it first, or switch to Peaceful. |
 | `The bed is too far away. Walk right next to it and try again.` | Minecraft only lets you use a bed you stand next to. | Walk right up to the bed. |
@@ -755,12 +773,12 @@ Work from the connection layer toward the game action. Start with `ping`, then
 
 ### See the full traceback in easy mode
 
-Easy mode replaces tracebacks for `MinecraftRemoteError` with a short
-message. Set `MINECRAFT_REMOTE_TRACEBACK=1` in the environment to see the full
+Easy mode replaces tracebacks for `RemoteCraftError` with a short
+message. Set `REMOTECRAFT_TRACEBACK=1` in the environment to see the full
 traceback again. Other exceptions, such as `TypeError` and `NameError`, always
 show the normal traceback.
 
-In the full form, `MinecraftRemoteCommandError` messages start with the error
+In the full form, `RemoteCraftCommandError` messages start with the error
 code from the mod, such as `command_failed: Open a single-player world before
 using this command`. The client turns `Unknown method: ...` responses into a
 `mod_too_old` error with the install hint.
@@ -768,21 +786,21 @@ using this command`. The client turns `Unknown method: ...` responses into a
 ### Connection refused
 
 Typical symptoms include `ConnectionRefusedError` or a `websocket` connection
-exception, wrapped in `MinecraftRemoteConnectionError`.
+exception, wrapped in `RemoteCraftConnectionError`.
 
 Check that:
 
 1. Minecraft is running with the matching Fabric profile.
-2. The Minecraft Remote mod jar is in that profile's `mods` directory.
+2. The RemoteCraft mod jar is in that profile's `mods` directory.
 3. The mod and Minecraft versions match `gradle.properties`.
-4. `minecraft-remote.json` has `"enabled": true`.
+4. `remotecraft.json` has `"enabled": true`.
 5. The SDK URL uses the same host and port as the mod.
 6. Another process is not already occupying the configured port.
 
 Look in the Minecraft log for:
 
 ```text
-Minecraft Remote WebSocket server listening on ws://127.0.0.1:8765
+RemoteCraft WebSocket server listening on ws://127.0.0.1:8765
 ```
 
 Then retry:
@@ -791,7 +809,7 @@ Then retry:
 uv run python examples/commands/ping.py
 ```
 
-`uv run minecraft-remote doctor --url ws://HOST:PORT` and
+`uv run remotecraft doctor --url ws://HOST:PORT` and
 `--minecraft-dir PATH` check a non-default address or launcher folder. See the
 [installer reference](reference/installer.md).
 
@@ -805,10 +823,10 @@ methods, or interactions. Otherwise the mod answers with
 ### Check which mod version Minecraft loaded
 
 Every time you enter a world from the title screen, the mod shows
-`Minecraft Remote v... loaded` in chat and writes the same message to the
+`RemoteCraft v... loaded` in chat and writes the same message to the
 Minecraft log. The displayed value is read from the installed JAR metadata.
 If it is not the version you expected, close Minecraft and replace the older
-Minecraft Remote JAR in the `mods` folder (`uv run minecraft-remote install`
+RemoteCraft JAR in the `mods` folder (`uv run remotecraft install`
 does this).
 
 ### "Game is paused"
@@ -816,18 +834,18 @@ does this).
 Opening the single-player pause menu is the automation stop signal.
 Input-related commands release managed keys and fail rather than closing it.
 
-The Python client raises `MinecraftRemotePauseError` for this condition. Do
+The Python client raises `RemoteCraftPauseError` for this condition. Do
 not hide it inside a timeout retry:
 
 ```python
-from minecraft_remote import MinecraftRemote, MinecraftRemoteTimeoutError
+from remotecraft import RemoteCraft, RemoteCraftTimeoutError
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         try:
             mc.walk_forward(5, timeout=4)
-        except MinecraftRemoteTimeoutError:
+        except RemoteCraftTimeoutError:
             print("Movement timed out")
 
 
@@ -876,18 +894,18 @@ loading chunks, changing screens, lagging, or processing a large block scan.
 
 Two timeout values are involved:
 
-- `MinecraftRemote(timeout=10)` is the maximum wait for one socket operation;
+- `RemoteCraft(timeout=10)` is the maximum wait for one socket operation;
 - `walk_to_block(timeout=20)` is checked between socket operations and cannot
   interrupt a socket receive already in progress.
 
 For diagnosis, use a shorter socket timeout and enable the JSON-lines trace:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote(timeout=3.0, debug=True) as mc:
+    with RemoteCraft(timeout=3.0, debug=True) as mc:
         mc.resume_game()
         mc.walk_to_block(10, 64, -3, timeout=15)
 
@@ -905,13 +923,13 @@ programs too):
 === "macOS or Linux"
 
     ```sh
-    MINECRAFT_REMOTE_DEBUG=1 uv run python examples/commands/walk_to_block.py 10 64 -3
+    REMOTECRAFT_DEBUG=1 uv run python examples/commands/walk_to_block.py 10 64 -3
     ```
 
 === "Windows PowerShell"
 
     ```powershell
-    $env:MINECRAFT_REMOTE_DEBUG = "1"
+    $env:REMOTECRAFT_DEBUG = "1"
     ```
 
     ```powershell
@@ -923,12 +941,12 @@ The walking examples also accept `--debug`.
 #### Save a trace to a file
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with open("minecraft-remote-debug.jsonl", "w", encoding="utf-8") as trace:
-        with MinecraftRemote(debug=True, debug_stream=trace, timeout=3.0) as mc:
+    with open("remotecraft-debug.jsonl", "w", encoding="utf-8") as trace:
+        with RemoteCraft(debug=True, debug_stream=trace, timeout=3.0) as mc:
             mc.resume_game()
             mc.navigate_to_block(10, 64, -3)
 
@@ -961,7 +979,7 @@ Large messages are shortened after 10,000 characters by default. Pass
   navigator tried its one hop for this walk.
 - `navigation.segment_stalled` followed by `navigation.stalled`: the cell in
   front was marked blocked and a new route is planned. The third stall
-  without getting closer raises `MinecraftRemoteNavigationError`, as does
+  without getting closer raises `RemoteCraftNavigationError`, as does
   `navigation.no_route`.
 - `navigation.completed` with `reason="closest_reachable"`: the target is
   above or below and no route reaches it; the result carries a
@@ -980,7 +998,7 @@ your local game. Review it before sharing it publicly.
 `look_at()` aims geometrically; another block may obstruct the target. Aim,
 then inspect `state()["looking_at"]`. If the coordinates differ, move to a
 clearer position or handle the obstruction. `mine_block()` performs this check
-and raises `MinecraftRemoteTargetError` when the target is not under the
+and raises `RemoteCraftTargetError` when the target is not under the
 crosshair.
 
 For exact world-space points rather than block centers, pass `center=False`.
@@ -1024,13 +1042,13 @@ errors.
 
 ### Import fails or imports the wrong file
 
-Do not name your script `minecraft_remote.py` or create a folder with that
+Do not name your script `remotecraft.py` or create a folder with that
 name beside it. Python may import your file instead of the installed package.
 
 Confirm the active environment:
 
 ```sh
-uv run python -c "import minecraft_remote; print(minecraft_remote.__file__)"
+uv run python -c "import remotecraft; print(remotecraft.__file__)"
 ```
 
 Reinstall the checkout if necessary:

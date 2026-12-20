@@ -3,15 +3,15 @@ from __future__ import annotations
 import unittest
 from unittest.mock import patch
 
-from minecraft_remote import (
+from remotecraft import (
     Block,
     Entity,
-    MinecraftRemote,
-    MinecraftRemoteConnectionError,
-    MinecraftRemoteTargetError,
-    MinecraftRemoteTimeoutError,
+    RemoteCraft,
+    RemoteCraftConnectionError,
+    RemoteCraftTargetError,
+    RemoteCraftTimeoutError,
 )
-from minecraft_remote.models import Position, block_coordinates, full_id, name_matcher
+from remotecraft.models import Position, block_coordinates, full_id, name_matcher
 
 
 BLOCKS = [
@@ -34,7 +34,7 @@ ENTITIES = [
 def fake_call(method: str, **params):
     if method == "find_blocks":
         # A mod from before find_blocks existed.
-        raise MinecraftRemote._command_error({"code": "unknown_method", "message": "Unknown method: find_blocks"})
+        raise RemoteCraft._command_error({"code": "unknown_method", "message": "Unknown method: find_blocks"})
     if method == "scan_blocks":
         return {"blocks": [dict(block) for block in BLOCKS]}
     if method == "scan_entities":
@@ -105,8 +105,8 @@ class ModelTests(unittest.TestCase):
 
 class FriendlyClientTests(unittest.TestCase):
     def test_scans_return_blocks_and_entities(self) -> None:
-        client = MinecraftRemote()
-        with patch.object(MinecraftRemote, "call", side_effect=fake_call):
+        client = RemoteCraft()
+        with patch.object(RemoteCraft, "call", side_effect=fake_call):
             blocks = client.scan_blocks(8)
             entities = client.scan_entities(16)
 
@@ -115,8 +115,8 @@ class FriendlyClientTests(unittest.TestCase):
         self.assertEqual(blocks, BLOCKS)
 
     def test_find_and_nearest_block_accept_short_names(self) -> None:
-        client = MinecraftRemote()
-        with patch.object(MinecraftRemote, "call", side_effect=fake_call):
+        client = RemoteCraft()
+        with patch.object(RemoteCraft, "call", side_effect=fake_call):
             oak = client.find_nearby_blocks("oak_log")
             full = client.find_nearby_blocks("minecraft:oak_log")
             nearest_log = client.nearest_block("*_log")
@@ -139,8 +139,8 @@ class FriendlyClientTests(unittest.TestCase):
                 {"id": "minecraft:birch_log", "x": 3, "y": 64, "z": 0, "distance": 3.0},
             ]}
 
-        client = MinecraftRemote()
-        with patch.object(MinecraftRemote, "call", side_effect=new_mod):
+        client = RemoteCraft()
+        with patch.object(RemoteCraft, "call", side_effect=new_mod):
             logs = client.find_nearby_blocks(["oak_log", "minecraft:birch_log"], radius=48)
 
         self.assertEqual(calls, [("find_blocks", {"ids": ["minecraft:oak_log", "minecraft:birch_log"], "radius": 48})])
@@ -153,8 +153,8 @@ class FriendlyClientTests(unittest.TestCase):
             calls.append((method, params.get("radius")))
             return fake_call(method, **params)
 
-        client = MinecraftRemote()
-        with patch.object(MinecraftRemote, "call", side_effect=old_mod):
+        client = RemoteCraft()
+        with patch.object(RemoteCraft, "call", side_effect=old_mod):
             first = client.find_nearby_blocks("oak_log", radius=40)
             second = client.nearest_block("oak_log", radius=40)
 
@@ -164,8 +164,8 @@ class FriendlyClientTests(unittest.TestCase):
         self.assertEqual(second.position, (3, 64, -2))
 
     def test_nearest_entity_filters_and_sorts(self) -> None:
-        client = MinecraftRemote()
-        with patch.object(MinecraftRemote, "call", side_effect=fake_call):
+        client = RemoteCraft()
+        with patch.object(RemoteCraft, "call", side_effect=fake_call):
             cow = client.nearest_entity("cow")
             anything = client.nearest_entity()
             pig = client.nearest_entity("pig")
@@ -182,15 +182,15 @@ class FriendlyClientTests(unittest.TestCase):
             {"slot": 1, "empty": False, "item": "minecraft:oak_planks", "count": 4},
             {"slot": 2, "empty": False, "item": "minecraft:stick", "count": 2},
         ]}
-        client = MinecraftRemote()
-        with patch.object(MinecraftRemote, "inventory", return_value=inventory):
+        client = RemoteCraft()
+        with patch.object(RemoteCraft, "inventory", return_value=inventory):
             self.assertEqual([slot["slot"] for slot in client.find_inventory_item("oak_planks")], [1])
             self.assertEqual([slot["slot"] for slot in client.find_inventory_item("*_planks")], [1])
             self.assertEqual(client.find_inventory_item("diamond"), [])
 
     def test_walk_to_accepts_a_block_an_entity_or_numbers(self) -> None:
-        client = MinecraftRemote()
-        with patch.object(MinecraftRemote, "navigate_to_block", return_value={}) as navigate:
+        client = RemoteCraft()
+        with patch.object(RemoteCraft, "navigate_to_block", return_value={}) as navigate:
             client.walk_to(Block(BLOCKS[2]))
             client.walk_to(Entity(ENTITIES[0]), sprint=True)
             client.walk_to(10, 64, -3, stop_distance=1.0)
@@ -204,14 +204,14 @@ class FriendlyClientTests(unittest.TestCase):
 
     def test_walk_to_explains_a_missing_search_result(self) -> None:
         with self.assertRaisesRegex(TypeError, "returns None when it finds nothing"):
-            MinecraftRemote().walk_to(None)
+            RemoteCraft().walk_to(None)
 
     def test_look_at_aims_at_block_center_and_entity_body(self) -> None:
         state = {"position": {"x": 0.0, "y": 64.0, "z": 0.0}, "yaw": 0.0, "pitch": 0.0}
-        client = MinecraftRemote()
+        client = RemoteCraft()
         with (
-            patch.object(MinecraftRemote, "state", return_value=state),
-            patch.object(MinecraftRemote, "_animate_look", return_value=state) as animate,
+            patch.object(RemoteCraft, "state", return_value=state),
+            patch.object(RemoteCraft, "_animate_look", return_value=state) as animate,
         ):
             client.look_at(Block({"id": "minecraft:stone", "x": 0, "y": 65, "z": 5}))
             from_block = animate.call_args.args
@@ -225,16 +225,16 @@ class FriendlyClientTests(unittest.TestCase):
         self.assertAlmostEqual(entity_pitch, 0.0, places=5)
 
     def test_mine_and_interact_accept_objects(self) -> None:
-        client = MinecraftRemote()
+        client = RemoteCraft()
         state = {"looking_at": {"type": "miss"}, "pause_screen": False}
         with (
-            patch.object(MinecraftRemote, "look_at", return_value=state) as look_at,
+            patch.object(RemoteCraft, "look_at", return_value=state) as look_at,
             self.assertRaisesRegex(Exception, r"could not aim at the block at \(3, 64, -2\)"),
         ):
             client.mine_block(Block(BLOCKS[2]))
         self.assertEqual(look_at.call_args.args, (3, 64, -2))
 
-        with patch.object(MinecraftRemote, "call", return_value={}) as call:
+        with patch.object(RemoteCraft, "call", return_value={}) as call:
             client.interact_block(Block(BLOCKS[2]))
             client.interact_entity(Entity(ENTITIES[0]))
             client.interact_entity(99)
@@ -243,8 +243,8 @@ class FriendlyClientTests(unittest.TestCase):
         self.assertEqual(call.call_args_list[2].kwargs, {"id": 99})
 
     def test_simple_moves_use_the_minecraft_yaw_and_pitch_directions(self) -> None:
-        client = MinecraftRemote()
-        with patch.object(MinecraftRemote, "look", return_value={}) as look:
+        client = RemoteCraft()
+        with patch.object(RemoteCraft, "look", return_value={}) as look:
             client.turn_right()
             client.turn_left(45)
             client.turn_around()
@@ -258,32 +258,32 @@ class FriendlyClientTests(unittest.TestCase):
         self.assertEqual(look.call_args_list[4].kwargs["pitch"], 30.0)
 
     def test_chat_joins_several_values_like_print(self) -> None:
-        client = MinecraftRemote()
-        with patch.object(MinecraftRemote, "call", return_value={}) as call:
+        client = RemoteCraft()
+        with patch.object(RemoteCraft, "call", return_value={}) as call:
             client.chat("Chopped", 3, "logs")
             client.chat("Hello")
         self.assertEqual(call.call_args_list[0].kwargs, {"message": "Chopped 3 logs"})
         self.assertEqual(call.call_args_list[1].kwargs, {"message": "Hello"})
 
     def test_walk_back_and_sneak(self) -> None:
-        client = MinecraftRemote()
-        with patch.object(MinecraftRemote, "walk_forward", return_value={}) as walk:
+        client = RemoteCraft()
+        with patch.object(RemoteCraft, "walk_forward", return_value={}) as walk:
             client.walk_back(3)
             client.walk_back(-2)
         self.assertEqual([entry.args[0] for entry in walk.call_args_list], [-3, -2])
 
-        with patch.object(MinecraftRemote, "key", return_value={}) as key:
+        with patch.object(RemoteCraft, "key", return_value={}) as key:
             client.sneak(0.5, blocking=False)
         self.assertEqual(key.call_args.args, ("sneak", True))
         self.assertEqual(key.call_args.kwargs["seconds"], 0.5)
 
     def test_look_straight_keeps_direction_and_levels_pitch(self) -> None:
         state = {"yaw": 123.0, "pitch": 40.0}
-        client = MinecraftRemote()
+        client = RemoteCraft()
         with (
-            patch.object(MinecraftRemote, "state", return_value=state),
-            patch.object(MinecraftRemote, "call", return_value={}) as call,
-            patch("minecraft_remote.client.time.sleep"),
+            patch.object(RemoteCraft, "state", return_value=state),
+            patch.object(RemoteCraft, "call", return_value={}) as call,
+            patch("remotecraft.client.time.sleep"),
         ):
             client.look_straight()
         self.assertEqual(call.call_args.kwargs["yaw"], 123.0)
@@ -301,8 +301,8 @@ class BuildingAndInventoryTests(unittest.TestCase):
     ]}
 
     def test_count_and_has(self) -> None:
-        client = MinecraftRemote()
-        with patch.object(MinecraftRemote, "inventory", return_value=self.INVENTORY):
+        client = RemoteCraft()
+        with patch.object(RemoteCraft, "inventory", return_value=self.INVENTORY):
             self.assertEqual(client.count("oak_log"), 12)
             self.assertEqual(client.count("*_planks"), 32)
             self.assertEqual(client.count("diamond"), 0)
@@ -311,43 +311,43 @@ class BuildingAndInventoryTests(unittest.TestCase):
             self.assertFalse(client.has("diamond"))
 
     def test_hold_selects_a_hotbar_item(self) -> None:
-        client = MinecraftRemote()
+        client = RemoteCraft()
         with (
-            patch.object(MinecraftRemote, "inventory", return_value=self.INVENTORY),
-            patch.object(MinecraftRemote, "call", return_value={}) as call,
+            patch.object(RemoteCraft, "inventory", return_value=self.INVENTORY),
+            patch.object(RemoteCraft, "call", return_value={}) as call,
         ):
             slot = client.hold("*_pickaxe")
         self.assertEqual(slot["slot"], 0)
         call.assert_called_once_with("select_hotbar", slot=0)
 
     def test_hold_swaps_a_stored_item_into_the_selected_hotbar_slot(self) -> None:
-        client = MinecraftRemote()
+        client = RemoteCraft()
         with (
-            patch.object(MinecraftRemote, "inventory", return_value=self.INVENTORY),
-            patch.object(MinecraftRemote, "state", return_value={"selected_hotbar": 2}),
-            patch.object(MinecraftRemote, "call", return_value={}) as call,
+            patch.object(RemoteCraft, "inventory", return_value=self.INVENTORY),
+            patch.object(RemoteCraft, "state", return_value={"selected_hotbar": 2}),
+            patch.object(RemoteCraft, "call", return_value={}) as call,
         ):
             client.hold("oak_planks")
         call.assert_called_once_with("click_slot", slot=21, button=2, click_type="swap")
 
     def test_hold_explains_missing_items_and_open_screens(self) -> None:
-        client = MinecraftRemote()
-        with patch.object(MinecraftRemote, "inventory", return_value=self.INVENTORY):
-            with self.assertRaisesRegex(MinecraftRemoteTargetError, "You have no diamond"):
+        client = RemoteCraft()
+        with patch.object(RemoteCraft, "inventory", return_value=self.INVENTORY):
+            with self.assertRaisesRegex(RemoteCraftTargetError, "You have no diamond"):
                 client.hold("diamond")
             with self.assertRaisesRegex(
-                MinecraftRemoteTargetError,
+                RemoteCraftTargetError,
                 r'You have no oak_plank in your inventory\. Did you mean "oak_planks"\? Similar things you have: oak_planks',
             ):
                 client.hold("oak_plank")
-            with self.assertRaisesRegex(MinecraftRemoteTargetError, "armor or off-hand"):
+            with self.assertRaisesRegex(RemoteCraftTargetError, "armor or off-hand"):
                 client.hold("shield")
-            with patch.object(MinecraftRemote, "state", return_value={"screen": "ChestScreen"}):
-                with self.assertRaisesRegex(MinecraftRemoteTargetError, "Close the open screen"):
+            with patch.object(RemoteCraft, "state", return_value={"screen": "ChestScreen"}):
+                with self.assertRaisesRegex(RemoteCraftTargetError, "Close the open screen"):
                     client.hold("oak_planks")
 
     def test_position_ahead_follows_the_facing_direction(self) -> None:
-        client = MinecraftRemote()
+        client = RemoteCraft()
         expected = {
             0.0: (10, 64, 22),      # south: +z
             90.0: (8, 64, 20),      # west: -x
@@ -357,19 +357,19 @@ class BuildingAndInventoryTests(unittest.TestCase):
         }
         for yaw, position in expected.items():
             state = {"block_x": 10, "block_y": 64, "block_z": 20, "yaw": yaw}
-            with patch.object(MinecraftRemote, "state", return_value=state):
+            with patch.object(RemoteCraft, "state", return_value=state):
                 self.assertEqual(client.position_ahead(2), position, yaw)
 
         south = {"block_x": 10, "block_y": 64, "block_z": 20, "yaw": 0.0}
-        with patch.object(MinecraftRemote, "state", return_value=south):
+        with patch.object(RemoteCraft, "state", return_value=south):
             # Facing south, your right hand points west.
             self.assertEqual(client.position_ahead(1, up=2, right=3), (7, 66, 21))
 
     def test_place_block_accepts_a_position_and_holds_the_block(self) -> None:
-        client = MinecraftRemote(place_seconds=0)
+        client = RemoteCraft(place_seconds=0)
         with (
-            patch.object(MinecraftRemote, "hold") as hold,
-            patch.object(MinecraftRemote, "call", return_value={"placed": True, "id": "minecraft:oak_planks"}) as call,
+            patch.object(RemoteCraft, "hold") as hold,
+            patch.object(RemoteCraft, "call", return_value={"placed": True, "id": "minecraft:oak_planks"}) as call,
         ):
             result = client.place_block((3, 64, -2), block="oak_planks")
             client.place_block(1, 2, 3)
@@ -381,20 +381,20 @@ class BuildingAndInventoryTests(unittest.TestCase):
     def test_look_at_and_mine_block_accept_a_position(self) -> None:
         state = {"position": {"x": 0.0, "y": 64.0, "z": 0.0}, "yaw": 0.0, "pitch": 0.0,
                  "looking_at": {"type": "miss"}, "pause_screen": False}
-        client = MinecraftRemote()
+        client = RemoteCraft()
         with (
-            patch.object(MinecraftRemote, "state", return_value=state),
-            patch.object(MinecraftRemote, "_animate_look", return_value=state) as animate,
+            patch.object(RemoteCraft, "state", return_value=state),
+            patch.object(RemoteCraft, "_animate_look", return_value=state) as animate,
         ):
             client.look_at((0, 65, 5))
             from_tuple = animate.call_args.args
             client.look_at(0, 65, 5)
             self.assertEqual(from_tuple, animate.call_args.args)
-            with self.assertRaisesRegex(MinecraftRemoteTargetError, r"could not aim at the block at \(0, 65, 5\)"):
+            with self.assertRaisesRegex(RemoteCraftTargetError, r"could not aim at the block at \(0, 65, 5\)"):
                 client.mine_block((0, 65, 5))
 
     def test_place_block_explains_failures(self) -> None:
-        client = MinecraftRemote(place_seconds=0)
+        client = RemoteCraft(place_seconds=0)
         cases = {
             "not_holding_block": "not holding a block",
             "occupied": "already a block",
@@ -403,8 +403,8 @@ class BuildingAndInventoryTests(unittest.TestCase):
             "blocked": "did not place",
         }
         for reason, text in cases.items():
-            with patch.object(MinecraftRemote, "call", return_value={"placed": False, "reason": reason}):
-                with self.assertRaisesRegex(MinecraftRemoteTargetError, text):
+            with patch.object(RemoteCraft, "call", return_value={"placed": False, "reason": reason}):
+                with self.assertRaisesRegex(RemoteCraftTargetError, text):
                     client.place_block(1, 2, 3)
 
     def test_place_block_steps_back_when_the_player_is_in_the_way(self) -> None:
@@ -417,19 +417,19 @@ class BuildingAndInventoryTests(unittest.TestCase):
                 return {"position": {"x": 0.5, "y": 64.0, "z": 0.8}, "yaw": 0.0}
             return {"placed": calls.count("place_block") > 1, "reason": "blocked"}
 
-        client = MinecraftRemote(place_seconds=0)
+        client = RemoteCraft(place_seconds=0)
         with (
-            patch.object(MinecraftRemote, "call", side_effect=call),
-            patch.object(MinecraftRemote, "walk_back", return_value={}) as walk_back,
+            patch.object(RemoteCraft, "call", side_effect=call),
+            patch.object(RemoteCraft, "walk_back", return_value={}) as walk_back,
         ):
             client.place_block(0, 64, 1)
         walk_back.assert_called_once_with(0.5)
         self.assertEqual(calls.count("place_block"), 2)
 
     def test_old_mod_gets_an_update_hint(self) -> None:
-        error = MinecraftRemote._command_error({"code": "command_failed", "message": "Unknown method: place_block"})
+        error = RemoteCraft._command_error({"code": "command_failed", "message": "Unknown method: place_block"})
         self.assertEqual(error.code, "mod_too_old")
-        self.assertIn("uv run minecraft-remote install", str(error))
+        self.assertIn("uv run remotecraft install", str(error))
 
 
 class GapHelperTests(unittest.TestCase):
@@ -440,11 +440,11 @@ class GapHelperTests(unittest.TestCase):
             {"slot": 20, "empty": False, "item": "minecraft:diamond_pickaxe", "count": 1},
             {"slot": 5, "empty": False, "item": "minecraft:golden_pickaxe", "count": 1},
         ]}
-        client = MinecraftRemote()
+        client = RemoteCraft()
         with (
-            patch.object(MinecraftRemote, "inventory", return_value=inventory),
-            patch.object(MinecraftRemote, "state", return_value={"selected_hotbar": 0}),
-            patch.object(MinecraftRemote, "call", return_value={}) as call,
+            patch.object(RemoteCraft, "inventory", return_value=inventory),
+            patch.object(RemoteCraft, "state", return_value={"selected_hotbar": 0}),
+            patch.object(RemoteCraft, "call", return_value={}) as call,
         ):
             slot = client.hold("*_pickaxe")
         self.assertEqual(slot["item"], "minecraft:diamond_pickaxe")
@@ -452,8 +452,8 @@ class GapHelperTests(unittest.TestCase):
 
         del inventory["slots"][2]
         with (
-            patch.object(MinecraftRemote, "inventory", return_value=inventory),
-            patch.object(MinecraftRemote, "call", return_value={}) as call,
+            patch.object(RemoteCraft, "inventory", return_value=inventory),
+            patch.object(RemoteCraft, "call", return_value={}) as call,
         ):
             slot = client.hold("*_pickaxe")
         self.assertEqual(slot["item"], "minecraft:iron_pickaxe")
@@ -461,8 +461,8 @@ class GapHelperTests(unittest.TestCase):
 
     def test_block_at_returns_details_and_air(self) -> None:
         wheat = {"id": "minecraft:wheat", "x": 1, "y": 64, "z": 2, "air": False, "properties": {"age": "7"}}
-        client = MinecraftRemote()
-        with patch.object(MinecraftRemote, "call", return_value=wheat) as call:
+        client = RemoteCraft()
+        with patch.object(RemoteCraft, "call", return_value=wheat) as call:
             block = client.block_at((1, 64, 2))
         call.assert_called_once_with("block_at", x=1, y=64, z=2)
         self.assertEqual(block.name, "wheat")
@@ -473,11 +473,11 @@ class GapHelperTests(unittest.TestCase):
         self.assertTrue(Block({"id": "minecraft:air"}).is_air)
 
     def test_block_at_falls_back_to_a_scan_on_an_old_mod(self) -> None:
-        from minecraft_remote import MinecraftRemoteCommandError
+        from remotecraft import RemoteCraftCommandError
 
         def call(method: str, **params):
             if method == "block_at":
-                raise MinecraftRemoteCommandError("too old", code="mod_too_old")
+                raise RemoteCraftCommandError("too old", code="mod_too_old")
             if method == "state":
                 return {"block_x": 0, "block_y": 64, "block_z": 0}
             if method == "scan_blocks":
@@ -485,8 +485,8 @@ class GapHelperTests(unittest.TestCase):
                 return {"blocks": [{"id": "minecraft:stone", "x": 3, "y": 63, "z": 1, "distance": 3.3}]}
             raise AssertionError(method)
 
-        client = MinecraftRemote()
-        with patch.object(MinecraftRemote, "call", side_effect=call):
+        client = RemoteCraft()
+        with patch.object(RemoteCraft, "call", side_effect=call):
             self.assertEqual(client.block_at(3, 63, 1).name, "stone")
             self.assertTrue(client.block_at(3, 64, 1).is_air)
 
@@ -506,17 +506,17 @@ class GapHelperTests(unittest.TestCase):
             placed.append(position)
             return {"placed": True, "id": "minecraft:oak_planks"}
 
-        client = MinecraftRemote(place_seconds=0)
-        with patch.object(MinecraftRemote, "call", side_effect=call):
+        client = RemoteCraft(place_seconds=0)
+        with patch.object(RemoteCraft, "call", side_effect=call):
             # Listed top first: build() must work out the bottom-up order.
             count = client.build([(0, 66, 0), (0, 65, 0), (0, 64, 0), (0, 63, 0)])
         self.assertEqual(count, 3)
         self.assertEqual(placed, [(0, 64, 0), (0, 65, 0), (0, 66, 0)])
 
     def test_build_reports_what_could_not_be_placed(self) -> None:
-        client = MinecraftRemote(place_seconds=0)
-        with patch.object(MinecraftRemote, "call", return_value={"placed": False, "reason": "no_support"}):
-            with self.assertRaisesRegex(MinecraftRemoteTargetError, r"placed 0 blocks, but 2 could not.*would float"):
+        client = RemoteCraft(place_seconds=0)
+        with patch.object(RemoteCraft, "call", return_value={"placed": False, "reason": "no_support"}):
+            with self.assertRaisesRegex(RemoteCraftTargetError, r"placed 0 blocks, but 2 could not.*would float"):
                 client.build([(0, 70, 0), (0, 71, 0)])
 
     def test_place_nearby_picks_free_ground_and_returns_the_spot(self) -> None:
@@ -534,8 +534,8 @@ class GapHelperTests(unittest.TestCase):
                 return {"placed": True}
             raise AssertionError(method)
 
-        client = MinecraftRemote(place_seconds=0)
-        with patch.object(MinecraftRemote, "call", side_effect=call):
+        client = RemoteCraft(place_seconds=0)
+        with patch.object(RemoteCraft, "call", side_effect=call):
             spot = client.place_nearby()
         self.assertEqual(placed, [spot])
         self.assertEqual(spot[1], 64)
@@ -543,34 +543,34 @@ class GapHelperTests(unittest.TestCase):
         self.assertEqual(abs(spot[0]) + abs(spot[2]), 1)
 
     def test_wait_stops_when_the_pause_menu_opens(self) -> None:
-        from minecraft_remote import MinecraftRemotePauseError
+        from remotecraft import RemoteCraftPauseError
 
-        client = MinecraftRemote()
+        client = RemoteCraft()
         states = iter([{"pause_screen": False}, {"pause_screen": False}, {"pause_screen": True}])
         with (
-            patch.object(MinecraftRemote, "state", side_effect=lambda: next(states)),
-            patch("minecraft_remote.client.time.sleep") as sleep,
+            patch.object(RemoteCraft, "state", side_effect=lambda: next(states)),
+            patch("remotecraft.client.time.sleep") as sleep,
         ):
-            with self.assertRaises(MinecraftRemotePauseError):
+            with self.assertRaises(RemoteCraftPauseError):
                 client.wait(60)
         self.assertEqual(sleep.call_count, 2)
 
-        with patch.object(MinecraftRemote, "state", return_value={"pause_screen": False}):
+        with patch.object(RemoteCraft, "state", return_value={"pause_screen": False}):
             self.assertEqual(client.wait(0), {"pause_screen": False})
 
 
 class WorldInfoAndChestTests(unittest.TestCase):
     def test_time_weather_and_sneaking_come_from_state(self) -> None:
         state = {"time_of_day": 6500, "raining": True, "thundering": False, "sneaking": True}
-        client = MinecraftRemote()
-        with patch.object(MinecraftRemote, "state", return_value=state):
+        client = RemoteCraft()
+        with patch.object(RemoteCraft, "state", return_value=state):
             self.assertEqual(client.time_of_day, 6500)
             self.assertEqual(client.clock, "12:30")
             self.assertTrue(client.is_day)
             self.assertTrue(client.is_raining)
             self.assertFalse(client.is_thundering)
             self.assertTrue(client.is_sneaking)
-        with patch.object(MinecraftRemote, "state", return_value={}):
+        with patch.object(RemoteCraft, "state", return_value={}):
             with self.assertRaisesRegex(Exception, "too old"):
                 client.time_of_day
 
@@ -592,8 +592,8 @@ class WorldInfoAndChestTests(unittest.TestCase):
                 return {"pause_screen": False}
             raise AssertionError(method)
 
-        client = MinecraftRemote()
-        with patch.object(MinecraftRemote, "call", side_effect=call), patch("minecraft_remote.client.time.sleep"):
+        client = RemoteCraft()
+        with patch.object(RemoteCraft, "call", side_effect=call), patch("remotecraft.client.time.sleep"):
             self.assertEqual(client.read_chat(), [])
             self.assertEqual(client.command("time query daytime")["answer"], "The time is 6000")
             log.append({"id": len(log) + 1, "text": "<Alex> hi"})
@@ -620,14 +620,14 @@ class WorldInfoAndChestTests(unittest.TestCase):
                 return {"container_id": 3, "slots": after}
             raise AssertionError(method)
 
-        client = MinecraftRemote()
-        with patch.object(MinecraftRemote, "call", side_effect=call):
+        client = RemoteCraft()
+        with patch.object(RemoteCraft, "call", side_effect=call):
             self.assertEqual([s["item"] for s in client.chest_items()], ["minecraft:diamond"])
             self.assertEqual(client.put_in_chest("cobblestone"), 40)
             self.assertEqual(client.take_from_chest(), 3)
         self.assertEqual(clicks, [29, 0])
-        with patch.object(MinecraftRemote, "call", return_value={"container_id": 0, "slots": []}):
-            with self.assertRaisesRegex(MinecraftRemoteTargetError, "open_chest"):
+        with patch.object(RemoteCraft, "call", return_value={"container_id": 0, "slots": []}):
+            with self.assertRaisesRegex(RemoteCraftTargetError, "open_chest"):
                 client.chest_items()
 
 
@@ -649,45 +649,45 @@ class AnimalAndCrosshairTests(unittest.TestCase):
             {"id": 3, "type": "minecraft:cow", "category": "creature", "distance": 6.0, "position": {"x": 0, "y": 0, "z": 0}},
             {"id": 4, "type": "minecraft:pig", "category": "creature", "distance": 3.0, "position": {"x": 0, "y": 0, "z": 0}},
         ]}
-        client = MinecraftRemote()
-        with patch.object(MinecraftRemote, "call", return_value=entities):
+        client = RemoteCraft()
+        with patch.object(RemoteCraft, "call", return_value=entities):
             animals = client.find_animals()
             nearest = client.nearest_animal()
         self.assertEqual([animal.name for animal in animals], ["pig", "cow"])
         self.assertEqual(nearest.entity_id, 4)
 
     def test_crosshair_entity_always_has_a_readable_name(self) -> None:
-        client = MinecraftRemote()
+        client = RemoteCraft()
         old_mod = {"looking_at": {"type": "entity", "entity_id": 7, "entity_type": "minecraft:polar_bear"}}
         new_mod = {"looking_at": {"type": "entity", "entity_id": 7, "entity_type": "minecraft:cow",
                                   "id": "minecraft:cow", "name": "Bessie"}}
-        with patch.object(MinecraftRemote, "state", return_value=old_mod):
+        with patch.object(RemoteCraft, "state", return_value=old_mod):
             target = client.looking_at
         self.assertEqual(target["name"], "Polar Bear")
         self.assertEqual(target["id"], "minecraft:polar_bear")
-        with patch.object(MinecraftRemote, "state", return_value=new_mod):
+        with patch.object(RemoteCraft, "state", return_value=new_mod):
             self.assertEqual(client.looking_at["name"], "Bessie")
 
 
 class EasyModeTests(unittest.TestCase):
     def test_easy_mode_offers_a_lazy_shared_client(self) -> None:
-        with patch("minecraft_remote.client.create_connection") as connect:
-            from minecraft_remote import easy
+        with patch("remotecraft.client.create_connection") as connect:
+            from remotecraft import easy
 
-            self.assertIsInstance(easy.mc, MinecraftRemote)
+            self.assertIsInstance(easy.mc, RemoteCraft)
             connect.assert_not_called()
 
     def test_easy_mode_prints_short_errors(self) -> None:
         import io
         from contextlib import redirect_stderr
 
-        from minecraft_remote import MinecraftRemotePauseError, easy
+        from remotecraft import RemoteCraftPauseError, easy
 
         stream = io.StringIO()
         with redirect_stderr(stream):
             try:
-                raise MinecraftRemoteTargetError("You have no diamond in your inventory.")
-            except MinecraftRemoteTargetError as error:
+                raise RemoteCraftTargetError("You have no diamond in your inventory.")
+            except RemoteCraftTargetError as error:
                 easy._friendly_excepthook(type(error), error, error.__traceback__)
         output = stream.getvalue()
         self.assertIn("You have no diamond in your inventory.", output)
@@ -696,14 +696,14 @@ class EasyModeTests(unittest.TestCase):
 
         stream = io.StringIO()
         with redirect_stderr(stream):
-            error = MinecraftRemotePauseError("Game is paused")
+            error = RemoteCraftPauseError("Game is paused")
             easy._friendly_excepthook(type(error), error, None)
         self.assertEqual(stream.getvalue().strip(), "Stopped: the pause menu is open in Minecraft.")
 
     def test_easy_mode_cleanup_releases_keys_only_when_connected(self) -> None:
-        from minecraft_remote import easy
+        from remotecraft import easy
 
-        with patch.object(MinecraftRemote, "release_all") as release, patch.object(MinecraftRemote, "close") as close:
+        with patch.object(RemoteCraft, "release_all") as release, patch.object(RemoteCraft, "close") as close:
             easy._finish()
             release.assert_not_called()
             easy.mc._ws = object()
@@ -717,9 +717,9 @@ class EasyModeTests(unittest.TestCase):
 
 class FriendlyErrorTests(unittest.TestCase):
     def test_connection_refused_explains_what_to_check(self) -> None:
-        with patch("minecraft_remote.client.create_connection", side_effect=ConnectionRefusedError(61, "refused")):
-            with self.assertRaises(MinecraftRemoteConnectionError) as raised:
-                MinecraftRemote().ping()
+        with patch("remotecraft.client.create_connection", side_effect=ConnectionRefusedError(61, "refused")):
+            with self.assertRaises(RemoteCraftConnectionError) as raised:
+                RemoteCraft().ping()
 
         message = str(raised.exception)
         self.assertIn("I could not find Minecraft at ws://127.0.0.1:8765", message)
@@ -728,9 +728,9 @@ class FriendlyErrorTests(unittest.TestCase):
         self.assertIn("ConnectionRefusedError", message)
 
     def test_connect_timeout_is_still_a_timeout_error(self) -> None:
-        with patch("minecraft_remote.client.create_connection", side_effect=TimeoutError("slow")):
-            with self.assertRaisesRegex(MinecraftRemoteTimeoutError, "Minecraft did not answer"):
-                MinecraftRemote(timeout=2).ping()
+        with patch("remotecraft.client.create_connection", side_effect=TimeoutError("slow")):
+            with self.assertRaisesRegex(RemoteCraftTimeoutError, "Minecraft did not answer"):
+                RemoteCraft(timeout=2).ping()
 
 
 class PositionTests(unittest.TestCase):
@@ -791,9 +791,9 @@ class PositionTests(unittest.TestCase):
         self.assertEqual(block.position.up(), (1, 3, 3))
         self.assertEqual(Entity(ENTITIES[2]).position.block, (-2, 64, 2))
 
-        client = MinecraftRemote()
+        client = RemoteCraft()
         state = {"position": {"x": 0.5, "y": 64.0, "z": 0.5}, "yaw": -90.0, "pitch": 0.0}
-        with patch.object(MinecraftRemote, "call", return_value=state):
+        with patch.object(RemoteCraft, "call", return_value=state):
             player = client.player_position
             ahead = client.position_ahead(2, up=1, right=1)
             door = client.offset((10, 64, 10), forward=3, up=1, right=2)
@@ -820,11 +820,11 @@ class PickUpItemsTests(unittest.TestCase):
         return found
 
     def pick_up(self, *args, with_item: bool = True, **kwargs):
-        client = MinecraftRemote()
+        client = RemoteCraft()
         walked = []
-        with patch.object(MinecraftRemote, "scan_entities", side_effect=lambda radius=8.0: self.piles(with_item)) as scan, \
-                patch.object(MinecraftRemote, "walk_to", side_effect=lambda target, **options: walked.append(target[0])), \
-                patch.object(MinecraftRemote, "wait"):
+        with patch.object(RemoteCraft, "scan_entities", side_effect=lambda radius=8.0: self.piles(with_item)) as scan, \
+                patch.object(RemoteCraft, "walk_to", side_effect=lambda target, **options: walked.append(target[0])), \
+                patch.object(RemoteCraft, "wait"):
             reached = client.pick_up_items(*args, **kwargs)
         return reached, walked, scan.call_args.kwargs.get("radius")
 
@@ -877,25 +877,25 @@ class MineThroughLeavesTests(unittest.TestCase):
             position = (params.get("x"), params.get("y"), params.get("z"))
             return {"id": world.get(position, "minecraft:air")}
 
-        client = MinecraftRemote()
+        client = RemoteCraft()
         with (
-            patch.object(MinecraftRemote, "look_at", side_effect=lambda *a, **k: looking()),
-            patch.object(MinecraftRemote, "state", side_effect=looking),
-            patch.object(MinecraftRemote, "attack", attack),
-            patch.object(MinecraftRemote, "key", return_value={}),
-            patch.object(MinecraftRemote, "call", call),
-            patch.object(MinecraftRemote, "_movement_cleanup", return_value=None),
+            patch.object(RemoteCraft, "look_at", side_effect=lambda *a, **k: looking()),
+            patch.object(RemoteCraft, "state", side_effect=looking),
+            patch.object(RemoteCraft, "attack", attack),
+            patch.object(RemoteCraft, "key", return_value={}),
+            patch.object(RemoteCraft, "call", call),
+            patch.object(RemoteCraft, "_movement_cleanup", return_value=None),
         ):
             client.mine_block(0, 64, 3)
         self.assertEqual(world, {})
 
     def test_mine_block_still_refuses_when_stone_hides_the_target(self) -> None:
         state = {"looking_at": {"type": "block", "id": "minecraft:stone", "x": 0, "y": 64, "z": 2}}
-        client = MinecraftRemote()
+        client = RemoteCraft()
         with (
-            patch.object(MinecraftRemote, "look_at", return_value=state),
-            patch.object(MinecraftRemote, "attack") as attack,
+            patch.object(RemoteCraft, "look_at", return_value=state),
+            patch.object(RemoteCraft, "attack") as attack,
         ):
-            with self.assertRaisesRegex(MinecraftRemoteTargetError, "could not aim"):
+            with self.assertRaisesRegex(RemoteCraftTargetError, "could not aim"):
                 client.mine_block(0, 64, 3)
         attack.assert_not_called()

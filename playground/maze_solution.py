@@ -7,7 +7,7 @@ let go of the wall on your right, you walk along every wall once and must
 pass the opening. It is not the shortest way, but it always arrives.
 """
 
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 from maze_tools import at_exit, step, wall_ahead, wall_right
 

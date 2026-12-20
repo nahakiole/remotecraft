@@ -5,10 +5,10 @@ from unittest.mock import patch
 
 from examples.find_diamonds import nearby_diamonds, same_block
 from examples.hunt_cows import approach_last_position, cow_with_id, cows_nearby, hunt_cow
-from minecraft_remote import MinecraftRemoteTimeoutError
+from remotecraft import RemoteCraftTimeoutError
 
 
-class FakeMinecraftRemote:
+class FakeRemoteCraft:
     def __init__(self, *, blocks: list[dict] | None = None, entities: list[dict] | None = None) -> None:
         self.blocks = blocks or []
         self.entities = entities or []
@@ -25,7 +25,7 @@ class FakeMinecraftRemote:
 
 class CompleteExampleTests(unittest.TestCase):
     def test_diamond_scanner_filters_both_ore_types_and_sorts_distance(self) -> None:
-        mc = FakeMinecraftRemote(blocks=[
+        mc = FakeRemoteCraft(blocks=[
             {"id": "minecraft:stone", "distance": 1.0},
             {"id": "minecraft:deepslate_diamond_ore", "distance": 7.0},
             {"id": "minecraft:diamond_ore", "distance": 3.0},
@@ -48,7 +48,7 @@ class CompleteExampleTests(unittest.TestCase):
     def test_cow_scanner_filters_sorts_and_reacquires_runtime_id(self) -> None:
         cow_far = {"id": 12, "type": "minecraft:cow", "distance": 9.0}
         cow_near = {"id": 7, "type": "minecraft:cow", "distance": 2.0}
-        mc = FakeMinecraftRemote(entities=[
+        mc = FakeRemoteCraft(entities=[
             cow_far,
             {"id": 3, "type": "minecraft:sheep", "distance": 1.0},
             cow_near,
@@ -63,7 +63,7 @@ class CompleteExampleTests(unittest.TestCase):
             "distance": 5.0,
             "position": {"x": -42.2, "y": 85.0, "z": 13.8},
         }
-        mc = FakeMinecraftRemote()
+        mc = FakeRemoteCraft()
         calls: list[tuple[tuple, dict]] = []
         mc.navigate_to_block = lambda *args, **kwargs: calls.append((args, kwargs))
 
@@ -82,10 +82,10 @@ class CompleteExampleTests(unittest.TestCase):
             "distance": 5.0,
             "position": {"x": -42.2, "y": 85.0, "z": 13.8},
         }
-        mc = FakeMinecraftRemote(entities=[cow])
+        mc = FakeRemoteCraft(entities=[cow])
 
         def timeout(*args, **kwargs):
-            raise MinecraftRemoteTimeoutError("partial progress")
+            raise RemoteCraftTimeoutError("partial progress")
 
         mc.navigate_to_block = timeout
         with (

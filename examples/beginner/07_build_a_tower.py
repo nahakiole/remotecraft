@@ -1,4 +1,4 @@
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 HEIGHT = 4
 BLOCK = "oak_planks"

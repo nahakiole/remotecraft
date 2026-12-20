@@ -27,7 +27,7 @@ Finish [Getting started](../getting-started.md) first. You should have:
 - Minecraft running with the **Fabric** profile;
 - a `minecraft-python` project folder made with `uv`; and
 - a `main.py` that you ran with `uv run main.py`. If you do not have one, run
-  `uv run minecraft-remote new` in the folder to make it.
+  `uv run remotecraft new` in the folder to make it.
 
 !!! tip "Use a flat practice world"
 
@@ -71,7 +71,7 @@ After the lessons, try the [challenges](challenges.md) and the
 You do not have to understand every line before you run a program. Running it
 first and reading it second is a good way to learn.
 
-Every program starts with `from minecraft_remote.easy import mc`. This is
+Every program starts with `from remotecraft.easy import mc`. This is
 called **easy mode**: you write your commands one after another, and if
 something goes wrong, you get a short message instead of a long error report.
 Larger programs use a slightly longer frame, explained in

@@ -5,7 +5,7 @@ Run it again with CLEAN_UP = True to remove everything. Do not move or turn
 in between: the spots are counted from where you stand and look.
 """
 
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 CLEAN_UP = False
 

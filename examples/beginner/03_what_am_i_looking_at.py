@@ -1,4 +1,4 @@
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 target = mc.looking_at

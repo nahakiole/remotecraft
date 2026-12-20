@@ -83,12 +83,12 @@ press Enter after a colon.
 
 1. **The player bumps into something and the shape is wrong:** move to an
    open, flat area. A Superflat world works well.
-2. **The program stops with `MinecraftRemoteNavigationError`:** the short
+2. **The program stops with `RemoteCraftNavigationError`:** the short
    message shows the `mc.walk_forward(...)` line, then something like
    `I only walked 1.3 of 4 blocks. oak_log is in the way.`
    Something taller than one block blocked the path. (A single one-block step
    is hopped over.) Clear the way and try again. If it says
-   `MinecraftRemoteTimeoutError` and `because it took too long`, the player
+   `RemoteCraftTimeoutError` and `because it took too long`, the player
    was too slow, for example in water.
 3. **`IndentationError`:** a line has the wrong number of spaces at the start.
    Line it up with the lines around it.

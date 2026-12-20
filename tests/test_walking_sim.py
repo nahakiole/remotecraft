@@ -17,14 +17,14 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sim as S  # noqa: E402
-from minecraft_remote import (
-    MinecraftRemote,
-    MinecraftRemoteNavigationError,
-    MinecraftRemotePauseError,
-    MinecraftRemoteTargetError,
-    MinecraftRemoteTimeoutError,
+from remotecraft import (
+    RemoteCraft,
+    RemoteCraftNavigationError,
+    RemoteCraftPauseError,
+    RemoteCraftTargetError,
+    RemoteCraftTimeoutError,
 )
-from minecraft_remote.navigation import (
+from remotecraft.navigation import (
     DEFAULT_SCAFFOLD_BLOCKS,
     NavigationGrid,
     info_from_id,
@@ -127,7 +127,7 @@ class StallTests(unittest.TestCase):
 
         result = S.run(world, S.START, lambda mc: mc.walk_to_block(8, 64, 0), yaw=-90, lies=lies, settle=0.0)
 
-        self.assertIsInstance(result.error, MinecraftRemoteNavigationError)
+        self.assertIsInstance(result.error, RemoteCraftNavigationError)
         self.assertTrue(result.sim.on_ground)  # not mid-jump when the error arrives
         self.assertLess(result.elapsed, 6.0)
         message = str(result.error)
@@ -213,7 +213,7 @@ class CollisionDataTests(unittest.TestCase):
         world = S.door_wall(S.flat(), 3, open=False)
         result = S.run(world, S.START, lambda mc: mc.walk_to_block(7, 64, 0), yaw=-90)
 
-        self.assertIsInstance(result.error, MinecraftRemoteNavigationError)
+        self.assertIsInstance(result.error, RemoteCraftNavigationError)
         self.assertEqual(
             str(result.error),
             "I could not find a safe way to walk to (7, 64, 0). The way is blocked by a closed door "
@@ -304,7 +304,7 @@ class CollisionDataTests(unittest.TestCase):
         world = S.row(S.flat(), 4, "minecraft:mangrove_roots", 2)
         result = S.run(world, S.START, lambda mc: mc.walk_to_block(8, 64, 0), yaw=-90, nav_scan=False)
 
-        self.assertIsInstance(result.error, MinecraftRemoteNavigationError)
+        self.assertIsInstance(result.error, RemoteCraftNavigationError)
         self.assertIn("mangrove_roots at 4, 64, 0", str(result.error))
         self.assertLess(result.elapsed, 2.0)
 
@@ -371,7 +371,7 @@ class DefaultsAndMessagesTests(unittest.TestCase):
     """Step 6: defaults, notes, error messages and walk_forward."""
 
     def test_max_drop_default_is_two(self) -> None:
-        for method in (MinecraftRemote.walk_to_block, MinecraftRemote.navigate_to_block):
+        for method in (RemoteCraft.walk_to_block, RemoteCraft.navigate_to_block):
             self.assertEqual(inspect.signature(method).parameters["max_drop"].default, 2)
 
     def test_two_block_terrace_is_walked_down_and_three_is_refused(self) -> None:
@@ -383,7 +383,7 @@ class DefaultsAndMessagesTests(unittest.TestCase):
         )
 
         self.assertIsNone(down_two.error)
-        self.assertIsInstance(down_three.error, MinecraftRemoteNavigationError)
+        self.assertIsInstance(down_three.error, RemoteCraftNavigationError)
         self.assertIn("a drop of 3 blocks at 3, 67, 0", str(down_three.error))
         self.assertGreater(down_three.sim.y, 66.9)
 
@@ -398,7 +398,7 @@ class DefaultsAndMessagesTests(unittest.TestCase):
         world = S.trench(S.flat(), 4, 1, 2)
         result = S.run(world, S.START, lambda mc: mc.walk_to_block(8, 64, 0, dig_earth=False), yaw=-90)
 
-        self.assertIsInstance(result.error, MinecraftRemoteNavigationError)
+        self.assertIsInstance(result.error, RemoteCraftNavigationError)
         self.assertIn("a drop of 2 blocks at 4, 64, 0", str(result.error))
         self.assertEqual(result.sim.y, 64.0)
 
@@ -472,8 +472,8 @@ class DefaultsAndMessagesTests(unittest.TestCase):
         world = S.row(S.flat(), 3, "minecraft:stone", 3)
         result = S.run(world, S.START, lambda mc: mc.walk_forward(5), yaw=-90)
 
-        self.assertIsInstance(result.error, MinecraftRemoteNavigationError)
-        self.assertNotIsInstance(result.error, MinecraftRemoteTimeoutError)
+        self.assertIsInstance(result.error, RemoteCraftNavigationError)
+        self.assertNotIsInstance(result.error, RemoteCraftTimeoutError)
         self.assertEqual(str(result.error), "I only walked 2.2 of 5 blocks. stone is in the way.")
         self.assertLess(result.elapsed, 1.6)
         self.assertEqual(result.sim.keys, set())
@@ -484,13 +484,13 @@ class SafetyTests(unittest.TestCase):
         for action in (lambda mc: mc.walk_to_block(20, 64, 0), lambda mc: mc.walk_forward(10)):
             result = S.run(S.flat(), S.START, action, yaw=-90, pause_after=1.0)
             with self.subTest():
-                self.assertIsInstance(result.error, MinecraftRemotePauseError)
+                self.assertIsInstance(result.error, RemoteCraftPauseError)
                 self.assertEqual(result.sim.keys, set())
 
     def test_deadline_message(self) -> None:
         result = S.run(S.flat(), S.START, lambda mc: mc.walk_to_block(20, 64, 0, timeout=1.0), yaw=-90)
 
-        self.assertIsInstance(result.error, MinecraftRemoteTimeoutError)
+        self.assertIsInstance(result.error, RemoteCraftTimeoutError)
         self.assertRegex(
             str(result.error),
             r"^I stopped \d+\.\d blocks away from \(20, 64, 0\) because it took too long\. "
@@ -535,7 +535,7 @@ class BreakingTests(unittest.TestCase):
         world = S.wall(S.flat(), 4, height=2)
         result = S.run(world, S.START, lambda mc: mc.walk_to_block(8, 64, 0), yaw=-90)
 
-        self.assertIsInstance(result.error, MinecraftRemoteNavigationError)
+        self.assertIsInstance(result.error, RemoteCraftNavigationError)
         self.assertIn("blocked by stone at 4, 64, 0", str(result.error))
         self.assertEqual(result.sim.broken, [])
 
@@ -569,7 +569,7 @@ class BreakingTests(unittest.TestCase):
         self.assertEqual(earth.value["blocks_broken"], 4)
         self.assertEqual({cell for cell, _ in earth.sim.broken}, {(4, 64, 0), (4, 65, 0), (5, 64, 0), (5, 65, 0)})
         self.assertEqual(earth.sim.count("dirt"), 4)  # the dug dirt was picked up
-        self.assertIsInstance(stone.error, MinecraftRemoteNavigationError)
+        self.assertIsInstance(stone.error, RemoteCraftNavigationError)
         self.assertEqual(stone.sim.broken, [])
 
     def test_two_high_dirt_ledge_becomes_a_step(self) -> None:
@@ -590,7 +590,7 @@ class BreakingTests(unittest.TestCase):
                         world[(x, y, z)] = "minecraft:stone"  # no stairs dug under the bank
             result = S.run(world, S.START, lambda mc: mc.walk_to_block(9, 64, 0), yaw=-90)
             with self.subTest(fluid=fluid):
-                self.assertIsInstance(result.error, MinecraftRemoteNavigationError)
+                self.assertIsInstance(result.error, RemoteCraftNavigationError)
                 self.assertNotIn((5, 65, 0), [cell for cell, _ in result.sim.broken])
 
     def test_dig_earth_false_restores_the_old_behaviour(self) -> None:
@@ -598,7 +598,7 @@ class BreakingTests(unittest.TestCase):
             S.bank(S.flat(), 4, 2, 3), S.START, lambda mc: mc.walk_to_block(9, 64, 0, dig_earth=False), yaw=-90
         )
 
-        self.assertIsInstance(result.error, MinecraftRemoteNavigationError)
+        self.assertIsInstance(result.error, RemoteCraftNavigationError)
         self.assertEqual(
             str(result.error),
             "I could not find a safe way to walk to (9, 64, 0). The way is blocked by dirt at 4, 64, 0. "
@@ -625,7 +625,7 @@ class BreakingTests(unittest.TestCase):
         )
 
         for result in (off, custom):
-            self.assertIsInstance(result.error, MinecraftRemoteNavigationError)
+            self.assertIsInstance(result.error, RemoteCraftNavigationError)
             self.assertIn("oak_leaves at 4, 64, 0", str(result.error))
             self.assertEqual(result.sim.broken, [])
 
@@ -687,7 +687,7 @@ class BuildingTests(unittest.TestCase):
         world[(0, 62, 0)] = "minecraft:air"
         result = S.run(world, (0.5, 61.0, 0.5), lambda mc: mc.walk_to_block(8, 64, 0), yaw=-90, slots=SWORD_AND_DIRT)
 
-        self.assertIsInstance(result.error, MinecraftRemoteNavigationError)
+        self.assertIsInstance(result.error, RemoteCraftNavigationError)
         self.assertEqual(result.sim.placed, [])
 
     def test_placing_in_a_loop_keeps_the_same_ahead(self) -> None:
@@ -792,7 +792,7 @@ class BuildingTests(unittest.TestCase):
         world[(0, 67, 0)] = "minecraft:stone"      # room for one jump, not for two
         result = S.run(world, S.START, lambda mc: mc.pillar_up(4), slots=SWORD_AND_DIRT)
 
-        self.assertIsInstance(result.error, MinecraftRemoteTargetError)
+        self.assertIsInstance(result.error, RemoteCraftTargetError)
         self.assertIn("I placed 1 of 4 blocks", str(result.error))
         self.assertIn("above your head", str(result.error))
         self.assertEqual(result.sim.placed, [(0, 64, 0)])
@@ -800,16 +800,16 @@ class BuildingTests(unittest.TestCase):
 
     def test_pillar_up_needs_blocks(self) -> None:
         nothing = S.run(S.flat(), S.START, lambda mc: mc.pillar_up(2), slots={0: ("wooden_sword", 1)})
-        self.assertIsInstance(nothing.error, MinecraftRemoteTargetError)
+        self.assertIsInstance(nothing.error, RemoteCraftTargetError)
         self.assertIn("You carry no block", str(nothing.error))
         self.assertEqual(nothing.sim.placed, [])
 
         too_few = S.run(S.flat(), S.START, lambda mc: mc.pillar_up(3), slots={0: ("dirt", 2)})
-        self.assertIsInstance(too_few.error, MinecraftRemoteTargetError)
+        self.assertIsInstance(too_few.error, RemoteCraftTargetError)
         self.assertIn("I placed 2 of 3 blocks. You have no blocks left", str(too_few.error))
 
         sand = S.run(S.flat(), S.START, lambda mc: mc.pillar_up(1, block="sand"), slots={0: ("sand", 8)})
-        self.assertIsInstance(sand.error, MinecraftRemoteTargetError)   # sand would fall
+        self.assertIsInstance(sand.error, RemoteCraftTargetError)   # sand would fall
 
     def test_bridge_over_a_deep_gap(self) -> None:
         result = S.run(S.gap(S.flat(), 4, 2), S.START, lambda mc: mc.walk_to_block(9, 64, 0), yaw=-90, slots=SWORD_AND_DIRT)
@@ -850,7 +850,7 @@ class BuildingTests(unittest.TestCase):
     def test_never_more_blocks_than_in_the_inventory(self) -> None:
         result = S.run(S.gap(S.flat(), 4, 3), S.START, lambda mc: mc.walk_to_block(9, 64, 0), yaw=-90, slots={2: ("dirt", 2)})
 
-        self.assertIsInstance(result.error, MinecraftRemoteNavigationError)
+        self.assertIsInstance(result.error, RemoteCraftNavigationError)
         self.assertIn("I could build a way with 3 blocks, but you only have 2.", str(result.error))
         self.assertEqual(result.sim.placed, [])
         self.assertEqual(result.sim.count("dirt"), 2)
@@ -897,7 +897,7 @@ class BuildingTests(unittest.TestCase):
             S.gap(S.flat(), 4, 2), S.START, lambda mc: mc.walk_to_block(9, 64, 0, scaffold_blocks=["sand"]),
             yaw=-90, slots={0: ("sand", 16)},
         )
-        self.assertIsInstance(sand.error, MinecraftRemoteNavigationError)
+        self.assertIsInstance(sand.error, RemoteCraftNavigationError)
         self.assertIn("but you have no sand to place.", str(sand.error))
         self.assertEqual(sand.sim.placed, [])
 
@@ -906,7 +906,7 @@ class BuildingTests(unittest.TestCase):
         slots = {0: ("wooden_sword", 1), 12: ("cobblestone", 10)}
         result = S.run(world, (0.5, 61.0, 0.5), lambda mc: mc.walk_to_block(8, 64, 0), yaw=-90, slots=slots, pause_after=0.6)
 
-        self.assertIsInstance(result.error, MinecraftRemotePauseError)
+        self.assertIsInstance(result.error, RemoteCraftPauseError)
         self.assertEqual(result.sim.keys, set())
         self.assertLessEqual(len(result.sim.placed), 1)
 
@@ -963,7 +963,7 @@ class DescentTests(unittest.TestCase):
     def test_drop_without_blocks_says_so(self) -> None:
         result = S.run(self.cliff(3), (0.5, 67.0, 0.5), lambda mc: mc.walk_to_block(8, 64, 0), yaw=-90)
 
-        self.assertIsInstance(result.error, MinecraftRemoteNavigationError)
+        self.assertIsInstance(result.error, RemoteCraftNavigationError)
         self.assertEqual(
             str(result.error),
             "I could not find a safe way to walk to (8, 64, 0). The way is blocked by a drop of 3 blocks at "
@@ -988,7 +988,7 @@ class DescentTests(unittest.TestCase):
     def test_hint_is_only_given_when_it_is_true(self) -> None:
         world = S.gap(S.flat(), 4, 3)
         grid = grid_from(world, scaffold=0)
-        hint = lambda have: MinecraftRemote._build_hint(  # noqa: E731
+        hint = lambda have: RemoteCraft._build_hint(  # noqa: E731
             grid, (0, 64, 0), (9, 64, 0), 0.5, have, DEFAULT_SCAFFOLD_BLOCKS
         )
 
@@ -997,10 +997,10 @@ class DescentTests(unittest.TestCase):
         self.assertEqual(hint(3), "")  # enough blocks: something else stopped the walk
         self.assertEqual(hint(30), "")
         self.assertEqual(
-            MinecraftRemote._build_hint(grid, (0, 64, 0), (9, 64, 0), 0.5, 0, ("oak_planks",)),
+            RemoteCraft._build_hint(grid, (0, 64, 0), (9, 64, 0), 0.5, 0, ("oak_planks",)),
             "I could build a way with a few blocks, but you have no oak_planks to place. ",
         )
-        self.assertEqual(MinecraftRemote._build_hint(grid, (0, 64, 0), (9, 64, 0), 0.5, 0, ()), "")
+        self.assertEqual(RemoteCraft._build_hint(grid, (0, 64, 0), (9, 64, 0), 0.5, 0, ()), "")
 
 
 class SmartWalkNeverHurtsTests(unittest.TestCase):
@@ -1075,7 +1075,7 @@ class FallAndStopTests(unittest.TestCase):
                 )
                 with self.subTest(name, sprint=sprint):
                     self.assertLessEqual(max(result.sim.falls, default=0.0), 2.0 + 0.5)
-                    self.assertNotIsInstance(result.error, MinecraftRemoteTimeoutError)
+                    self.assertNotIsInstance(result.error, RemoteCraftTimeoutError)
 
     def test_stop_distance_is_respected(self) -> None:
         for stop in (1.5, 2.0):
@@ -1157,7 +1157,7 @@ class WalkForwardPrecisionTests(unittest.TestCase):
         for blocks in (3, 5):
             result = S.run(world, S.START, lambda mc: mc.walk_forward(blocks), yaw=-90, settle=0.0)
             with self.subTest(blocks=blocks):
-                self.assertIsInstance(result.error, MinecraftRemoteNavigationError)
+                self.assertIsInstance(result.error, RemoteCraftNavigationError)
                 self.assertTrue(result.sim.on_ground)
                 self.assertEqual(result.sim.y, 64.0)
                 self.assertEqual(result.sim.keys, set())
@@ -1213,11 +1213,11 @@ class RealTerrainReplayTests(unittest.TestCase):
             y, top = self.top(world, x, z)
             outcome: dict = {}
 
-            def action(mc: MinecraftRemote, target=(x, y, z), sprint=walk % 2 == 0) -> None:
+            def action(mc: RemoteCraft, target=(x, y, z), sprint=walk % 2 == 0) -> None:
                 try:
                     mc.walk_to_block(*target, sprint=sprint, timeout=90, stop_distance=1.5)
                     outcome["ok"] = True
-                except (MinecraftRemoteNavigationError, MinecraftRemoteTimeoutError):
+                except (RemoteCraftNavigationError, RemoteCraftTimeoutError):
                     outcome["ok"] = False
 
             result = S.run(world, position, action, slots=dict(slots), settle=0.0)

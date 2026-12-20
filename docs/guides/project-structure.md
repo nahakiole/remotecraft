@@ -6,8 +6,8 @@ into functions and files, and know when each step is worth it.
 
 ## One program, two ways
 
-Easy mode starts with `from minecraft_remote.easy import mc`. The starter file
-that `uv run minecraft-remote new` creates uses it. The full form, used in the
+Easy mode starts with `from remotecraft.easy import mc`. The starter file
+that `uv run remotecraft new` creates uses it. The full form, used in the
 tutorials, wraps the same commands in a few extra lines, called the frame.
 
 Here is one program written both ways. Both find the nearest tree log and walk
@@ -16,7 +16,7 @@ to it.
 **Before: easy mode**
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 log = mc.nearest_block("*_log", radius=8)
@@ -30,11 +30,11 @@ else:
 **After: the full form**
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         log = mc.nearest_block("*_log", radius=8)
         if log is None:
@@ -52,9 +52,9 @@ The commands in the middle are the same. Only the frame is new:
 
 | Line | What it is for |
 | --- | --- |
-| `from minecraft_remote import MinecraftRemote` | Brings in the tool that connects to Minecraft. Easy mode imported a ready-made `mc` instead. |
+| `from remotecraft import RemoteCraft` | Brings in the tool that connects to Minecraft. Easy mode imported a ready-made `mc` instead. |
 | `def main() -> None:` | Puts your commands in a function named `main`. Nothing inside it runs until something calls `main()`. `-> None` says the function does not give back an answer. |
-| `with MinecraftRemote() as mc:` | Connects to Minecraft and calls the connection `mc`. When the indented block ends, even because of an error, the connection closes. |
+| `with RemoteCraft() as mc:` | Connects to Minecraft and calls the connection `mc`. When the indented block ends, even because of an error, the connection closes. |
 | `if __name__ == "__main__":` | Is true only when you run this file yourself, not when another file imports it. |
 | `main()` | Runs the commands. |
 
@@ -76,19 +76,19 @@ Easy mode does a few things by itself. With the full form, you decide.
   Python code itself, such as a misspelled name, still show the full
   traceback.
 
-To see the full traceback in easy mode, set `MINECRAFT_REMOTE_TRACEBACK` to
+To see the full traceback in easy mode, set `REMOTECRAFT_TRACEBACK` to
 `1` when you run the program:
 
 === "macOS and Linux"
 
     ```sh
-    MINECRAFT_REMOTE_TRACEBACK=1 uv run main.py
+    REMOTECRAFT_TRACEBACK=1 uv run main.py
     ```
 
 === "Windows (PowerShell)"
 
     ```sh
-    $env:MINECRAFT_REMOTE_TRACEBACK = "1"
+    $env:REMOTECRAFT_TRACEBACK = "1"
     ```
 
     ```sh
@@ -116,10 +116,10 @@ A function is a named group of commands. Put your own functions above
 argument):
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
-def chop_nearest_log(mc: MinecraftRemote) -> bool:
+def chop_nearest_log(mc: RemoteCraft) -> bool:
     log = mc.nearest_block("*_log", radius=8)
     if log is None:
         return False
@@ -129,7 +129,7 @@ def chop_nearest_log(mc: MinecraftRemote) -> bool:
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         for step in range(5):
             if not chop_nearest_log(mc):
@@ -141,7 +141,7 @@ if __name__ == "__main__":
     main()
 ```
 
-`mc: MinecraftRemote` is a type hint: it tells readers (and your code editor)
+`mc: RemoteCraft` is a type hint: it tells readers (and your code editor)
 that `mc` is a Minecraft connection. `-> bool` says the function answers
 `True` or `False`.
 
@@ -155,10 +155,10 @@ folder. Here `trees.py` holds the helper. It also has its own `main()`, so you
 can run it alone to try the helper:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
-def chop_nearest_log(mc: MinecraftRemote) -> bool:
+def chop_nearest_log(mc: RemoteCraft) -> bool:
     log = mc.nearest_block("*_log", radius=8)
     if log is None:
         return False
@@ -168,7 +168,7 @@ def chop_nearest_log(mc: MinecraftRemote) -> bool:
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         print("Chopped a log:", chop_nearest_log(mc))
 
@@ -180,12 +180,12 @@ if __name__ == "__main__":
 `main.py` imports the helper by the file name, without `.py`:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 from trees import chop_nearest_log
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         for step in range(5):
             if not chop_nearest_log(mc):
@@ -201,9 +201,9 @@ When `main.py` imports `trees`, the line `if __name__ == "__main__":` in
 `trees.py` is false, so the trial run in `trees.py` does not start. This is
 why the full form has that line.
 
-!!! warning "Do not name a file `minecraft_remote.py`"
+!!! warning "Do not name a file `remotecraft.py`"
 
-    A file with that name hides the real Minecraft Remote package. Imports then
+    A file with that name hides the real RemoteCraft package. Imports then
     fail in a confusing way. The same goes for names of other packages you
     use, such as `time.py` or `random.py`.
 
@@ -251,16 +251,16 @@ it to the functions that need it. Then it is clear who opens and closes the
 connection, and the functions are easy to test.
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
-def nearest_block(mc: MinecraftRemote, block_id: str, radius: int = 6) -> dict | None:
+def nearest_block(mc: RemoteCraft, block_id: str, radius: int = 6) -> dict | None:
     matches = [block for block in mc.scan_blocks(radius) if block["id"] == block_id]
     return min(matches, key=lambda block: block["distance"], default=None)
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         print(nearest_block(mc, "minecraft:oak_log"))
 
@@ -282,7 +282,7 @@ Minecraft and does not change anything. Pure functions are easy to test
 without Minecraft running:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def closest(blocks: list[dict], allowed_ids: set[str]) -> dict | None:
@@ -291,7 +291,7 @@ def closest(blocks: list[dict], allowed_ids: set[str]) -> dict | None:
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         blocks = mc.scan_blocks(radius=6)
         print(closest(blocks, {"minecraft:oak_log", "minecraft:birch_log"}))
 
@@ -309,24 +309,24 @@ tested with ordinary dictionaries.
 Write `main()` so it reads like what the program should do:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
-def observe_target(mc: MinecraftRemote) -> dict | None:
+def observe_target(mc: RemoteCraft) -> dict | None:
     logs = mc.find_nearby_blocks("minecraft:oak_log", radius=6)
     return min(logs, key=lambda block: block["distance"], default=None)
 
 
-def approach_target(mc: MinecraftRemote, target: dict) -> None:
+def approach_target(mc: RemoteCraft, target: dict) -> None:
     mc.walk_to_block(target["x"], target["y"], target["z"], stop_distance=2.5)
 
 
-def collect_target(mc: MinecraftRemote, target: dict) -> None:
+def collect_target(mc: RemoteCraft, target: dict) -> None:
     mc.look_at(target["x"], target["y"], target["z"])
     print("Ready to collect:", target["id"])
 
 
-def run(mc: MinecraftRemote) -> None:
+def run(mc: RemoteCraft) -> None:
     target = observe_target(mc)
     if target is None:
         print("No oak log found")
@@ -336,7 +336,7 @@ def run(mc: MinecraftRemote) -> None:
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         run(mc)
 
@@ -363,7 +363,7 @@ name = "my-minecraft-bot"
 version = "0.1.0"
 requires-python = ">=3.10"
 dependencies = [
-    "minecraft-remote @ https://github.com/nahakiole/minecraft-remote/archive/refs/tags/v0.9.3.zip",
+    "remotecraft @ https://github.com/nahakiole/remotecraft/archive/refs/tags/v0.10.0.zip",
 ]
 
 [project.scripts]
@@ -377,7 +377,7 @@ build-backend = "setuptools.build_meta"
 With the `src/my_bot/main.py` layout, `uv run my-bot` starts the program after
 it is installed. `[project.scripts]` creates that `my-bot` command.
 
-Pin a version: use a fixed tag (such as `v0.9.3`) or commit, so the program
+Pin a version: use a fixed tag (such as `v0.10.0`) or commit, so the program
 behaves the same every time. Update on purpose, after testing with a matching
 mod version.
 
@@ -389,7 +389,7 @@ class can be clearer. A `dataclass` is a short way to write one:
 ```python
 from dataclasses import dataclass
 
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 @dataclass(frozen=True, slots=True)
@@ -412,7 +412,7 @@ def as_target(block: dict) -> BlockTarget:
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         blocks = mc.scan_blocks(radius=4)
         if blocks:
             print(as_target(min(blocks, key=lambda block: block["distance"])))
@@ -438,7 +438,7 @@ want only the fields your program uses, or your own methods.
 ```python
 import unittest
 
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def closest(blocks: list[dict], allowed_ids: set[str]) -> dict | None:
@@ -461,7 +461,7 @@ class ClosestTests(unittest.TestCase):
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         print("Minecraft connection:", mc.ping())
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(ClosestTests)
     unittest.TextTestRunner(verbosity=2).run(suite)
@@ -485,7 +485,7 @@ Put the values that control safety together:
 ```python
 from dataclasses import dataclass
 
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 @dataclass(frozen=True)
@@ -497,7 +497,7 @@ class BotConfig:
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         config = BotConfig()
         blocks = mc.scan_blocks(config.scan_radius)
         print(f"Observed {len(blocks)} blocks with {config=}")

@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var STORE = "minecraft-remote-python-quiz";
+  var STORE = "remotecraft-python-quiz";
   var ROUND_SIZE = 10;
   var SPEEDS = [
     { id: "calm", name: "Calm", seconds: 25, icon: "🐢" },
@@ -70,7 +70,7 @@
   }
 
   function colour(code) {
-    if (window.MinecraftRemoteEditor && window.MinecraftRemoteEditor.paint) { return window.MinecraftRemoteEditor.paint(code); }   // the same colours as in the editors
+    if (window.RemoteCraftEditor && window.RemoteCraftEditor.paint) { return window.RemoteCraftEditor.paint(code); }   // the same colours as in the editors
     return code.split("\n").map(function (line) {
       var hash = line.indexOf("#");
       if (hash !== -1 && line.slice(0, hash).split('"').length % 2 === 1) {
@@ -538,7 +538,7 @@ if (game.missed[question.id]) {
       box.placeholder = "Type your Python code here";
       var wrap = element("div", "pq-editor-wrap");
       wrap.appendChild(box);
-      if (window.MinecraftRemoteEditor && window.MinecraftRemoteEditor.colour) { window.MinecraftRemoteEditor.colour(box); }
+      if (window.RemoteCraftEditor && window.RemoteCraftEditor.colour) { window.RemoteCraftEditor.colour(box); }
       var alarm = element("div", "pq-colon");
       alarm.setAttribute("aria-hidden", "true");
       alarm.appendChild(element("span", "pq-colon-sign", ":"));
@@ -581,12 +581,12 @@ if (game.missed[question.id]) {
 
       function insert(text) {
         var start = box.selectionStart, end = box.selectionEnd;
-        window.MinecraftRemoteEditor.put(box, start, end, text);
+        window.RemoteCraftEditor.put(box, start, end, text);
       }
 
       box.addEventListener("keydown", function (event) {
         if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) { event.preventDefault(); checkCode(); }
-        else if (event.key === "Tab" && !event.ctrlKey && !event.metaKey && !event.altKey) { event.preventDefault(); window.MinecraftRemoteEditor.tab(box, event.shiftKey); }
+        else if (event.key === "Tab" && !event.ctrlKey && !event.metaKey && !event.altKey) { event.preventDefault(); window.RemoteCraftEditor.tab(box, event.shiftKey); }
         else if (event.key === "Enter") {
           // Keep the indentation, and move in after a line that ends with a colon.
           event.preventDefault();
@@ -680,8 +680,8 @@ if (game.missed[question.id]) {
         game.streak = 0;
         // Wrongly moved in lines get the indentation alarm instead of the plain wrong sound.
         var whole = (question.given && !retyped ? question.given.replace(/\s+$/, "") + "\n" : "") + box.value.replace(/\t/g, "    ");
-        if (typeof window.MinecraftRemoteIndentWrong === "function" && window.MinecraftRemoteIndentWrong(whole)) {
-          window.MinecraftRemoteIndentFail();
+        if (typeof window.RemoteCraftIndentWrong === "function" && window.RemoteCraftIndentWrong(whole)) {
+          window.RemoteCraftIndentFail();
         } else {
           sounds.wrong();
         }

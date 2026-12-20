@@ -25,7 +25,7 @@ Ideas to make it better:
 - Count your steps and tell them in chat at the end.
 """
 
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 from maze_tools import at_exit, step, wall_ahead, wall_left, wall_right
 

@@ -4,9 +4,9 @@ import re
 import unittest
 from unittest.mock import patch
 
-from minecraft_remote import MinecraftRemote, MinecraftRemotePauseError, MinecraftRemoteTargetError
-from minecraft_remote import crafting
-from minecraft_remote.models import Block
+from remotecraft import RemoteCraft, RemoteCraftPauseError, RemoteCraftTargetError
+from remotecraft import crafting
+from remotecraft.models import Block
 
 
 def _id(name: str) -> str:
@@ -260,7 +260,7 @@ class FakeGame:
 
     def interact_block(self, x, y=None, z=None) -> dict:
         if self.paused:
-            raise MinecraftRemotePauseError("Game is paused")
+            raise RemoteCraftPauseError("Game is paused")
         position = (x.x, x.y, x.z) if isinstance(x, Block) else (x, y, z)
         if position in self.tables:
             self._close_menu()
@@ -279,14 +279,14 @@ class FakeGame:
 
     def press(self, key: str, seconds: float = 0.1, blocking: bool = True, async_: bool = False) -> dict:
         if self.paused:
-            raise MinecraftRemotePauseError("Game is paused")
+            raise RemoteCraftPauseError("Game is paused")
         if key == "inventory" and self.screen == "CraftingScreen" and self.key_closes_screen:
             self._close_menu()
         return {"ok": True}
 
     def close_screen(self) -> dict:
         if self.paused:
-            raise MinecraftRemotePauseError("Game is paused")
+            raise RemoteCraftPauseError("Game is paused")
         if self.screen == "CraftingScreen" and self.key_closes_screen:
             self._close_menu()
         return self.state()
@@ -415,7 +415,7 @@ class CraftingTests(unittest.TestCase):
     def test_missing_ingredients_message(self) -> None:
         game = FakeGame({0: ("oak_log", 1)})
 
-        with self.assertRaises(MinecraftRemoteTargetError) as caught:
+        with self.assertRaises(RemoteCraftTargetError) as caught:
             crafting.craft(game, "stick")
 
         self.assertEqual(
@@ -426,7 +426,7 @@ class CraftingTests(unittest.TestCase):
     def test_missing_ingredients_message_with_count(self) -> None:
         game = FakeGame({0: ("oak_planks", 2)})
 
-        with self.assertRaises(MinecraftRemoteTargetError) as caught:
+        with self.assertRaises(RemoteCraftTargetError) as caught:
             crafting.craft(game, "stick", count=3)
 
         self.assertEqual(str(caught.exception), "To craft stick 3 times you need 6 planks. You have 2.")
@@ -434,7 +434,7 @@ class CraftingTests(unittest.TestCase):
     def test_mixed_kinds_are_not_mixed_in_one_craft(self) -> None:
         game = FakeGame({0: ("oak_planks", 1), 1: ("birch_planks", 1)})
 
-        with self.assertRaises(MinecraftRemoteTargetError) as caught:
+        with self.assertRaises(RemoteCraftTargetError) as caught:
             crafting.craft(game, "stick")
 
         self.assertIn("of one kind", str(caught.exception))
@@ -443,7 +443,7 @@ class CraftingTests(unittest.TestCase):
     def test_no_table_message(self) -> None:
         game = FakeGame({0: ("oak_planks", 8)})
 
-        with self.assertRaises(MinecraftRemoteTargetError) as caught:
+        with self.assertRaises(RemoteCraftTargetError) as caught:
             crafting.craft(game, "chest")
 
         self.assertEqual(
@@ -455,7 +455,7 @@ class CraftingTests(unittest.TestCase):
     def test_unknown_recipe_suggests_close_names(self) -> None:
         game = FakeGame()
 
-        with self.assertRaises(MinecraftRemoteTargetError) as caught:
+        with self.assertRaises(RemoteCraftTargetError) as caught:
             crafting.craft(game, "oak_plank")
 
         message = str(caught.exception)
@@ -463,7 +463,7 @@ class CraftingTests(unittest.TestCase):
         self.assertTrue(message.endswith("Try mc.recipes() to see what I can craft."))
 
     def test_unknown_recipe_without_suggestion(self) -> None:
-        with self.assertRaises(MinecraftRemoteTargetError) as caught:
+        with self.assertRaises(RemoteCraftTargetError) as caught:
             crafting.craft(FakeGame(), "xyz")
 
         self.assertEqual(
@@ -475,7 +475,7 @@ class CraftingTests(unittest.TestCase):
         game = FakeGame({0: ("oak_planks", 4)})
         game.refuse_results = True
 
-        with self.assertRaises(MinecraftRemoteTargetError) as caught:
+        with self.assertRaises(RemoteCraftTargetError) as caught:
             crafting.craft(game, "crafting_table")
 
         self.assertIn("did not make crafting_table", str(caught.exception))
@@ -487,7 +487,7 @@ class CraftingTests(unittest.TestCase):
         game.tables = [(4, 70, -2)]
         game.refuse_results = True
 
-        with self.assertRaises(MinecraftRemoteTargetError):
+        with self.assertRaises(RemoteCraftTargetError):
             crafting.craft(game, "chest")
 
         self.assertEqual(game.total("oak_planks"), 8)
@@ -512,12 +512,12 @@ class CraftingTests(unittest.TestCase):
         def flaky_click(slot, button=0, click_type="pickup"):
             calls["n"] += 1
             if button == 1 and calls["n"] == 3:
-                raise MinecraftRemoteTargetError("socket hiccup")
+                raise RemoteCraftTargetError("socket hiccup")
             return original_click(slot, button, click_type)
 
         game.click_slot = flaky_click
 
-        with self.assertRaises(MinecraftRemoteTargetError) as caught:
+        with self.assertRaises(RemoteCraftTargetError) as caught:
             crafting.craft(game, "crafting_table")
 
         self.assertEqual(str(caught.exception), "socket hiccup")
@@ -528,7 +528,7 @@ class CraftingTests(unittest.TestCase):
         game = FakeGame({0: ("oak_log", 1)})
         game.paused = True
 
-        with self.assertRaises(MinecraftRemotePauseError):
+        with self.assertRaises(RemoteCraftPauseError):
             crafting.craft(game, "oak_planks")
         self.assertEqual(game.clicks, [])
 
@@ -539,7 +539,7 @@ class CraftingTests(unittest.TestCase):
         game.state = lambda: {**original_state(), "pause_screen": False}
         game.paused = True  # interact_block sees the pause menu
 
-        with self.assertRaises(MinecraftRemotePauseError):
+        with self.assertRaises(RemoteCraftPauseError):
             crafting.craft(game, "chest")
         self.assert_clean(game)
 
@@ -549,14 +549,14 @@ class CraftingTests(unittest.TestCase):
         game.refuse_results = True
 
         def paused_press(*args, **kwargs):
-            raise MinecraftRemotePauseError("Game is paused")
+            raise RemoteCraftPauseError("Game is paused")
 
         game.press = paused_press
         game.close_screen = paused_press
 
-        with self.assertRaises(MinecraftRemotePauseError) as caught:
+        with self.assertRaises(RemoteCraftPauseError) as caught:
             crafting.craft(game, "chest")
-        self.assertIsInstance(caught.exception.__cause__, MinecraftRemoteTargetError)
+        self.assertIsInstance(caught.exception.__cause__, RemoteCraftTargetError)
         self.assert_clean(game)
 
     # -- recipes added for advancements ---------------------------------
@@ -614,7 +614,7 @@ class CraftingTests(unittest.TestCase):
         self.assertEqual(game.total("spruce_planks"), 0)
 
     def test_wood_type_recipe_needs_its_own_planks(self) -> None:
-        with self.assertRaises(MinecraftRemoteTargetError) as caught:
+        with self.assertRaises(RemoteCraftTargetError) as caught:
             crafting.craft(FakeGame({0: ("oak_planks", 6), 1: ("spruce_log", 2)}), "spruce_trapdoor")
 
         self.assertEqual(
@@ -647,7 +647,7 @@ class CraftingTests(unittest.TestCase):
         self.assert_clean(game)
 
     def test_item_with_two_recipes_explains_both(self) -> None:
-        with self.assertRaises(MinecraftRemoteTargetError) as caught:
+        with self.assertRaises(RemoteCraftTargetError) as caught:
             crafting.craft(FakeGame({0: ("iron_nugget", 4)}), "iron_ingot")
 
         self.assertEqual(
@@ -657,7 +657,7 @@ class CraftingTests(unittest.TestCase):
         )
 
     def test_missing_stick_hint(self) -> None:
-        with self.assertRaises(MinecraftRemoteTargetError) as caught:
+        with self.assertRaises(RemoteCraftTargetError) as caught:
             crafting.craft(FakeGame({0: ("iron_ingot", 3), 1: ("oak_planks", 2)}), "iron_pickaxe")
 
         self.assertEqual(
@@ -666,7 +666,7 @@ class CraftingTests(unittest.TestCase):
         )
 
     def test_no_hint_when_the_ingredient_cannot_be_made_either(self) -> None:
-        with self.assertRaises(MinecraftRemoteTargetError) as caught:
+        with self.assertRaises(RemoteCraftTargetError) as caught:
             crafting.craft(FakeGame({0: ("stick", 2)}), "iron_pickaxe")
 
         self.assertEqual(str(caught.exception), "To craft iron_pickaxe you need 3 iron_ingot. You have 0.")
@@ -682,7 +682,7 @@ class CraftingTests(unittest.TestCase):
 
 class RecipeTableTests(unittest.TestCase):
     def test_recipes_are_sorted_short_names(self) -> None:
-        names = MinecraftRemote().recipes()
+        names = RemoteCraft().recipes()
 
         self.assertEqual(names, sorted(names))
         for name in (
@@ -812,7 +812,7 @@ class RecipeTableTests(unittest.TestCase):
         self.assertIn("minecraft:bamboo_slab", crafting.RECIPES["barrel"].keys["S"].items)
 
     def test_client_craft_delegates(self) -> None:
-        client = MinecraftRemote()
+        client = RemoteCraft()
         with patch.object(crafting, "craft", return_value={"item": "x", "crafted": 1, "count": 1}) as fake:
             self.assertEqual(client.craft("stick", count=2), {"item": "x", "crafted": 1, "count": 1})
         fake.assert_called_once_with(client, "stick", 2)

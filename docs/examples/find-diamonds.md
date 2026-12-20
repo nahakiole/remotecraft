@@ -14,7 +14,7 @@ This example scans for normal and deepslate diamond ore, sorts results by distan
 uv run python examples/find_diamonds.py
 ```
 
-The default scan radius is 12 blocks. Minecraft Remote caps block scans at 16:
+The default scan radius is 12 blocks. RemoteCraft caps block scans at 16:
 
 ```sh
 uv run python examples/find_diamonds.py --radius 16
@@ -56,16 +56,16 @@ The selection and reporting functions can be imported without running
 
 ```python
 from examples.find_diamonds import nearby_diamonds, report_diamonds
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
-def show_results(mc: MinecraftRemote) -> None:
+def show_results(mc: RemoteCraft) -> None:
     diamonds = nearby_diamonds(mc, radius=8)
     report_diamonds(diamonds)
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         show_results(mc)
 
 

@@ -12,11 +12,11 @@ from .starter import DEFAULT_FILENAME, StarterExistsError, write_starter
 
 
 def parser() -> argparse.ArgumentParser:
-    """Build the Minecraft Remote command-line parser."""
+    """Build the RemoteCraft command-line parser."""
 
     root = argparse.ArgumentParser(
-        prog="minecraft-remote",
-        description="Set up and use Minecraft Remote.",
+        prog="remotecraft",
+        description="Set up and use RemoteCraft.",
     )
     root.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     commands = root.add_subparsers(dest="command", required=True)
@@ -40,7 +40,7 @@ def parser() -> argparse.ArgumentParser:
     release.add_argument(
         "--release",
         metavar="TAG",
-        help="install an explicit release tag, for example v0.9.3",
+        help="install an explicit release tag, for example v0.10.0",
     )
 
     new = commands.add_parser("new", help="create a starter Python program in this folder")
@@ -72,8 +72,8 @@ def run_new(filename: str, force: bool) -> int:
         result = write_starter(path, force=force)
     except StarterExistsError as error:
         print(f"{error} I did not change it.")
-        print("Pick another name, for example: uv run minecraft-remote new my_program.py")
-        print(f"Or replace it: uv run minecraft-remote new {filename} --force")
+        print("Pick another name, for example: uv run remotecraft new my_program.py")
+        print(f"Or replace it: uv run remotecraft new {filename} --force")
         return 1
     except OSError as error:
         print(f"I could not write {path}: {error.strerror or error}")
@@ -87,7 +87,7 @@ def run_new(filename: str, force: bool) -> int:
 
 
 def run_doctor(minecraft_dir: Path | None, url: str) -> int:
-    print("Checking your Minecraft Remote setup...")
+    print("Checking your RemoteCraft setup...")
     results = doctor.run_checks(__version__, minecraft_dir=minecraft_dir, url=url)
     for result in results:
         for line in doctor.format_result(result):
@@ -98,7 +98,7 @@ def run_doctor(minecraft_dir: Path | None, url: str) -> int:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Run the Minecraft Remote command-line interface."""
+    """Run the RemoteCraft command-line interface."""
 
     arguments = parser().parse_args(argv)
     if arguments.command in {"install", "install-mod"}:
@@ -112,13 +112,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                 release_tag=arguments.release,
             )
         except ModInstallError as error:
-            print(f"Minecraft Remote was not installed: {error}", file=sys.stderr)
+            print(f"RemoteCraft was not installed: {error}", file=sys.stderr)
             return 1
 
         print(f"Downloaded {result.asset_name} from release {result.release_tag}.")
         print(f"Installed {result.jar_path.name} to {result.jar_path.parent}.")
         if result.removed_jars:
-            print(f"Removed {len(result.removed_jars)} older Minecraft Remote mod file(s).")
+            print(f"Removed {len(result.removed_jars)} older RemoteCraft mod file(s).")
         print("Next: start Minecraft with its Fabric profile and open a single-player world.")
         return 0
 

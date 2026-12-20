@@ -1,4 +1,4 @@
-package dev.robin.mcremote;
+package dev.robin.remotecraft;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -15,7 +15,7 @@ public final class LookController {
 
     private final Minecraft client;
     private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor(runnable -> {
-        Thread thread = new Thread(runnable, "minecraft-remote-look");
+        Thread thread = new Thread(runnable, "remotecraft-look");
         thread.setDaemon(true);
         return thread;
     });

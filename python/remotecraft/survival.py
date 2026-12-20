@@ -1,6 +1,6 @@
 """Survival helpers: eating, smelting, sleeping, fighting, trading and more.
 
-These methods are part of every :class:`~minecraft_remote.MinecraftRemote`
+These methods are part of every :class:`~remotecraft.RemoteCraft`
 client, so programs call them as ``mc.eat()``, ``mc.smelt("raw_iron")`` and so
 on. They are built from the same small commands as the rest of the client:
 ``state``, ``inventory``, ``container``, ``click_slot``, ``key``,
@@ -269,7 +269,7 @@ class Trade(dict):
 # ---------------------------------------------------------------------------
 
 def _target(message: str) -> Exception:
-    return _client.MinecraftRemoteTargetError(message)
+    return _client.RemoteCraftTargetError(message)
 
 
 def similar_items_hint(wanted: str | Iterable[str], owned: Mapping[str, int]) -> str:
@@ -355,9 +355,9 @@ def _player_slots(container: Mapping[str, Any]) -> list[Mapping[str, Any]]:
 
 def _menu_kind(container: Mapping[str, Any]) -> str:
     if "kind" not in container:
-        raise _client.MinecraftRemoteCommandError(
-            "The Minecraft Remote mod in your game is too old for this. "
-            "Close Minecraft, run: uv run minecraft-remote install, then start Minecraft again.",
+        raise _client.RemoteCraftCommandError(
+            "The RemoteCraft mod in your game is too old for this. "
+            "Close Minecraft, run: uv run remotecraft install, then start Minecraft again.",
             code="mod_too_old",
         )
     return str(container["kind"])
@@ -401,11 +401,11 @@ def _cleanup(original: BaseException, *steps: Callable[[], Any]) -> None:
     for step in steps:
         try:
             step()
-        except _client.MinecraftRemotePauseError as error:
+        except _client.RemoteCraftPauseError as error:
             pause = pause or error
         except Exception:
             pass
-    if pause is not None and not isinstance(original, _client.MinecraftRemotePauseError):
+    if pause is not None and not isinstance(original, _client.RemoteCraftPauseError):
         raise pause from original
 
 
@@ -418,7 +418,7 @@ def _plural(count: int, word: str) -> str:
 # ---------------------------------------------------------------------------
 
 class SurvivalHelpers:
-    """Survival methods of :class:`~minecraft_remote.MinecraftRemote`."""
+    """Survival methods of :class:`~remotecraft.RemoteCraft`."""
 
     __slots__ = ()
 
@@ -456,7 +456,7 @@ class SurvivalHelpers:
     def _let_go(self, key: str) -> None:
         try:
             self.key(key, False)
-        except _client.MinecraftRemotePauseError:
+        except _client.RemoteCraftPauseError:
             pass  # The mod already let go of every key when the game paused.
 
     def _held_item(self) -> str | None:
@@ -582,7 +582,7 @@ class SurvivalHelpers:
         yet comes back with ``done`` False and ``visible`` False.
 
         Raises:
-            MinecraftRemoteTargetError: If no advancement has that name. The
+            RemoteCraftTargetError: If no advancement has that name. The
                 message suggests close names.
         """
 
@@ -726,7 +726,7 @@ class SurvivalHelpers:
             time ran out.
 
         Raises:
-            MinecraftRemotePauseError: If the pause menu opens while waiting.
+            RemoteCraftPauseError: If the pause menu opens while waiting.
         """
 
         if not callable(condition):
@@ -753,7 +753,7 @@ class SurvivalHelpers:
             True when you were dead and came back, False when you were alive.
 
         Raises:
-            MinecraftRemoteTimeoutError: If Minecraft did not bring you back in time.
+            RemoteCraftTimeoutError: If Minecraft did not bring you back in time.
         """
 
         if not self.call("respawn").get("respawned"):
@@ -763,7 +763,7 @@ class SurvivalHelpers:
             if self.state().get("alive", True):
                 return True
             if time.monotonic() >= deadline:
-                raise _client.MinecraftRemoteTimeoutError(
+                raise _client.RemoteCraftTimeoutError(
                     "Minecraft did not bring you back to life in time. Click Respawn in the game."
                 )
             time.sleep(0.1)
@@ -784,9 +784,9 @@ class SurvivalHelpers:
             then your food bar and health afterwards.
 
         Raises:
-            MinecraftRemoteTargetError: If you have no food, or your food bar
+            RemoteCraftTargetError: If you have no food, or your food bar
                 is already full.
-            MinecraftRemoteTimeoutError: If nothing was eaten in time.
+            RemoteCraftTimeoutError: If nothing was eaten in time.
         """
 
         state = self._alive_state()
@@ -820,7 +820,7 @@ class SurvivalHelpers:
                 if int(state.get("food", food)) > food or self.count(item_id) < before:
                     break
                 if time.monotonic() >= deadline:
-                    raise _client.MinecraftRemoteTimeoutError(
+                    raise _client.RemoteCraftTimeoutError(
                         f"I held the {name} to your mouth for {timeout:g} seconds, but nothing was eaten. "
                         "Is a block or a creature right in front of you? Turn away from it and try again."
                     )
@@ -863,7 +863,7 @@ class SurvivalHelpers:
             How many items were dropped.
 
         Raises:
-            MinecraftRemoteTargetError: If you do not have enough of the item.
+            RemoteCraftTargetError: If you do not have enough of the item.
         """
 
         everything = count == "all"
@@ -919,7 +919,7 @@ class SurvivalHelpers:
             ``{"item": "iron_helmet", "slot": "head"}``.
 
         Raises:
-            MinecraftRemoteTargetError: If you do not have it, or it is not
+            RemoteCraftTargetError: If you do not have it, or it is not
                 something you can wear.
         """
 
@@ -1108,9 +1108,9 @@ class SurvivalHelpers:
             How many results went into your inventory.
 
         Raises:
-            MinecraftRemoteTargetError: If items, fuel or a furnace are
+            RemoteCraftTargetError: If items, fuel or a furnace are
                 missing, or the furnace cannot smelt that item.
-            MinecraftRemoteTimeoutError: If it took longer than ``timeout``.
+            RemoteCraftTimeoutError: If it took longer than ``timeout``.
         """
 
         if isinstance(count, bool) or not isinstance(count, int) or count < 1:
@@ -1173,7 +1173,7 @@ class SurvivalHelpers:
                 else:
                     unlit_since = None
                 if now >= deadline:
-                    raise _client.MinecraftRemoteTimeoutError(
+                    raise _client.RemoteCraftTimeoutError(
                         f"Smelting took too long. I smelted {taken} of {count} {name} and took the rest back."
                     )
                 time.sleep(0.5)
@@ -1214,7 +1214,7 @@ class SurvivalHelpers:
             ``{"slept": True, "clock": "06:00", "morning": True}``.
 
         Raises:
-            MinecraftRemoteTargetError: If you cannot sleep. The message says
+            RemoteCraftTargetError: If you cannot sleep. The message says
                 the usual reason.
         """
 
@@ -1278,7 +1278,7 @@ class SurvivalHelpers:
             creature is not there any more, usually because it died.
 
         Raises:
-            MinecraftRemoteTargetError: If the creature is gone, out of reach,
+            RemoteCraftTargetError: If the creature is gone, out of reach,
                 or something is in the way.
         """
 
@@ -1290,7 +1290,7 @@ class SurvivalHelpers:
         if found.distance > 3.0 and walk:
             try:
                 self.walk_to(found, stop_distance=2.0, timeout=timeout)
-            except (_client.MinecraftRemoteNavigationError, _client.MinecraftRemoteTimeoutError) as error:
+            except (_client.RemoteCraftNavigationError, _client.RemoteCraftTimeoutError) as error:
                 raise _target(f"I could not get close to the {name}. {error}") from error
             found = self._find_entity(entity_id)
             if found is None:
@@ -1329,7 +1329,7 @@ class SurvivalHelpers:
             try:
                 self.hold(weapon)
                 break
-            except _client.MinecraftRemoteTargetError:
+            except _client.RemoteCraftTargetError:
                 continue
         cooldown = _cooldown(self._held_item())
         swings = 0
@@ -1355,8 +1355,8 @@ class SurvivalHelpers:
             if found.distance > 3.0:
                 try:
                     self.walk_to(found, stop_distance=2.0, timeout=max(1.0, min(6.0, remaining)))
-                except (_client.MinecraftRemoteNavigationError, _client.MinecraftRemoteTimeoutError,
-                        _client.MinecraftRemoteTargetError):
+                except (_client.RemoteCraftNavigationError, _client.RemoteCraftTimeoutError,
+                        _client.RemoteCraftTargetError):
                     self.wait(0.2)
                 continue
             if not self._aim_at_entity(found):
@@ -1364,9 +1364,9 @@ class SurvivalHelpers:
                 continue
             try:
                 self.attack()
-            except _client.MinecraftRemotePauseError:
+            except _client.RemoteCraftPauseError:
                 raise
-            except _client.MinecraftRemoteCommandError:
+            except _client.RemoteCraftCommandError:
                 continue  # It moved away from the crosshair just now.
             swings += 1
             self.wait(cooldown)
@@ -1402,7 +1402,7 @@ class SurvivalHelpers:
                 out for the nearest one within 8 blocks.
 
         Raises:
-            MinecraftRemoteTargetError: If there is no villager or it does
+            RemoteCraftTargetError: If there is no villager or it does
                 not want to trade.
         """
 
@@ -1450,7 +1450,7 @@ class SurvivalHelpers:
             How many items you received.
 
         Raises:
-            MinecraftRemoteTargetError: If the villager has no such trade, it
+            RemoteCraftTargetError: If the villager has no such trade, it
                 is sold out, or you cannot pay.
         """
 
@@ -1556,7 +1556,7 @@ class SurvivalHelpers:
             item and your experience level afterwards.
 
         Raises:
-            MinecraftRemoteTargetError: If lapis, levels, the table or the
+            RemoteCraftTargetError: If lapis, levels, the table or the
                 item are missing, or the item cannot be enchanted.
         """
 
@@ -1675,7 +1675,7 @@ class SurvivalHelpers:
             item: What to hold first. Leave it out to use what is in your hand.
 
         Raises:
-            MinecraftRemoteTargetError: If the target is out of reach or
+            RemoteCraftTargetError: If the target is out of reach or
                 hidden behind something.
         """
 

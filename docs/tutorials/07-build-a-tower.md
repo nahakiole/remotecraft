@@ -116,7 +116,7 @@ The last line explains why, for example:
 Your program stopped. Here is what went wrong:
 It happened at line 16 of main.py:
     mc.place_block(spot, block=BLOCK)
-MinecraftRemoteTargetError: There is already a block at (12, -60, -3): oak_planks.
+RemoteCraftTargetError: There is already a block at (12, -60, -3): oak_planks.
 ```
 
 1. **"There is already a block at ...":** something is in the way. Turn to
@@ -130,8 +130,8 @@ MinecraftRemoteTargetError: There is already a block at (12, -60, -3): oak_plank
    `HEIGHT`.
 5. **"You have no oak_planks in your inventory":** get some planks first, as
    shown at the top of this page.
-6. **"The Minecraft Remote mod in your game is too old":** placing blocks needs a newer version of the mod. Run
-   `uv run minecraft-remote install` and restart Minecraft.
+6. **"The RemoteCraft mod in your game is too old":** placing blocks needs a newer version of the mod. Run
+   `uv run remotecraft install` and restart Minecraft.
 
 ## Next
 

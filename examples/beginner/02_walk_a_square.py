@@ -1,4 +1,4 @@
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 SIDE_LENGTH = 3
 SIDES = 4

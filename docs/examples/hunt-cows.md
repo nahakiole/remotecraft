@@ -63,16 +63,16 @@ not start the hunt. This complete program reuses its read-only cow selector:
 
 ```python
 from examples.hunt_cows import cows_nearby
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
-def print_cows(mc: MinecraftRemote) -> None:
+def print_cows(mc: RemoteCraft) -> None:
     for cow in cows_nearby(mc, radius=20):
         print(f"{cow['name']}: {cow['distance']:.1f} blocks away")
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         print_cows(mc)
 
 

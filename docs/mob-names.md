@@ -18,7 +18,7 @@ Search the list or pick a group, then click a name to copy it with its quotes.
 ## Where you use a mob name
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 cow = mc.nearest_entity("cow")
 if cow is None:

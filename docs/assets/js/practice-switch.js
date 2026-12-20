@@ -3,7 +3,7 @@
    says which one is open, so a link can point at a kind. */
 (function () {
   "use strict";
-  var STORE = "minecraft-remote-practice-kind";
+  var STORE = "remotecraft-practice-kind";
   /* One picture per kind, by the id of its panel. */
   var ICONS = {
     quiz: "M7 2v11h3v9l7-12h-4l4-8z",

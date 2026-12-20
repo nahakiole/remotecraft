@@ -2,12 +2,12 @@ from __future__ import annotations
 
 import argparse
 
-from minecraft_remote import (
-    MinecraftRemote,
-    MinecraftRemoteNavigationError,
-    MinecraftRemotePauseError,
-    MinecraftRemoteTargetError,
-    MinecraftRemoteTimeoutError,
+from remotecraft import (
+    RemoteCraft,
+    RemoteCraftNavigationError,
+    RemoteCraftPauseError,
+    RemoteCraftTargetError,
+    RemoteCraftTimeoutError,
 )
 
 
@@ -27,7 +27,7 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def nearby_diamonds(mc: MinecraftRemote, radius: int) -> list[dict]:
+def nearby_diamonds(mc: RemoteCraft, radius: int) -> list[dict]:
     diamonds = [block for block in mc.scan_blocks(radius) if block["id"] in DIAMOND_ORES]
     return sorted(diamonds, key=lambda block: block["distance"])
 
@@ -53,7 +53,7 @@ def report_diamonds(diamonds: list[dict]) -> None:
         )
 
 
-def approach_and_verify(mc: MinecraftRemote, target: dict, timeout: float) -> bool:
+def approach_and_verify(mc: RemoteCraft, target: dict, timeout: float) -> bool:
     mc.navigate_to_block(
         target["x"],
         target["y"],
@@ -82,7 +82,7 @@ def main() -> int:
     should_approach = args.approach or args.mine
 
     try:
-        with MinecraftRemote() as mc:
+        with RemoteCraft() as mc:
             diamonds = nearby_diamonds(mc, args.radius)
             report_diamonds(diamonds)
             if not diamonds or not should_approach:
@@ -103,10 +103,10 @@ def main() -> int:
             mc.mine_block(target["x"], target["y"], target["z"], timeout=15)
             print("Diamond ore mined")
             return 0
-    except MinecraftRemotePauseError:
+    except RemoteCraftPauseError:
         print("Stopped because Escape opened the Game Menu")
         return 0
-    except (MinecraftRemoteNavigationError, MinecraftRemoteTargetError, MinecraftRemoteTimeoutError) as error:
+    except (RemoteCraftNavigationError, RemoteCraftTargetError, RemoteCraftTimeoutError) as error:
         print(f"Could not reach or mine the diamond ore: {error}")
         return 2
 

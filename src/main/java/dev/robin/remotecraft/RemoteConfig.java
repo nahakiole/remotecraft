@@ -1,4 +1,4 @@
-package dev.robin.mcremote;
+package dev.robin.remotecraft;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -17,7 +17,8 @@ public record RemoteConfig(boolean enabled, String host, int port, boolean allow
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     public static RemoteConfig load() {
-        Path path = FabricLoader.getInstance().getConfigDir().resolve("minecraft-remote.json");
+        Path path = FabricLoader.getInstance().getConfigDir().resolve("remotecraft.json");
+        moveOldConfig(path);
         RemoteConfig defaults = new RemoteConfig(true, "127.0.0.1", 8765, false);
 
         if (!Files.exists(path)) {
@@ -34,13 +35,26 @@ public record RemoteConfig(boolean enabled, String host, int port, boolean allow
                 json.has("allowNonLocalClients") ? json.get("allowNonLocalClients").getAsBoolean() : defaults.allowNonLocalClients()
             );
         } catch (IOException | RuntimeException error) {
-            MinecraftRemoteClient.LOGGER.warn("Failed to read minecraft-remote.json, using defaults", error);
+            RemoteCraftClient.LOGGER.warn("Failed to read remotecraft.json, using defaults", error);
             return defaults;
         }
     }
 
     public InetAddress bindAddress() throws UnknownHostException {
         return InetAddress.getByName(host);
+    }
+
+    /** The mod used to be called Minecraft Remote: keep the settings from that time. */
+    private static void moveOldConfig(Path path) {
+        Path old = path.resolveSibling("minecraft-remote.json");
+        if (Files.exists(path) || !Files.exists(old)) {
+            return;
+        }
+        try {
+            Files.move(old, path);
+        } catch (IOException error) {
+            RemoteCraftClient.LOGGER.warn("Failed to move minecraft-remote.json to remotecraft.json", error);
+        }
     }
 
     private static void writeDefault(Path path, RemoteConfig defaults) {
@@ -56,7 +70,7 @@ public record RemoteConfig(boolean enabled, String host, int port, boolean allow
                 GSON.toJson(json, writer);
             }
         } catch (IOException error) {
-            MinecraftRemoteClient.LOGGER.warn("Failed to write default minecraft-remote.json", error);
+            RemoteCraftClient.LOGGER.warn("Failed to write default remotecraft.json", error);
         }
     }
 }

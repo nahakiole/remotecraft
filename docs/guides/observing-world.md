@@ -17,7 +17,7 @@ The first half shows the main helpers. The second half,
 more, such as your health and hunger.
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 position = mc.player_position
 mc.chat("I am at", round(position.x), round(position.y), round(position.z))
@@ -27,7 +27,7 @@ mc.chat("Health:", state["health"], "Food:", state["food"])
 ```
 
 This script uses easy mode, like the tutorials. The rest of this page uses the
-full form with `def main()` and `with MinecraftRemote() as mc:`. Both forms
+full form with `def main()` and `with RemoteCraft() as mc:`. Both forms
 work with every command; [Structuring a Python bot](project-structure.md)
 explains when the full form helps.
 
@@ -53,7 +53,7 @@ Short helpers answer one question each, without the dictionary:
 | `mc.is_on_fire` | `True` while you burn | `False` |
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.chat("You are in the", mc.dimension, "in a", mc.biome, "biome")
 mc.chat("Health:", mc.health, "Food:", mc.food)
@@ -77,11 +77,11 @@ one with that name. The `*` is a **wildcard**: it stands for "anything", so
 `"*_log"` finds oak logs, birch logs, spruce logs and every other log.
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         log = mc.nearest_block("*_log", radius=10)
         if log is None:
@@ -114,11 +114,11 @@ how many blocks away it was.
 A `for` loop can go through them one by one.
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         ores = mc.find_nearby_blocks("*_ore", radius=12)
         mc.chat("I found", len(ores), "ore blocks")
         for ore in ores[:5]:
@@ -153,11 +153,11 @@ fish, bats and so on. It leaves out monsters, villagers, dropped items and
 arrows. `nearest_animal()` gives just the closest one, or `None`.
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         animals = mc.find_animals(radius=20)
         mc.chat("Animals nearby:", len(animals))
@@ -187,11 +187,11 @@ dropped items. Each entity can tell you what kind it is with `is_animal` and
 `is_monster`:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         for entity in mc.find_nearby_entities(radius=24):
             if entity.is_monster:
                 mc.chat("Careful:", entity.display_name, round(entity.distance), "blocks away")
@@ -212,7 +212,7 @@ Villagers, dropped items, arrows and boats are neither animals nor monsters.
     `find_animals()`, `is_animal` and `is_monster` are most accurate with the
     newest mod release, which tells Python which group each creature belongs
     to. With an older mod, `is_animal` uses a built-in list of animal names,
-    and `is_monster` is always false. Run `uv run minecraft-remote install` to
+    and `is_monster` is always false. Run `uv run remotecraft install` to
     update.
 
 ## Check what is under the crosshair
@@ -224,11 +224,11 @@ there. `["name"]` is the name shown in the game, for blocks and for
 creatures.
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         target = mc.looking_at
         if target["type"] == "block":
@@ -256,7 +256,7 @@ position from `position_ahead()`, a block you found, or three numbers:
 `mc.block_at(10, 64, -3)`.
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 spot = mc.position_ahead(1, up=-1)
 ground = mc.block_at(spot)
@@ -275,7 +275,7 @@ The block from `block_at` also carries **details**, called properties.
 `"false"`. For crops, `block.is_fully_grown` does the age check for you:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 wheat = mc.find_nearby_blocks("wheat", radius=8)
 ripe = 0
@@ -311,7 +311,7 @@ sunset, and `18000` is midnight. `mc.is_day` turns `False` at about `12500`,
 when monsters can start to appear outside.
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.chat("It is", mc.clock)
 if mc.is_day:
@@ -335,7 +335,7 @@ again, so the answer is always fresh.
 does something.
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.chat("Sneak within 10 seconds")
 sneaked = False
@@ -360,7 +360,7 @@ called it. The **first** call gives an empty list and starts listening, so
 call it once at the start.
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.read_chat()
 mc.chat("Type something in the chat. You have 20 seconds")
@@ -381,7 +381,7 @@ player presses **T**, types, and presses **Enter**. `ask` gives back the
 typed text, or `None` when nobody answered in time.
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 answer = mc.ask("What should I build? tower or wall", timeout=60)
 if answer is None:
@@ -407,11 +407,11 @@ Two short helpers read your inventory. `mc.count("oak_log")` gives a number.
 `mc.has("oak_planks", 4)` answers `True` or `False`.
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         logs = mc.count("*_log")
         mc.chat("I carry", logs, "logs")
         if mc.has("oak_planks", 4):
@@ -440,11 +440,11 @@ same moment. Print the whole thing to see every field:
 ```python
 from pprint import pprint
 
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         pprint(mc.state())
 
 
@@ -474,11 +474,11 @@ A stop condition reads a value and ends the automation when it is out of
 range:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         state = mc.state()
         if state["health"] <= 6:
             mc.chat("Low health: stopping automation")
@@ -495,11 +495,11 @@ if __name__ == "__main__":
 variables:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         position = mc.player_position
         print(position.x, position.y, position.z)
 
@@ -548,11 +548,11 @@ Here is the same check written with `match` (structural pattern matching),
 which needs Python 3.10 or newer. The SDK already requires that.
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         target = mc.looking_at
         match target.get("type"):
             case "block":
@@ -607,17 +607,17 @@ the radius between `1` and `16` (it **clamps** it): a bigger number counts as
 they reach much further: up to `radius=256`. They only see the part of the
 world your game has loaded, which is about your render distance (12 chunks
 are 192 blocks). An older mod that cannot do this
-search still stops at 16; update it with `uv run minecraft-remote install`.
+search still stops at 16; update it with `uv run remotecraft install`.
 
 This example uses the lower-level **dictionary style**, `block["id"]`, which
 works on every result:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         TARGETS = {
             "minecraft:diamond_ore",
             "minecraft:deepslate_diamond_ore",
@@ -650,11 +650,11 @@ the `minecraft:` prefix. Its list is already sorted nearest first, so `min()`
 is not needed, but it does no harm:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         logs = mc.find_nearby_blocks("minecraft:oak_log", radius=10)
         nearest = min(logs, key=lambda block: block["distance"], default=None)
         print(nearest)
@@ -672,11 +672,11 @@ player. Its radius is kept between `1` and `64`. The entity helpers
 `nearest_animal()`) use it and default to radius `16`.
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         animals = {
             "minecraft:cow",
             "minecraft:sheep",
@@ -697,11 +697,11 @@ In this dictionary style, `entity["name"]` is the game name (`Cow`) and
 `interact_entity()` needs (you can also pass the whole entity):
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         nearest_cow = min(
             (entity for entity in mc.scan_entities(12) if entity["type"] == "minecraft:cow"),
             key=lambda entity: entity["distance"],
@@ -729,11 +729,11 @@ smallest question that answers what you need:
 ```python
 import time
 
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         deadline = time.monotonic() + 10
         while time.monotonic() < deadline:
             state = mc.state()
@@ -763,7 +763,7 @@ that and let a small part of the program do the live work:
 ```python
 from collections.abc import Iterable
 
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 TARGETS = {
@@ -781,7 +781,7 @@ def nearest_matching(blocks: Iterable[dict], ids: set[str]) -> dict | None:
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         target = nearest_matching(mc.scan_blocks(8), TARGETS)
         print(target or "No matching ore found")
 

@@ -15,7 +15,7 @@ For what the numbers behind directions mean, read
 make a quarter turn unless you give a different number of degrees.
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 mc.walk_forward(3)
@@ -25,7 +25,7 @@ mc.turn_around()
 ```
 
 This script uses easy mode, like the tutorials. The rest of this page uses the
-full form with `def main()` and `with MinecraftRemote() as mc:`. Both forms
+full form with `def main()` and `with RemoteCraft() as mc:`. Both forms
 work with every command; [Structuring a Python bot](project-structure.md)
 explains when the full form helps.
 
@@ -38,7 +38,7 @@ explains when the full form helps.
   food more quickly.
 - `walk_forward()` hops up a single one-block step in the way. If something
   taller stops you, the program stops with a
-  `MinecraftRemoteNavigationError` that says how far you got and what is in
+  `RemoteCraftNavigationError` that says how far you got and what is in
   the way:
 
 ```text
@@ -50,11 +50,11 @@ I only walked 1.3 of 3 blocks. oak_log is in the way.
 For everyday turning you do not need angles:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         mc.turn_right()       # quarter turn to the right
         mc.turn_left(45)      # 45 degrees to the left
@@ -81,15 +81,15 @@ about 2 blocks in front, so the target stays within reach of your hand. On the
 way it plans a safe route around walls, water and drops.
 
 ```python
-from minecraft_remote import (
-    MinecraftRemote,
-    MinecraftRemoteNavigationError,
-    MinecraftRemoteTimeoutError,
+from remotecraft import (
+    RemoteCraft,
+    RemoteCraftNavigationError,
+    RemoteCraftTimeoutError,
 )
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         log = mc.nearest_block("*_log", radius=12)
         if log is None:
@@ -97,9 +97,9 @@ def main() -> None:
             return
         try:
             mc.walk_to(log)
-        except MinecraftRemoteNavigationError:
+        except RemoteCraftNavigationError:
             mc.chat("I could not find a safe way there")
-        except MinecraftRemoteTimeoutError:
+        except RemoteCraftTimeoutError:
             mc.chat("That took too long, so I stopped")
         else:
             mc.look_at(log)
@@ -118,7 +118,7 @@ The `else:` part of a `try` runs only when no error happened.
 - Check for `None` first. `walk_to(None)` stops with an error that reminds
   you to check.
 - The search sees through walls. The tree might be on the other side of a
-  cliff, and then `walk_to()` raises `MinecraftRemoteNavigationError`.
+  cliff, and then `walk_to()` raises `RemoteCraftNavigationError`.
 - You can also give three numbers: `mc.walk_to(10, 64, -3)`.
 - To stop closer or farther away, add `stop_distance`, for example
   `mc.walk_to(log, stop_distance=3)`.
@@ -135,7 +135,7 @@ The `else:` part of a `try` runs only when no error happened.
   result then has a `"navigation_note"`, such as `"target is 6 blocks below"`:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 ore = mc.nearest_block("*_ore", radius=12)
@@ -181,7 +181,7 @@ The result tells you what the walk did. `result["blocks_placed"]` and
 `result["blocks_broken"]` are numbers for this walk:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 log = mc.nearest_block("*_log", radius=12)
@@ -203,7 +203,7 @@ parts off when that would be a problem:
 - when you need your dirt or cobblestone for something else.
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 spot = mc.position_ahead(8)
@@ -214,7 +214,7 @@ Each switch works on its own. `place_blocks=False` keeps your blocks but
 still lets the walker break leaves and dig earth.
 
 When the walk needs blocks and you have none, it stops with a
-`MinecraftRemoteNavigationError` that says so:
+`RemoteCraftNavigationError` that says so:
 
 ```text
 I could not find a safe way to walk to (10, 64, -3). It may be too far away, behind a wall, or across a cliff. I could build a way with a few blocks, but you have no dirt or cobblestone to place. Try walking closer yourself first.
@@ -226,11 +226,11 @@ I could not find a safe way to walk to (10, 64, -3). It may be too far away, beh
 at its middle, and a creature at its body.
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         cow = mc.nearest_entity("cow")
         if cow is None:
@@ -259,11 +259,11 @@ higher, and `right=1` is one block to your right. The direction is rounded to
 the nearest of north, east, south or west.
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         spot = mc.position_ahead(6)
         mc.chat("Six blocks ahead is", spot)
@@ -291,11 +291,11 @@ the route planner has, and how to keep a long program safe.
 ### Why `resume_game()` comes first
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         mc.walk_forward(3)
 
@@ -307,7 +307,7 @@ if __name__ == "__main__":
 `resume_game()` brings the Minecraft window to the front and closes a
 single-player pause menu that is already open. If the pause menu opens again
 later, movement commands treat it as an emergency stop and raise
-`MinecraftRemotePauseError`.
+`RemoteCraftPauseError`.
 
 ### Directions as numbers: yaw and pitch
 
@@ -321,11 +321,11 @@ has a compass picture and tables.
 it):
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.look(yaw=90)    # positive yaw turns right, negative turns left
         mc.look(pitch=20)  # positive pitch looks down, negative looks up
 
@@ -338,11 +338,11 @@ if __name__ == "__main__":
 before:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.set_look(yaw=0, pitch=0, seconds=0.3)
 
 
@@ -357,11 +357,11 @@ Set `seconds=0` to snap at once. The older `steps` argument still works so old
 scripts run, but it no longer changes how the turn is animated:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.set_look(180, 0, seconds=0)
 
 
@@ -374,11 +374,11 @@ three numbers it aims at the middle of that block. With `center=False` it
 aims at the exact point you give:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.look_at(x=12, y=65, z=-8)  # aims at block center
         mc.look_at(x=12.2, y=65.9, z=-8.1, center=False)
 
@@ -394,11 +394,11 @@ if __name__ == "__main__":
 that time. `press()` is a short way to press for a moment:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.key("forward", True, seconds=0.5)
         mc.press("jump", seconds=0.2)
         mc.release("forward")
@@ -414,11 +414,11 @@ release it. Put `release_all()` in a `finally:` block so it runs even when an
 error happens:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         try:
             mc.key("sneak", True)
             mc.walk_forward(2)
@@ -439,11 +439,11 @@ A timed key command normally **waits**: Python does not go on to the next
 line until the time is up. This is called **blocking**.
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.move_forward(seconds=2)  # Python waits
 
 
@@ -456,11 +456,11 @@ This is **non-blocking**, useful when your program has other work to do in the
 meantime:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.move_forward(seconds=2, blocking=False)
         for check in range(10):
             state = mc.wait(0.2)
@@ -486,11 +486,11 @@ as `blocking=False`. Despite the name, it has nothing to do with Python's
 time:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.walk_forward(5)
         mc.walk_forward(-2)  # walk backward
         mc.walk_forward(8, sprint=True, tolerance=0.25, timeout=10)
@@ -509,7 +509,7 @@ about 0.9 seconds for 1 block, 1.1 seconds for 2 and 1.2 seconds for 3. That
 makes stepping cell by cell in a loop reliable:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 start = mc.player_position
@@ -522,7 +522,7 @@ mc.chat("Moved", round(abs(end.x - start.x) + abs(end.z - start.z), 2), "blocks 
 ```
 
 This needs the current mod, which counts ticks for timed key presses. With an
-older mod, run `uv run minecraft-remote install`.
+older mod, run `uv run remotecraft install`.
 
 For longer walks, and sprints over 3 blocks, it:
 
@@ -539,21 +539,21 @@ takes about 14 seconds.
 
 If you stop moving, it looks at the block in front of you.
 A single one-block step with room above it is hopped once. Anything else ends
-the walk with `MinecraftRemoteNavigationError`:
+the walk with `RemoteCraftNavigationError`:
 
 ```text
 I only walked 1.3 of 3 blocks. oak_log is in the way.
 ```
 
 When it cannot name the block, the second sentence is `Something is in the
-way.` If `timeout` seconds pass first, it raises `MinecraftRemoteTimeoutError`:
+way.` If `timeout` seconds pass first, it raises `RemoteCraftTimeoutError`:
 
 ```text
 I only walked 2.1 of 5 blocks because it took too long. Something may be in the way.
 ```
 
 Without `timeout`, it picks a time limit from the distance. Opening the pause
-menu while walking raises `MinecraftRemotePauseError`.
+menu while walking raises `RemoteCraftPauseError`.
 
 It measures how far you ended up from the start in a straight line, not the
 length of the path you walked. Being knocked back, water and sliding sideways
@@ -574,11 +574,11 @@ These three walk to a target, from simplest to most adjustable:
 0.2 blocks of `stop_distance`.
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.walk_to_block(10, 64, -3, stop_distance=1.5, timeout=15)
 
 
@@ -597,7 +597,7 @@ The map holds the real shape of every block, so slabs, stairs, paths, snow
 layers, and **open doors and gates** are understood: an open door can be
 walked through, a closed one is a wall. With an older mod that has no
 `nav_scan`, the planner guesses shapes from block names instead; run
-`uv run minecraft-remote install` to update.
+`uv run remotecraft install` to update.
 
 The default route:
 
@@ -635,11 +635,11 @@ saves more than about 8 blocks of walking.
 | `scaffold_blocks` | dirt, cobblestone, cobbled_deepslate, netherrack, stone, sandstone, `*_planks` | which blocks may be placed, in the order they are used; sand and gravel are never used |
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         result = mc.walk_to(
             10,
@@ -664,7 +664,7 @@ I could not find a safe way to walk to (10, 64, -3). It may be too far away, beh
 ```
 
 When placing or breaking keeps failing (three times), the walk stops with
-`MinecraftRemoteNavigationError`. The middle sentence is the reason for the
+`RemoteCraftNavigationError`. The middle sentence is the reason for the
 last failure, such as `You have no blocks left to build with.`:
 
 ```text
@@ -691,7 +691,7 @@ progress along the route. Sliding sideways along a wall does not count. The
 first time progress stops, it tries one short hop. After that, it marks the
 spot it could not enter as blocked, scans again and plans a new route. After
 three times stuck without getting closer, it gives up with a
-`MinecraftRemoteNavigationError`.
+`RemoteCraftNavigationError`.
 
 The smooth camera turns run inside the mod at roughly one update per frame
 drawn on screen. Python sends one timed direction target per steering step
@@ -715,11 +715,11 @@ the target may be out of reach.
 Call `navigate_to_block()` yourself when you want to change those choices:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.navigate_to_block(
             10,
             64,
@@ -763,7 +763,7 @@ gentle slopes, and `0` only when the program must never step downhill; on
 hilly ground it can make an easy destination impossible to reach.
 
 When no safe route can be seen, the walk raises
-`MinecraftRemoteNavigationError`. The message names what is in the way when
+`RemoteCraftNavigationError`. The message names what is in the way when
 it can:
 
 ```text
@@ -778,7 +778,7 @@ message is:
 I got stuck on the way to (10, 64, -3), blocked by oak_fence at 9, 64, -3. Walk around it and try again.
 ```
 
-When the time runs out, it raises `MinecraftRemoteTimeoutError`:
+When the time runs out, it raises `RemoteCraftTimeoutError`:
 
 ```text
 I stopped 4.2 blocks away from (10, 64, -3) because it took too long. Something may be in the way.
@@ -796,11 +796,11 @@ covered route when there is no open one.
 Set `avoid_caves=False` to choose mainly by how short the route is:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.navigate_to_block(10, 64, -3, avoid_caves=False)
 
 
@@ -814,11 +814,11 @@ In an open area you have already checked, you can skip route planning but
 keep smooth walking and live steering:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.walk_to_block(10, 64, -3, pathfinding=False)
 
 
@@ -855,16 +855,16 @@ written in the lower-level dictionary style (`log["x"]`) that every search
 result also supports:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
-def nearest_log(mc: MinecraftRemote) -> dict | None:
+def nearest_log(mc: RemoteCraft) -> dict | None:
     logs = mc.find_nearby_blocks("minecraft:oak_log", radius=8)
     return min(logs, key=lambda block: block["distance"], default=None)
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         log = nearest_log(mc)
         if log is None:
@@ -887,16 +887,16 @@ With the friendly helpers this is `mc.walk_to(log, stop_distance=2.5)` and
 Read the crosshair afterwards and act only if it shows the block you meant:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
-def nearest_log(mc: MinecraftRemote) -> dict | None:
+def nearest_log(mc: RemoteCraft) -> dict | None:
     logs = mc.find_nearby_blocks("minecraft:oak_log", radius=8)
     return min(logs, key=lambda block: block["distance"], default=None)
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         target = nearest_log(mc)
         if target is None:
@@ -930,17 +930,17 @@ fail. A longer program should still clean up once at the top, so no key stays
 held if something goes wrong in between:
 
 ```python
-from minecraft_remote import MinecraftRemote, MinecraftRemoteError
+from remotecraft import RemoteCraft, RemoteCraftError
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         try:
             mc.resume_game()
             mc.walk_forward(5)
             mc.look(yaw=90)
             mc.walk_forward(2)
-        except MinecraftRemoteError as error:
+        except RemoteCraftError as error:
             print(f"Stopped: {error}")
         finally:
             mc.release_all()
@@ -950,7 +950,7 @@ if __name__ == "__main__":
     main()
 ```
 
-`MinecraftRemoteError` catches every Minecraft Remote error. Easy mode does
+`RemoteCraftError` catches every RemoteCraft error. Easy mode does
 this cleanup for you when the program ends.
 
 ## Next

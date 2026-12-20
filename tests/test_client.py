@@ -8,14 +8,14 @@ import unittest
 from collections import deque
 from unittest.mock import call, patch
 
-from minecraft_remote import (
-    MinecraftRemote,
-    MinecraftRemoteCommandError,
-    MinecraftRemoteError,
-    MinecraftRemoteNavigationError,
-    MinecraftRemotePauseError,
-    MinecraftRemoteTargetError,
-    MinecraftRemoteTimeoutError,
+from remotecraft import (
+    RemoteCraft,
+    RemoteCraftCommandError,
+    RemoteCraftError,
+    RemoteCraftNavigationError,
+    RemoteCraftPauseError,
+    RemoteCraftTargetError,
+    RemoteCraftTimeoutError,
     PlayerPosition,
 )
 
@@ -43,15 +43,15 @@ class FakeWebSocket:
         self.closed = True
 
 
-class MinecraftRemoteTests(unittest.TestCase):
+class RemoteCraftTests(unittest.TestCase):
     def test_readable_state_properties_return_fresh_values(self) -> None:
         state = {
             "position": {"x": 10.25, "y": 64.0, "z": -3.75},
             "looking_at": {"type": "block", "id": "minecraft:stone", "x": 10, "y": 63, "z": -4},
         }
-        client = MinecraftRemote()
+        client = RemoteCraft()
 
-        with patch.object(MinecraftRemote, "state", return_value=state) as get_state:
+        with patch.object(RemoteCraft, "state", return_value=state) as get_state:
             position = client.player_position
             x = client.player_x
             y = client.player_y
@@ -74,15 +74,15 @@ class MinecraftRemoteTests(unittest.TestCase):
         }
         initial = {"looking_at": target, "pause_screen": False}
         gone = {"looking_at": {"type": "miss"}, "pause_screen": False}
-        client = MinecraftRemote()
+        client = RemoteCraft()
 
         with (
-            patch.object(MinecraftRemote, "state", side_effect=[initial, gone]) as get_state,
-            patch.object(MinecraftRemote, "key") as key,
-            patch.object(MinecraftRemote, "attack", return_value=initial) as attack,
-            patch.object(MinecraftRemote, "_block_still_there", return_value=False),
-            patch.object(MinecraftRemote, "_movement_cleanup") as cleanup,
-            patch("minecraft_remote.client.time.sleep") as sleep,
+            patch.object(RemoteCraft, "state", side_effect=[initial, gone]) as get_state,
+            patch.object(RemoteCraft, "key") as key,
+            patch.object(RemoteCraft, "attack", return_value=initial) as attack,
+            patch.object(RemoteCraft, "_block_still_there", return_value=False),
+            patch.object(RemoteCraft, "_movement_cleanup") as cleanup,
+            patch("remotecraft.client.time.sleep") as sleep,
         ):
             result = client.mine_block()
 
@@ -94,7 +94,7 @@ class MinecraftRemoteTests(unittest.TestCase):
         cleanup.assert_called_once_with()
 
     def test_mine_block_aims_at_explicit_coordinates_and_rejects_obstruction(self) -> None:
-        client = MinecraftRemote()
+        client = RemoteCraft()
         obstructed = {
             "looking_at": {
                 "type": "block",
@@ -106,10 +106,10 @@ class MinecraftRemoteTests(unittest.TestCase):
         }
 
         with (
-            patch.object(MinecraftRemote, "look_at", return_value=obstructed) as look_at,
-            patch.object(MinecraftRemote, "key") as key,
+            patch.object(RemoteCraft, "look_at", return_value=obstructed) as look_at,
+            patch.object(RemoteCraft, "key") as key,
         ):
-            with self.assertRaisesRegex(MinecraftRemoteTargetError, "could not aim at the block"):
+            with self.assertRaisesRegex(RemoteCraftTargetError, "could not aim at the block"):
                 client.mine_block(4, 64, 5, look_seconds=0.3)
 
         look_at.assert_called_once_with(4, 64, 5, seconds=0.3)
@@ -125,33 +125,33 @@ class MinecraftRemoteTests(unittest.TestCase):
                 "z": -2,
             }
         }
-        client = MinecraftRemote()
+        client = RemoteCraft()
 
         with (
-            patch.object(MinecraftRemote, "state", return_value=state),
-            patch.object(MinecraftRemote, "key"),
-            patch.object(MinecraftRemote, "attack", side_effect=MinecraftRemoteError("failed")),
-            patch.object(MinecraftRemote, "_movement_cleanup") as cleanup,
+            patch.object(RemoteCraft, "state", return_value=state),
+            patch.object(RemoteCraft, "key"),
+            patch.object(RemoteCraft, "attack", side_effect=RemoteCraftError("failed")),
+            patch.object(RemoteCraft, "_movement_cleanup") as cleanup,
         ):
-            with self.assertRaisesRegex(MinecraftRemoteError, "failed"):
+            with self.assertRaisesRegex(RemoteCraftError, "failed"):
                 client.mine_block()
 
         cleanup.assert_called_once_with()
 
     def test_mine_block_requires_complete_coordinates(self) -> None:
         with self.assertRaisesRegex(ValueError, "supplied together"):
-            MinecraftRemote().mine_block(1, 2)
+            RemoteCraft().mine_block(1, 2)
 
     def test_debug_mode_traces_socket_messages_and_duration(self) -> None:
         stream = io.StringIO()
-        client = MinecraftRemote(debug=True, debug_stream=stream)
+        client = RemoteCraft(debug=True, debug_stream=stream)
 
-        with patch("minecraft_remote.client.create_connection", return_value=FakeWebSocket()):
+        with patch("remotecraft.client.create_connection", return_value=FakeWebSocket()):
             result = client.ping()
 
         self.assertEqual(result, {"method": "ping"})
         records = [
-            json.loads(line.removeprefix("[minecraft-remote] "))
+            json.loads(line.removeprefix("[remotecraft] "))
             for line in stream.getvalue().splitlines()
         ]
         events = [record["event"] for record in records]
@@ -170,22 +170,22 @@ class MinecraftRemoteTests(unittest.TestCase):
                 raise TimeoutError("no response")
 
         websocket = TimeoutWebSocket()
-        client = MinecraftRemote()
-        with patch("minecraft_remote.client.create_connection", return_value=websocket):
-            with self.assertRaisesRegex(MinecraftRemoteTimeoutError, "receive timed out") as raised:
+        client = RemoteCraft()
+        with patch("remotecraft.client.create_connection", return_value=websocket):
+            with self.assertRaisesRegex(RemoteCraftTimeoutError, "receive timed out") as raised:
                 client.ping()
 
         self.assertIsInstance(raised.exception, TimeoutError)
         self.assertIsNone(client._ws)
         self.assertTrue(client._connection_failed)
         self.assertTrue(websocket.closed)
-        with patch.object(MinecraftRemote, "release_all") as release_all:
+        with patch.object(RemoteCraft, "release_all") as release_all:
             client._movement_cleanup()
         release_all.assert_not_called()
 
     def test_call_serializes_shared_connection(self) -> None:
         websocket = FakeWebSocket()
-        client = MinecraftRemote()
+        client = RemoteCraft()
         results: list[str] = []
         start = threading.Barrier(3)
 
@@ -193,7 +193,7 @@ class MinecraftRemoteTests(unittest.TestCase):
             start.wait()
             results.append(client.call(method)["method"])
 
-        with patch("minecraft_remote.client.create_connection", return_value=websocket):
+        with patch("remotecraft.client.create_connection", return_value=websocket):
             threads = [threading.Thread(target=call, args=(method,)) for method in ("ping", "state")]
             for thread in threads:
                 thread.start()
@@ -213,12 +213,12 @@ class MinecraftRemoteTests(unittest.TestCase):
                     "error": {"code": "command_failed", "message": "Game is paused"},
                 }))
 
-        with patch("minecraft_remote.client.create_connection", return_value=ErrorWebSocket()):
-            with self.assertRaisesRegex(MinecraftRemotePauseError, "command_failed: Game is paused") as raised:
-                MinecraftRemote().key("forward")
+        with patch("remotecraft.client.create_connection", return_value=ErrorWebSocket()):
+            with self.assertRaisesRegex(RemoteCraftPauseError, "command_failed: Game is paused") as raised:
+                RemoteCraft().key("forward")
 
-        self.assertIsInstance(raised.exception, MinecraftRemoteCommandError)
-        self.assertIsInstance(raised.exception, MinecraftRemoteError)
+        self.assertIsInstance(raised.exception, RemoteCraftCommandError)
+        self.assertIsInstance(raised.exception, RemoteCraftError)
         self.assertEqual(raised.exception.code, "command_failed")
         self.assertEqual(raised.exception.message, "Game is paused")
 
@@ -231,9 +231,9 @@ class MinecraftRemoteTests(unittest.TestCase):
                     "error": {"code": "invalid_params", "message": "slot must be a number"},
                 }))
 
-        with patch("minecraft_remote.client.create_connection", return_value=ErrorWebSocket()):
-            with self.assertRaises(MinecraftRemoteCommandError) as raised:
-                MinecraftRemote().call("select_hotbar", slot="first")
+        with patch("remotecraft.client.create_connection", return_value=ErrorWebSocket()):
+            with self.assertRaises(RemoteCraftCommandError) as raised:
+                RemoteCraft().call("select_hotbar", slot="first")
 
         self.assertEqual(raised.exception.code, "invalid_params")
         self.assertEqual(raised.exception.message, "slot must be a number")
@@ -248,18 +248,18 @@ class MinecraftRemoteTests(unittest.TestCase):
             "position": {"x": 0.0, "y": 64.0, "z": 0.0},
             "pause_screen": True,
         }
-        client = MinecraftRemote()
+        client = RemoteCraft()
 
         with (
-            patch.object(MinecraftRemote, "state", side_effect=[moving, paused]),
-            patch.object(MinecraftRemote, "key"),
-            patch.object(MinecraftRemote, "_movement_cleanup") as cleanup,
-            patch("minecraft_remote.client.time.sleep"),
+            patch.object(RemoteCraft, "state", side_effect=[moving, paused]),
+            patch.object(RemoteCraft, "key"),
+            patch.object(RemoteCraft, "_movement_cleanup") as cleanup,
+            patch("remotecraft.client.time.sleep"),
         ):
-            with self.assertRaises(MinecraftRemotePauseError) as raised:
+            with self.assertRaises(RemoteCraftPauseError) as raised:
                 client.walk_forward(3, timeout=1)
 
-        self.assertNotIsInstance(raised.exception, MinecraftRemoteTimeoutError)
+        self.assertNotIsInstance(raised.exception, RemoteCraftTimeoutError)
         cleanup.assert_called_once_with()
 
     def test_walk_forward_deadline_has_specific_timeout_type(self) -> None:
@@ -267,35 +267,35 @@ class MinecraftRemoteTests(unittest.TestCase):
             "position": {"x": 0.0, "y": 64.0, "z": 0.0},
             "pause_screen": False,
         }
-        client = MinecraftRemote()
+        client = RemoteCraft()
 
         with (
-            patch.object(MinecraftRemote, "state", return_value=state),
-            patch.object(MinecraftRemote, "key"),
-            patch.object(MinecraftRemote, "_movement_cleanup"),
+            patch.object(RemoteCraft, "state", return_value=state),
+            patch.object(RemoteCraft, "key"),
+            patch.object(RemoteCraft, "_movement_cleanup"),
         ):
-            with self.assertRaises(MinecraftRemoteTimeoutError) as raised:
+            with self.assertRaises(RemoteCraftTimeoutError) as raised:
                 client.walk_forward(3, timeout=0)
 
         self.assertIsInstance(raised.exception, TimeoutError)
 
     def test_specialized_errors_remain_catchable_by_base_class(self) -> None:
         for error in (
-            MinecraftRemoteTimeoutError("late"),
-            MinecraftRemotePauseError("paused"),
-            MinecraftRemoteNavigationError("blocked"),
-            MinecraftRemoteTargetError("wrong target"),
+            RemoteCraftTimeoutError("late"),
+            RemoteCraftPauseError("paused"),
+            RemoteCraftNavigationError("blocked"),
+            RemoteCraftTargetError("wrong target"),
         ):
-            self.assertIsInstance(error, MinecraftRemoteError)
+            self.assertIsInstance(error, RemoteCraftError)
 
     def test_nonblocking_walk_does_not_move_inside_stop_distance(self) -> None:
         state = {"position": {"x": 10.5, "y": 64.0, "z": -2.5}}
-        client = MinecraftRemote()
+        client = RemoteCraft()
 
         with (
-            patch.object(MinecraftRemote, "state", return_value=state),
-            patch.object(MinecraftRemote, "look_at") as look_at,
-            patch.object(MinecraftRemote, "move_forward") as move_forward,
+            patch.object(RemoteCraft, "state", return_value=state),
+            patch.object(RemoteCraft, "look_at") as look_at,
+            patch.object(RemoteCraft, "move_forward") as move_forward,
         ):
             result = client.walk_to_block(10, 64, -3, blocking=False)
 
@@ -305,11 +305,11 @@ class MinecraftRemoteTests(unittest.TestCase):
 
     def test_walk_forward_ignores_distance_within_tolerance(self) -> None:
         state = {"position": {"x": 0.0, "y": 64.0, "z": 0.0}}
-        client = MinecraftRemote()
+        client = RemoteCraft()
 
         with (
-            patch.object(MinecraftRemote, "state", return_value=state),
-            patch.object(MinecraftRemote, "key") as key,
+            patch.object(RemoteCraft, "state", return_value=state),
+            patch.object(RemoteCraft, "key") as key,
         ):
             result = client.walk_forward(0.1, tolerance=0.15)
 
@@ -318,9 +318,9 @@ class MinecraftRemoteTests(unittest.TestCase):
 
     def test_blocking_walk_to_block_uses_safe_navigator_by_default(self) -> None:
         result = {"position": {"x": 2.0, "y": 64.0, "z": 0.5}}
-        client = MinecraftRemote()
+        client = RemoteCraft()
 
-        with patch.object(MinecraftRemote, "navigate_to_block", return_value=result) as navigate:
+        with patch.object(RemoteCraft, "navigate_to_block", return_value=result) as navigate:
             actual = client.walk_to_block(2, 64, 0, scan_radius=9, max_drop=0)
 
         self.assertIs(actual, result)
@@ -348,14 +348,14 @@ class MinecraftRemoteTests(unittest.TestCase):
             {"position": {"x": 1.3, "y": 64.0, "z": 0.5}, "yaw": -90.0, "pitch": 0.0},
             {"position": {"x": 2.0, "y": 64.0, "z": 0.5}, "yaw": -90.0, "pitch": 0.0},
         ]
-        client = MinecraftRemote()
+        client = RemoteCraft()
 
         with (
-            patch.object(MinecraftRemote, "state", side_effect=states),
-            patch.object(MinecraftRemote, "key") as key,
-            patch.object(MinecraftRemote, "release_all") as release_all,
-            patch.object(MinecraftRemote, "_align_heading", side_effect=lambda yaw, state, **kwargs: state),
-            patch.object(MinecraftRemote, "_steer_toward", return_value={}) as steer,
+            patch.object(RemoteCraft, "state", side_effect=states),
+            patch.object(RemoteCraft, "key") as key,
+            patch.object(RemoteCraft, "release_all") as release_all,
+            patch.object(RemoteCraft, "_align_heading", side_effect=lambda yaw, state, **kwargs: state),
+            patch.object(RemoteCraft, "_steer_toward", return_value={}) as steer,
         ):
             result = client.walk_to_block(
                 2,
@@ -373,7 +373,7 @@ class MinecraftRemoteTests(unittest.TestCase):
 
     def test_navigation_accepts_a_waypoint_passed_inside_corridor(self) -> None:
         self.assertTrue(
-            MinecraftRemote._passed_waypoint(
+            RemoteCraft._passed_waypoint(
                 {"x": 2.8, "z": 0.6},
                 (0, 64, 0),
                 (2, 64, 0),
@@ -381,7 +381,7 @@ class MinecraftRemoteTests(unittest.TestCase):
             )
         )
         self.assertFalse(
-            MinecraftRemote._passed_waypoint(
+            RemoteCraft._passed_waypoint(
                 {"x": 2.8, "z": 1.6},
                 (0, 64, 0),
                 (2, 64, 0),
@@ -389,7 +389,7 @@ class MinecraftRemoteTests(unittest.TestCase):
             )
         )
         self.assertFalse(
-            MinecraftRemote._passed_waypoint(
+            RemoteCraft._passed_waypoint(
                 {"x": 2.3, "z": 0.5},
                 (0, 64, 0),
                 (2, 64, 0),
@@ -400,9 +400,9 @@ class MinecraftRemoteTests(unittest.TestCase):
     def test_large_heading_error_is_aligned_before_movement(self) -> None:
         state = {"position": {"x": 0.5, "y": 64.0, "z": 0.5}, "yaw": 0.0, "pitch": 0.0}
         aligned = {**state, "yaw": 90.0}
-        client = MinecraftRemote()
+        client = RemoteCraft()
 
-        with patch.object(MinecraftRemote, "set_look", return_value=aligned) as set_look:
+        with patch.object(RemoteCraft, "set_look", return_value=aligned) as set_look:
             result = client._align_heading(
                 90.0,
                 state,
@@ -415,11 +415,11 @@ class MinecraftRemoteTests(unittest.TestCase):
 
     def test_smooth_steering_sends_one_socket_update(self) -> None:
         state = {"position": {"x": 0.5, "y": 64.0, "z": 0.5}, "yaw": 0.0, "pitch": 0.0}
-        client = MinecraftRemote()
+        client = RemoteCraft()
 
         with (
-            patch.object(MinecraftRemote, "call", return_value=state) as call_method,
-            patch("minecraft_remote.client.time.sleep") as sleep,
+            patch.object(RemoteCraft, "call", return_value=state) as call_method,
+            patch("remotecraft.client.time.sleep") as sleep,
         ):
             client._steer_toward(90.0, 0.0, 0.1, state)
 
@@ -428,11 +428,11 @@ class MinecraftRemoteTests(unittest.TestCase):
 
     def test_animated_look_uses_one_mod_side_interpolation_request(self) -> None:
         state = {"position": {"x": 0.5, "y": 64.0, "z": 0.5}, "yaw": 90.0, "pitch": -10.0}
-        client = MinecraftRemote()
+        client = RemoteCraft()
 
         with (
-            patch.object(MinecraftRemote, "call", return_value=state) as call_method,
-            patch("minecraft_remote.client.time.sleep") as sleep,
+            patch.object(RemoteCraft, "call", return_value=state) as call_method,
+            patch("remotecraft.client.time.sleep") as sleep,
         ):
             result = client.set_look(90.0, -10.0, seconds=0.4, steps=2)
 

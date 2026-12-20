@@ -8,9 +8,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from minecraft_remote import MinecraftRemote, MinecraftRemoteCommandError, __version__
-from minecraft_remote.cli import main
-from minecraft_remote.doctor import (
+from remotecraft import RemoteCraft, RemoteCraftCommandError, __version__
+from remotecraft.cli import main
+from remotecraft.doctor import (
     OK,
     PROBLEM,
     SKIPPED,
@@ -20,7 +20,7 @@ from minecraft_remote.doctor import (
     check_paused,
     jar_version,
 )
-from minecraft_remote.starter import STARTER_PROGRAM
+from remotecraft.starter import STARTER_PROGRAM
 
 
 def run_cli(*args: str) -> tuple[int, str]:
@@ -122,29 +122,29 @@ class DoctorFolderCheckTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             result = check_mod_jar(make_minecraft(Path(directory)), "0.7.3")
             self.assertEqual(result.status, PROBLEM)
-            self.assertEqual(result.hint, "Run: uv run minecraft-remote install")
+            self.assertEqual(result.hint, "Run: uv run remotecraft install")
 
     def test_wrong_version_jar(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
-            folder = make_minecraft(Path(directory), jar="minecraft-remote-0.6.0.jar")
+            folder = make_minecraft(Path(directory), jar="remotecraft-0.6.0.jar")
             result = check_mod_jar(folder, "0.7.3")
             self.assertEqual(result.status, PROBLEM)
             self.assertIn("0.6.0", result.detail)
-            self.assertIn("minecraft-remote install", result.hint)
+            self.assertIn("remotecraft install", result.hint)
 
     def test_matching_jar(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
-            folder = make_minecraft(Path(directory), jar="minecraft-remote-0.7.3.jar")
+            folder = make_minecraft(Path(directory), jar="remotecraft-0.7.3.jar")
             result = check_mod_jar(folder, "0.7.3")
             self.assertEqual(result.status, OK)
-            self.assertEqual(result.detail, "minecraft-remote-0.7.3.jar")
+            self.assertEqual(result.detail, "remotecraft-0.7.3.jar")
 
     def test_jar_version_parsing(self) -> None:
-        self.assertEqual(jar_version("minecraft-remote-0.7.3.jar"), "0.7.3")
-        self.assertEqual(jar_version("minecraft-remote-0.3.jar"), "0.3")
-        self.assertIsNone(jar_version("minecraft-remote.jar"))
+        self.assertEqual(jar_version("remotecraft-0.7.3.jar"), "0.7.3")
+        self.assertEqual(jar_version("remotecraft-0.3.jar"), "0.3")
+        self.assertIsNone(jar_version("remotecraft.jar"))
         with tempfile.TemporaryDirectory() as directory:
-            folder = make_minecraft(Path(directory), jar="minecraft-remote-0.3.jar")
+            folder = make_minecraft(Path(directory), jar="remotecraft-0.3.jar")
             self.assertEqual(check_mod_jar(folder, "0.3.0").status, OK)
 
     def test_paused_is_a_note_not_a_problem(self) -> None:
@@ -168,19 +168,19 @@ class DoctorCommandTests(unittest.TestCase):
     @contextlib.contextmanager
     def game(self, state: dict | Exception):
         state_patch = (
-            patch.object(MinecraftRemote, "state", side_effect=state)
+            patch.object(RemoteCraft, "state", side_effect=state)
             if isinstance(state, Exception)
-            else patch.object(MinecraftRemote, "state", return_value=state)
+            else patch.object(RemoteCraft, "state", return_value=state)
         )
         with (
-            patch.object(MinecraftRemote, "connect"),
-            patch.object(MinecraftRemote, "ping", return_value={"ok": True}),
+            patch.object(RemoteCraft, "connect"),
+            patch.object(RemoteCraft, "ping", return_value={"ok": True}),
             state_patch,
         ):
             yield
 
     def good_folder(self) -> Path:
-        return make_minecraft(self.root, jar=f"minecraft-remote-{__version__}.jar")
+        return make_minecraft(self.root, jar=f"remotecraft-{__version__}.jar")
 
     def test_all_good(self) -> None:
         with self.game({"pause_screen": False}):
@@ -193,7 +193,7 @@ class DoctorCommandTests(unittest.TestCase):
 
     def test_connection_refused(self) -> None:
         with patch(
-            "minecraft_remote.client.create_connection",
+            "remotecraft.client.create_connection",
             side_effect=ConnectionRefusedError(61, "Connection refused"),
         ):
             code, output = self.doctor(self.good_folder())
@@ -206,7 +206,7 @@ class DoctorCommandTests(unittest.TestCase):
         self.assertIn("1 thing(s) to fix. Start with the first PROBLEM above.", output)
 
     def test_no_world(self) -> None:
-        with self.game(MinecraftRemoteCommandError("No world is loaded", code="no_world")):
+        with self.game(RemoteCraftCommandError("No world is loaded", code="no_world")):
             code, output = self.doctor(self.good_folder())
         self.assertEqual(code, 1)
         self.assertIn("PROBLEM  World", output)
@@ -232,19 +232,19 @@ class DoctorCommandTests(unittest.TestCase):
             code, output = self.doctor(make_minecraft(self.root, fabric=False))
         self.assertEqual(code, 1)
         self.assertIn("PROBLEM  Fabric", output)
-        self.assertIn("PROBLEM  Minecraft Remote mod", output)
+        self.assertIn("PROBLEM  RemoteCraft mod", output)
         self.assertIn("2 thing(s) to fix", output)
 
     def test_wrong_version_jar(self) -> None:
         with self.game({"pause_screen": False}):
-            code, output = self.doctor(make_minecraft(self.root, jar="minecraft-remote-0.1.0.jar"))
+            code, output = self.doctor(make_minecraft(self.root, jar="remotecraft-0.1.0.jar"))
         self.assertEqual(code, 1)
-        self.assertIn("PROBLEM  Minecraft Remote mod", output)
-        self.assertIn("Try this: Run: uv run minecraft-remote install", output)
+        self.assertIn("PROBLEM  RemoteCraft mod", output)
+        self.assertIn("Try this: Run: uv run remotecraft install", output)
 
     def test_url_option_is_used(self) -> None:
         with patch(
-            "minecraft_remote.client.create_connection",
+            "remotecraft.client.create_connection",
             side_effect=ConnectionRefusedError(61, "Connection refused"),
         ) as connect:
             run_cli("doctor", "--minecraft-dir", str(self.good_folder()), "--url", "ws://127.0.0.1:9999")

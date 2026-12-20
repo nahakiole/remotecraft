@@ -1,7 +1,7 @@
 import argparse
 from pprint import pprint
 
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def comma_ints(value: str) -> list[int]:
@@ -15,7 +15,7 @@ parser.add_argument("--over", type=comma_ints, default=[])
 parser.add_argument("--button", type=int, default=0)
 args = parser.parse_args()
 
-with MinecraftRemote() as mc:
+with RemoteCraft() as mc:
     mc.resume_game()
     if args.source is None or args.target is None:
         pprint(mc.container())

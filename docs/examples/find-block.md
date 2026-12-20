@@ -10,7 +10,7 @@ from __future__ import annotations
 import argparse
 from collections.abc import Iterable
 
-from minecraft_remote import MinecraftRemote, MinecraftRemoteError
+from remotecraft import RemoteCraft, RemoteCraftError
 
 
 def parse_args() -> argparse.Namespace:
@@ -43,7 +43,7 @@ def main() -> int:
     args = parse_args()
 
     try:
-        with MinecraftRemote() as mc:
+        with RemoteCraft() as mc:
             matches = matching_blocks(mc.scan_blocks(args.radius), args.block_id)
             if not matches:
                 print(f"No {args.block_id} found within radius {args.radius}.")
@@ -73,7 +73,7 @@ def main() -> int:
             else:
                 print("Reached the area, but no block is under the crosshair.")
             return 0
-    except MinecraftRemoteError as error:
+    except RemoteCraftError as error:
         print(f"Minecraft command failed: {error}")
         return 2
 
@@ -108,16 +108,16 @@ uv run python find_block.py minecraft:crafting_table --radius 12 --approach
 Before approaching, reject nearby lava:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
-def nearest_lava(mc: MinecraftRemote) -> dict | None:
+def nearest_lava(mc: RemoteCraft) -> dict | None:
     lava = [block for block in mc.scan_blocks(6) if block["id"] == "minecraft:lava"]
     return min(lava, key=lambda block: block["distance"], default=None)
 
 
 def main() -> int:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         lava = nearest_lava(mc)
         if lava is not None:
             print(f"Lava detected {lava['distance']:.1f} blocks away; not moving.")

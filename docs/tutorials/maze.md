@@ -46,7 +46,7 @@ these commands:
 Open `playground/maze_escape.py`. It holds a first try that you can run:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 from maze_tools import at_exit, step, wall_ahead
 

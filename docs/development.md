@@ -14,7 +14,7 @@ uv sync --extra docs
 uv run --extra docs mkdocs serve
 ```
 
-Open the local URL printed by MkDocs. Changes under `docs/`, `mkdocs.yml`, and `python/minecraft_remote/` trigger a rebuild.
+Open the local URL printed by MkDocs. Changes under `docs/`, `mkdocs.yml`, and `python/remotecraft/` trigger a rebuild.
 
 ## Validate the site
 
@@ -33,8 +33,8 @@ PYTHONPATH=python .venv/bin/python -m unittest tests.test_docs -v
 Every Python block must be a complete script in one of two forms:
 
 - **Easy mode**, for beginner pages: it imports `mc` from
-  `minecraft_remote.easy` and then uses it in plain top-level commands.
-- **Full form**, for everything else: it imports `MinecraftRemote`, opens the
+  `remotecraft.easy` and then uses it in plain top-level commands.
+- **Full form**, for everything else: it imports `RemoteCraft`, opens the
   client as `mc` inside `main()`, keeps reusable functions and classes at
   module level, and calls `main()` behind an `if __name__ == "__main__"` guard.
 
@@ -48,7 +48,7 @@ In the repository's GitHub settings, set **Pages → Build and deployment → So
 
 ## Updating API documentation
 
-Write Google-style docstrings on public classes and methods and keep type annotations accurate. The reference page imports `minecraft_remote.client`, so documentation builds also catch many broken imports and invalid signatures.
+Write Google-style docstrings on public classes and methods and keep type annotations accurate. The reference page imports `remotecraft.client`, so documentation builds also catch many broken imports and invalid signatures.
 
 When a method changes, review these manual pages too:
 

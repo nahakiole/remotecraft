@@ -67,12 +67,12 @@
   function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
   function between(low, high) { return low + Math.random() * (high - low); }
   function muted() {
-    try { return Boolean(JSON.parse(window.localStorage.getItem("minecraft-remote-python-quiz") || "{}").muted); } catch (error) { return false; }
+    try { return Boolean(JSON.parse(window.localStorage.getItem("remotecraft-python-quiz") || "{}").muted); } catch (error) { return false; }
   }
 
   function sound() {
     if (muted()) { return; }
-    var fallback = function () { if (typeof window.MinecraftRemoteWin === "function") { window.MinecraftRemoteWin(); } };
+    var fallback = function () { if (typeof window.RemoteCraftWin === "function") { window.RemoteCraftWin(); } };
     if (!here || typeof window.Audio !== "function") { fallback(); return; }
     var number = lastSound;
     while (number === lastSound) { number = 1 + Math.floor(Math.random() * SOUNDS); }
@@ -119,7 +119,7 @@
     },
   };
 
-  window.MinecraftRemoteParty = function (title) {
+  window.RemoteCraftParty = function (title) {
     sound();
     var old = document.querySelector(".mr-party");
     if (old) { old.remove(); }

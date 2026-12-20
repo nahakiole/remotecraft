@@ -1,6 +1,6 @@
 # Python API reference
 
-This page is generated from the public type signatures and docstrings in `python/minecraft_remote/client.py`, `models.py`, `survival.py`, and `creative.py`. Updating the implementation updates this reference the next time MkDocs builds.
+This page is generated from the public type signatures and docstrings in `python/remotecraft/client.py`, `models.py`, `survival.py`, and `creative.py`. Updating the implementation updates this reference the next time MkDocs builds.
 
 Use the task guides for behavior and examples:
 
@@ -19,15 +19,15 @@ All methods are synchronous Python methods. Parameters named `async_` are a non-
 
 ## Easy mode
 
-`from minecraft_remote.easy import mc` gives a shared `MinecraftRemote` client
+`from remotecraft.easy import mc` gives a shared `RemoteCraft` client
 for short beginner programs. It connects on first use, releases every key and
 disconnects when the program ends, and prints a short message for
-`MinecraftRemoteError` instead of a traceback. Set
-`MINECRAFT_REMOTE_TRACEBACK=1` to see full tracebacks. See
+`RemoteCraftError` instead of a traceback. Set
+`REMOTECRAFT_TRACEBACK=1` to see full tracebacks. See
 [From easy mode to a real program](../guides/project-structure.md) for when
 to move to the full form.
 
-::: minecraft_remote.models
+::: remotecraft.models
     options:
       members:
         - Position
@@ -39,19 +39,19 @@ to move to the full form.
       show_symbol_type_heading: true
       show_symbol_type_toc: true
 
-::: minecraft_remote.client
+::: remotecraft.client
     options:
       members:
-        - MinecraftRemoteError
-        - MinecraftRemoteConnectionError
-        - MinecraftRemoteTimeoutError
-        - MinecraftRemoteProtocolError
-        - MinecraftRemoteCommandError
-        - MinecraftRemotePauseError
-        - MinecraftRemoteNavigationError
-        - MinecraftRemoteTargetError
+        - RemoteCraftError
+        - RemoteCraftConnectionError
+        - RemoteCraftTimeoutError
+        - RemoteCraftProtocolError
+        - RemoteCraftCommandError
+        - RemoteCraftPauseError
+        - RemoteCraftNavigationError
+        - RemoteCraftTargetError
         - PlayerPosition
-        - MinecraftRemote
+        - RemoteCraft
       show_source: true
       show_root_heading: false
       show_root_toc_entry: false
@@ -60,10 +60,10 @@ to move to the full form.
 
 ## Survival helpers
 
-`MinecraftRemote` includes these methods from `SurvivalHelpers`, so call them
+`RemoteCraft` includes these methods from `SurvivalHelpers`, so call them
 on `mc` like every other method: `mc.eat()`, `mc.smelt("raw_iron")`.
 
-::: minecraft_remote.survival
+::: remotecraft.survival
     options:
       members:
         - SurvivalHelpers
@@ -77,11 +77,11 @@ on `mc` like every other method: `mc.eat()`, `mc.smelt("raw_iron")`.
 
 ## Creative building helpers
 
-`MinecraftRemote` includes these methods from `CreativeHelpers`:
+`RemoteCraft` includes these methods from `CreativeHelpers`:
 `mc.fill(...)`, `mc.create_blocks(mc.sphere(center, 6), "glass")`. See
 [Build: by hand and like in creative mode](../guides/building.md).
 
-::: minecraft_remote.creative
+::: remotecraft.creative
     options:
       members:
         - CreativeHelpers

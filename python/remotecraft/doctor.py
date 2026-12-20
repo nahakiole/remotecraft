@@ -5,22 +5,23 @@ from dataclasses import dataclass, fields
 from pathlib import Path
 from typing import Any, Callable
 
-from .client import MinecraftRemote, MinecraftRemoteCommandError, MinecraftRemoteError
+from .client import RemoteCraft, RemoteCraftCommandError, RemoteCraftError
 from .installer import ModInstallError, default_minecraft_dir
 
 OK = "OK"
 PROBLEM = "PROBLEM"
 SKIPPED = "SKIPPED"
 
-DEFAULT_URL: str = next(field.default for field in fields(MinecraftRemote) if field.name == "url")
+DEFAULT_URL: str = next(field.default for field in fields(RemoteCraft) if field.name == "url")
 CONNECT_TIMEOUT = 3.0
 FABRIC_INSTALLER_URL = "https://fabricmc.net/use/installer/"
-INSTALL_HINT = "Run: uv run minecraft-remote install"
+INSTALL_HINT = "Run: uv run remotecraft install"
 OPEN_WORLD_HINT = "Open a single-player world in Minecraft, then run this check again."
 
-# Same pattern installer.install_jar uses to find older Minecraft Remote jars.
-MOD_JAR_GLOB = "minecraft-remote*.jar"
-_JAR_VERSION = re.compile(r"^minecraft-remote-(\d+(?:\.\d+)*)")
+# Same pattern installer.install_jar uses to find older RemoteCraft jars.
+MOD_JAR_GLOB = "remotecraft*.jar"
+OLD_MOD_JAR_GLOB = "minecraft-remote*.jar"     # the name up to version 0.9.3
+_JAR_VERSION = re.compile(r"^remotecraft-(\d+(?:\.\d+)*)")
 
 
 @dataclass(frozen=True)
@@ -86,7 +87,7 @@ def check_fabric(minecraft_dir: Path | None) -> CheckResult:
 
 
 def jar_version(filename: str) -> str | None:
-    """Read the version from a jar name like ``minecraft-remote-0.9.3.jar``."""
+    """Read the version from a jar name like ``remotecraft-0.10.0.jar``."""
 
     match = _JAR_VERSION.match(filename)
     return match.group(1) if match else None
@@ -103,11 +104,14 @@ def _same_version(first: str, second: str) -> bool:
 
 
 def check_mod_jar(minecraft_dir: Path | None, sdk_version: str) -> CheckResult:
-    name = "Minecraft Remote mod"
+    name = "RemoteCraft mod"
     if minecraft_dir is None:
         return CheckResult(name, SKIPPED, "no Minecraft folder")
     mods = minecraft_dir / "mods"
     jars = sorted(path.name for path in mods.glob(MOD_JAR_GLOB)) if mods.is_dir() else []
+    old_jars = sorted(path.name for path in mods.glob(OLD_MOD_JAR_GLOB)) if mods.is_dir() else []
+    if old_jars:
+        return CheckResult(name, PROBLEM, f"{old_jars[0]} is the old mod, from before the new name", INSTALL_HINT)
     if not jars:
         return CheckResult(name, PROBLEM, f"not found in {mods}", INSTALL_HINT)
     if len(jars) > 1:
@@ -124,14 +128,14 @@ def check_mod_jar(minecraft_dir: Path | None, sdk_version: str) -> CheckResult:
     return CheckResult(name, OK, jar)
 
 
-def check_connection(client: MinecraftRemote) -> CheckResult:
+def check_connection(client: RemoteCraft) -> CheckResult:
     """Connect and ping. Leaves the client connected on success."""
 
     name = "Connection"
     try:
         client.connect()
         client.ping()
-    except (MinecraftRemoteError, OSError):
+    except (RemoteCraftError, OSError):
         return CheckResult(
             name,
             PROBLEM,
@@ -141,15 +145,15 @@ def check_connection(client: MinecraftRemote) -> CheckResult:
     return CheckResult(name, OK, f"Minecraft answered at {client.url}")
 
 
-def check_world(client: MinecraftRemote, connected: bool) -> tuple[CheckResult, dict[str, Any] | None]:
+def check_world(client: RemoteCraft, connected: bool) -> tuple[CheckResult, dict[str, Any] | None]:
     name = "World"
     if not connected:
         return CheckResult(name, SKIPPED, "no connection"), None
     try:
         state = client.state()
-    except MinecraftRemoteCommandError:
+    except RemoteCraftCommandError:
         return CheckResult(name, PROBLEM, "no world is open", OPEN_WORLD_HINT), None
-    except (MinecraftRemoteError, OSError):
+    except (RemoteCraftError, OSError):
         return CheckResult(name, PROBLEM, "Minecraft stopped answering", OPEN_WORLD_HINT), None
     return CheckResult(name, OK, "a world is open"), state
 
@@ -173,7 +177,7 @@ def run_checks(
     *,
     minecraft_dir: Path | None = None,
     url: str = DEFAULT_URL,
-    client_factory: Callable[..., MinecraftRemote] = MinecraftRemote,
+    client_factory: Callable[..., RemoteCraft] = RemoteCraft,
 ) -> list[CheckResult]:
     """Run every check in order and return the results."""
 

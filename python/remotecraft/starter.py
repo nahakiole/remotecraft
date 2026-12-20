@@ -5,7 +5,7 @@ from pathlib import Path
 
 DEFAULT_FILENAME = "main.py"
 
-STARTER_PROGRAM = '''from minecraft_remote.easy import mc
+STARTER_PROGRAM = '''from remotecraft.easy import mc
 
 mc.resume_game()
 mc.chat("Hello from Python!")

@@ -19,7 +19,7 @@ you can watch it happen and "in front of you" stays the same for the next
 block:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.place_block(mc.position_ahead(2), block="oak_planks")
 ```
@@ -27,7 +27,7 @@ mc.place_block(mc.position_ahead(2), block="oak_planks")
 `build` places many blocks. Give it the positions in any order:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 wall = [mc.position_ahead(2, up=row, right=column)
         for row in range(3) for column in range(4)]
@@ -51,7 +51,7 @@ Normally a spot that already holds a block is an error for `place_block`, and
 and then places yours:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 spot = mc.position_ahead(2, up=-1)          # the ground two blocks ahead
 mc.place_block(spot, block="cobblestone", replace=True)
@@ -65,7 +65,7 @@ One block takes about a quarter of a second. Change `mc.place_seconds` to
 make it slower, faster, or instant:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.place_seconds = 0.6     # slow, nice to watch
 mc.place_block(mc.position_ahead(2), block="oak_planks")
@@ -81,7 +81,7 @@ block under your feet while you are in the air. Then again, as often as you
 ask:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 placed = mc.pillar_up(5, block="cobblestone")
 mc.chat("I stand", placed, "blocks higher now")
@@ -114,7 +114,7 @@ what is there, add `replace=False`. See
 [Keep what is already there](#keep-what-is-already-there).
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.create_block(mc.position_ahead(3, up=2), block="glowstone")
 
@@ -132,7 +132,7 @@ The shape helpers give you a list of positions. Hand the list to
 `create_blocks`:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 center = mc.position_ahead(15, up=10)
 mc.create_blocks(mc.sphere(center, 6, hollow=True), "glass")
@@ -156,7 +156,7 @@ hand.
 ### Remove, clear and replace
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 a = mc.position_ahead(2, right=-5)
 b = mc.position_ahead(12, up=6, right=5)
@@ -181,7 +181,7 @@ mc.remove_blocks(mc.sphere(mc.position_ahead(6), 3)) # a whole shape disappears
 `replace=False` to fill only the empty spots:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 a = mc.position_ahead(3, up=-1, right=-3)
 b = mc.position_ahead(9, up=-1, right=3)
@@ -196,7 +196,7 @@ walking is not possible, the player is moved there with a command. Blocks you
 can stand in, such as torches, ladders and carpets, do not count.
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 here = mc.position_ahead(0)
 mc.create_blocks(mc.cylinder(here, 2, 4), "stone")   # you step aside first

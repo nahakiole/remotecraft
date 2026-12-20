@@ -1,6 +1,6 @@
-# The minecraft-remote command
+# The remotecraft command
 
-The Python package provides a `minecraft-remote` command with three
+The Python package provides a `remotecraft` command with three
 subcommands: `install` puts the mod into Minecraft, [`new`](#create-a-starter-program)
 creates a first program, and [`doctor`](#check-your-setup) checks that
 everything is ready.
@@ -9,7 +9,7 @@ everything is ready.
 does not build Java source locally.
 
 ```sh
-uv run minecraft-remote install
+uv run remotecraft install
 ```
 
 ## Version selection
@@ -18,7 +18,7 @@ The default is deliberately conservative. The command reads the installed
 Python package version and requests the release with the matching tag:
 
 ```text
-Python SDK 0.9.3 -> GitHub release v0.9.3
+Python SDK 0.10.0 -> GitHub release v0.10.0
 ```
 
 For compatibility with the older `v0.3` tag, a package version ending in `.0`
@@ -29,13 +29,13 @@ Choose another version only when you mean to:
 GitHub's latest published, non-prerelease release:
 
 ```sh
-uv run minecraft-remote install --latest
+uv run remotecraft install --latest
 ```
 
 One exact release:
 
 ```sh
-uv run minecraft-remote install --release v0.9.3
+uv run remotecraft install --release v0.10.0
 ```
 
 `--latest` can install a mod newer than the Python SDK. Prefer matching
@@ -55,7 +55,7 @@ For Prism Launcher, MultiMC, or another custom instance, pass its Minecraft
 folder:
 
 ```sh
-uv run minecraft-remote install --minecraft-dir "/path/to/instance/.minecraft"
+uv run remotecraft install --minecraft-dir "/path/to/instance/.minecraft"
 ```
 
 The command creates the `mods` subfolder when needed.
@@ -68,9 +68,10 @@ The installer:
 2. selects the release ZIP for the current operating system;
 3. refuses downloads larger than 100 MiB;
 4. verifies the SHA-256 digest when GitHub supplies one;
-5. requires exactly one runnable Minecraft Remote jar in the ZIP;
+5. requires exactly one runnable RemoteCraft jar in the ZIP;
 6. writes that jar into the `mods` folder; and
-7. removes older `minecraft-remote*.jar` files from that folder.
+7. removes older `remotecraft*.jar` files from that folder, and
+   `minecraft-remote*.jar` files from before the project got its new name.
 
 It does not remove unrelated mods. Close Minecraft before replacing a loaded
 mod jar.
@@ -83,7 +84,7 @@ or write to the mods folder. It does not silently fall back to an unrelated
 release.
 
 The manual ZIP installers remain available from the
-[GitHub releases page](https://github.com/nahakiole/minecraft-remote/releases/latest).
+[GitHub releases page](https://github.com/nahakiole/remotecraft/releases/latest).
 
 ## Create a starter program
 
@@ -91,13 +92,13 @@ The `new` subcommand writes a small working program into the folder you are
 in, so you do not have to type the first lines yourself:
 
 ```sh
-uv run minecraft-remote new
+uv run remotecraft new
 ```
 
 This creates `main.py`. To pick a different name, add it at the end:
 
 ```sh
-uv run minecraft-remote new rocket.py
+uv run remotecraft new rocket.py
 ```
 
 The program says hello in the chat, prints where you are, walks two blocks,
@@ -114,7 +115,7 @@ exists, it stops and tells you. Add `--force` only when you really want to
 start over, because your old code will be gone:
 
 ```sh
-uv run minecraft-remote new main.py --force
+uv run remotecraft new main.py --force
 ```
 
 ## Check your setup
@@ -123,7 +124,7 @@ When something does not work, ask the `doctor` subcommand to look at your
 setup step by step:
 
 ```sh
-uv run minecraft-remote doctor
+uv run remotecraft doctor
 ```
 
 It checks, in order:
@@ -131,7 +132,7 @@ It checks, in order:
 1. which Python SDK version you have;
 2. that your Minecraft folder exists;
 3. that Fabric is installed in it;
-4. that the Minecraft Remote mod is in the `mods` folder, and that its version
+4. that the RemoteCraft mod is in the `mods` folder, and that its version
    matches the Python SDK;
 5. that Minecraft answers;
 6. that a world is open; and
@@ -144,11 +145,11 @@ that says what to do. Fix the first problem, then run `doctor` again.
 Here is what it looks like when Minecraft is not running yet:
 
 ```text
-Checking your Minecraft Remote setup...
-OK       Python SDK: version 0.9.3
+Checking your RemoteCraft setup...
+OK       Python SDK: version 0.10.0
 OK       Minecraft folder: /Users/alex/Library/Application Support/minecraft
 OK       Fabric: fabric-loader-0.19.3-26.2
-OK       Minecraft Remote mod: minecraft-remote-0.9.3.jar
+OK       RemoteCraft mod: remotecraft-0.10.0.jar
 PROBLEM  Connection: Minecraft did not answer at ws://127.0.0.1:8765
          Try this: Start Minecraft with the Fabric profile and open a single-player world.
 SKIPPED  World: no connection
@@ -160,11 +161,11 @@ SKIPPED  Game paused: no world
 And here it is when everything is ready:
 
 ```text
-Checking your Minecraft Remote setup...
-OK       Python SDK: version 0.9.3
+Checking your RemoteCraft setup...
+OK       Python SDK: version 0.10.0
 OK       Minecraft folder: /Users/alex/Library/Application Support/minecraft
 OK       Fabric: fabric-loader-0.19.3-26.2
-OK       Minecraft Remote mod: minecraft-remote-0.9.3.jar
+OK       RemoteCraft mod: remotecraft-0.10.0.jar
 OK       Connection: Minecraft answered at ws://127.0.0.1:8765
 OK       World: a world is open
 OK       Game paused: yes, the pause menu is open
@@ -180,11 +181,11 @@ should call `mc.resume_game()` first, like the starter program does.
 folder, or if the mod listens somewhere else, pass the same options:
 
 ```sh
-uv run minecraft-remote doctor --minecraft-dir "/path/to/instance/.minecraft"
+uv run remotecraft doctor --minecraft-dir "/path/to/instance/.minecraft"
 ```
 
 ```sh
-uv run minecraft-remote doctor --url ws://127.0.0.1:8765
+uv run remotecraft doctor --url ws://127.0.0.1:8765
 ```
 
 The command exits with status `0` when there are no problems and `1`

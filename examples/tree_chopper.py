@@ -1,7 +1,7 @@
 import argparse
 
-from minecraft_remote import MinecraftRemote
-from minecraft_remote.automation import chop_one_wood, collect_drops, describe, find_tree, log, log_to, resume_game
+from remotecraft import RemoteCraft
+from remotecraft.automation import chop_one_wood, collect_drops, describe, find_tree, log, log_to, resume_game
 
 
 parser = argparse.ArgumentParser()
@@ -13,7 +13,7 @@ args = parser.parse_args()
 
 
 with log_to(args.log_file):
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         resume_game(mc)
         skipped_blocks = set()
         chopped = 0

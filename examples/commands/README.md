@@ -1,6 +1,6 @@
 # Command Examples
 
-Each script in this directory demonstrates one `MinecraftRemote` command.
+Each script in this directory demonstrates one `RemoteCraft` command.
 
 Run them from the project root with:
 

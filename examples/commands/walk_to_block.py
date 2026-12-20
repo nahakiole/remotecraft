@@ -1,7 +1,7 @@
 import argparse
 from pprint import pprint
 
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 parser = argparse.ArgumentParser()
@@ -24,7 +24,7 @@ parser.add_argument("--allow-caves", action="store_true")
 parser.add_argument("--debug", action="store_true", help="Trace WebSocket and navigation events to stderr.")
 args = parser.parse_args()
 
-with MinecraftRemote(debug=args.debug) as mc:
+with RemoteCraft(debug=args.debug) as mc:
     mc.resume_game()
     pprint(
         mc.walk_to_block(

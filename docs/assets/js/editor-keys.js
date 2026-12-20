@@ -400,5 +400,5 @@
     node.appendChild(button);
   }
 
-  window.MinecraftRemoteEditor = { closable: closable, complete: complete, reveal: reveal, put: put, tab: tab, flag: flag, colour: colour, paint: paint, rich: rich };
+  window.RemoteCraftEditor = { closable: closable, complete: complete, reveal: reveal, put: put, tab: tab, flag: flag, colour: colour, paint: paint, rich: rich };
 })();

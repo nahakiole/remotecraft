@@ -1,6 +1,6 @@
 # How it works
 
-Minecraft Remote has two parts that communicate over a local WebSocket connection.
+RemoteCraft has two parts that communicate over a local WebSocket connection.
 
 ```text
 Your Python program
@@ -10,7 +10,7 @@ Your Python program
 ws://127.0.0.1:8765
         │
         ▼
-Minecraft Remote Fabric mod
+RemoteCraft Fabric mod
         │
         ├── reads player, world, screen, and inventory state
         └── schedules commands on Minecraft's client thread
@@ -29,14 +29,14 @@ The server does not start a world for you. Minecraft must be running with the mo
 
 ## The Python client
 
-`MinecraftRemote` is a synchronous client. A method sends one JSON request and waits for the matching response:
+`RemoteCraft` is a synchronous client. A method sends one JSON request and waits for the matching response:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         result = mc.ping()
         print(result)  # {'ok': True}
 
@@ -64,11 +64,11 @@ Individual request/response pairs are serialized within one client instance. Thi
 Timed key helpers block the Python caller by default:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.move_forward(seconds=1.0)  # returns after about one second
 
 
@@ -79,11 +79,11 @@ if __name__ == "__main__":
 The mod always schedules the timed release. `blocking=False` only changes whether Python waits:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.move_forward(seconds=1.0, blocking=False)
         print("Python continues while Minecraft moves")
 
@@ -113,11 +113,11 @@ short distances.
 Input commands focus the Minecraft window. Call `resume_game()` before starting an automation:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         mc.walk_forward(4)
 

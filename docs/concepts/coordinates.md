@@ -101,7 +101,7 @@ writes the direction in the chat. The function `direction_name()` turns a yaw
 number into a word.
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 DIRECTIONS = ["south", "west", "north", "east"]
 
@@ -164,7 +164,7 @@ yourself, write `x, y, z = mc.position_ahead(2)`.
 
 ## Calculate with positions
 
-A position you get from Minecraft Remote is three numbers, and it also knows
+A position you get from RemoteCraft is three numbers, and it also knows
 how to do sums. You never change a position: every calculation gives you a
 new one.
 
@@ -186,7 +186,7 @@ the number out. They can be chained: `spot.up(2).east(1)`.
 This example builds a small arch from one starting spot:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 left = mc.position_ahead(2, right=-1)
 right = mc.offset(left, right=2)
@@ -205,7 +205,7 @@ mc.chat("The arch is", int(gap.length) + 1, "blocks wide")
 Blocks and animals you found have a position too: `block.position.up()` is
 the spot on top of a block, and `mc.player_position.distance_to(cow.position)`
 is how far away a cow is. To make a position from three numbers of your own,
-write `Position(10, 64, -3)` after `from minecraft_remote import Position`.
+write `Position(10, 64, -3)` after `from remotecraft import Position`.
 
 !!! tip "Work out the spots first"
 
@@ -294,7 +294,7 @@ This program looks for the closest log of any kind, says where it is, and
 turns to look at it.
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 me = mc.player_position

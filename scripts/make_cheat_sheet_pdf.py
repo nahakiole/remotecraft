@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = ROOT / "docs" / "print-cheat-sheet.md"
 STYLE = ROOT / "docs" / "assets" / "css" / "print-cheat-sheet.css"
-OUTPUT = ROOT / "docs" / "assets" / "minecraft-remote-cheat-sheet.pdf"
+OUTPUT = ROOT / "docs" / "assets" / "remotecraft-cheat-sheet.pdf"
 CHROME_PLACES = (
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     "/usr/bin/google-chrome",
@@ -39,7 +39,7 @@ def standalone_html() -> str:
     if len(sections) != 4:
         raise SystemExit(f"Expected 4 pages in {PAGE.name}, found {len(sections)}")
     return (
-        "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Minecraft Remote cheat sheet</title>"
+        "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>RemoteCraft cheat sheet</title>"
         f"<style>{EXTRA_STYLE}{STYLE.read_text(encoding='utf-8')}</style></head>"
         f"<body><div class='md-typeset'>{''.join(sections)}</div></body></html>"
     )

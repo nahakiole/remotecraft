@@ -1,4 +1,4 @@
-package dev.robin.mcremote;
+package dev.robin.remotecraft;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -32,16 +32,16 @@ public final class RemoteWebSocketServer extends WebSocketServer {
         String host = conn.getRemoteSocketAddress().getAddress().getHostAddress();
         if (!config.allowNonLocalClients() && !conn.getRemoteSocketAddress().getAddress().isLoopbackAddress()) {
             conn.close(1008, "Only local clients are allowed");
-            MinecraftRemoteClient.LOGGER.warn("Rejected non-local WebSocket client: {}", host);
+            RemoteCraftClient.LOGGER.warn("Rejected non-local WebSocket client: {}", host);
             return;
         }
-        MinecraftRemoteClient.LOGGER.info("Minecraft Remote client connected: {}", host);
+        RemoteCraftClient.LOGGER.info("RemoteCraft client connected: {}", host);
     }
 
     @Override
     public void onClose(WebSocket conn, int code, String reason, boolean remote) {
         commandHandler.releaseAllInputs();
-        MinecraftRemoteClient.LOGGER.info("Minecraft Remote client disconnected: {}", reason);
+        RemoteCraftClient.LOGGER.info("RemoteCraft client disconnected: {}", reason);
     }
 
     @Override
@@ -102,10 +102,10 @@ public final class RemoteWebSocketServer extends WebSocketServer {
     public void onError(WebSocket conn, Exception ex) {
         if (conn == null && ex instanceof java.net.BindException) {
             bindFailed = true;
-            MinecraftRemoteClient.LOGGER.warn("Minecraft Remote port {} is still in use; trying again shortly", config.port());
+            RemoteCraftClient.LOGGER.warn("RemoteCraft port {} is still in use; trying again shortly", config.port());
             return;
         }
-        MinecraftRemoteClient.LOGGER.warn("Minecraft Remote WebSocket error", ex);
+        RemoteCraftClient.LOGGER.warn("RemoteCraft WebSocket error", ex);
     }
 
     /** True when this server could not open its port, for example right after a restart. */
@@ -115,7 +115,7 @@ public final class RemoteWebSocketServer extends WebSocketServer {
 
     @Override
     public void onStart() {
-        MinecraftRemoteClient.LOGGER.info("Minecraft Remote WebSocket server listening on ws://{}:{}", config.host(), config.port());
+        RemoteCraftClient.LOGGER.info("RemoteCraft WebSocket server listening on ws://{}:{}", config.host(), config.port());
     }
 
     private static InetSocketAddress address(RemoteConfig config) {

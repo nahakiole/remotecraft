@@ -1,24 +1,24 @@
-"""The short way to write a first Minecraft Remote program.
+"""The short way to write a first RemoteCraft program.
 
 Import ``mc`` and start giving commands. No ``main()`` function and no
 ``with`` block are needed::
 
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     mc.resume_game()
     mc.chat("Hello from Python!")
     mc.walk_forward(3)
 
-``mc`` is an ordinary :class:`~minecraft_remote.MinecraftRemote` client. It
+``mc`` is an ordinary :class:`~remotecraft.RemoteCraft` client. It
 connects to Minecraft the first time you use it. When the program ends, it
 lets go of every key and closes the connection for you.
 
 If Minecraft cannot do something, easy mode prints a short message instead of a long
-Python traceback. Set the environment variable ``MINECRAFT_REMOTE_TRACEBACK=1``
+Python traceback. Set the environment variable ``REMOTECRAFT_TRACEBACK=1``
 to see the full traceback again.
 
 Larger programs, and anything you want to test or import from another file,
-should use ``with MinecraftRemote() as mc:`` inside a ``main()`` function.
+should use ``with RemoteCraft() as mc:`` inside a ``main()`` function.
 """
 
 from __future__ import annotations
@@ -29,11 +29,11 @@ import sys
 import traceback
 from types import TracebackType
 
-from .client import MinecraftRemote, MinecraftRemoteError, MinecraftRemotePauseError
+from .client import RemoteCraft, RemoteCraftError, RemoteCraftPauseError
 
 __all__ = ["mc"]
 
-mc = MinecraftRemote()
+mc = RemoteCraft()
 """The shared client. It connects on first use."""
 
 
@@ -68,12 +68,12 @@ def _friendly_excepthook(
     exc: BaseException,
     tb: TracebackType | None,
 ) -> None:
-    wants_traceback = os.environ.get("MINECRAFT_REMOTE_TRACEBACK", "").lower() in {"1", "true", "yes", "on"}
-    if wants_traceback or not isinstance(exc, MinecraftRemoteError):
+    wants_traceback = os.environ.get("REMOTECRAFT_TRACEBACK", "").lower() in {"1", "true", "yes", "on"}
+    if wants_traceback or not isinstance(exc, RemoteCraftError):
         _previous_excepthook(exc_type, exc, tb)
         return
 
-    if isinstance(exc, MinecraftRemotePauseError):
+    if isinstance(exc, RemoteCraftPauseError):
         print("Stopped: the pause menu is open in Minecraft.", file=sys.stderr)
         return
 

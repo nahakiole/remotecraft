@@ -4,7 +4,7 @@
    hour old. The theme then asks GitHub again on the next page. */
 (function () {
   "use strict";
-  var STAMP = "minecraft-remote-version-asked", HOUR = 60 * 60 * 1000;
+  var STAMP = "remotecraft-version-asked", HOUR = 60 * 60 * 1000;
   try {
     var store = window.sessionStorage, asked = Number(store.getItem(STAMP)) || 0;
     if (Date.now() - asked < HOUR) { return; }

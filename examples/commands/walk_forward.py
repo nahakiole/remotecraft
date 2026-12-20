@@ -1,7 +1,7 @@
 import argparse
 from pprint import pprint
 
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 parser = argparse.ArgumentParser()
@@ -12,7 +12,7 @@ parser.add_argument("--timeout", type=float)
 parser.add_argument("--async", dest="blocking", action="store_false")
 args = parser.parse_args()
 
-with MinecraftRemote() as mc:
+with RemoteCraft() as mc:
     mc.resume_game()
     pprint(
         mc.walk_forward(

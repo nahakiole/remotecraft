@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "minecraft-remote"
-version = "0.9.3"
-description = "Python client for the Minecraft Remote Fabric mod."
+name = "remotecraft"
+version = "0.10.0"
+description = "Python client for the RemoteCraft Fabric mod. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [project.scripts]
-minecraft-remote = "minecraft_remote.cli:main"
+remotecraft = "remotecraft.cli:main"
 
 [project.optional-dependencies]
 docs = [
@@ -22,8 +22,8 @@ docs = [
 ]
 
 [project.urls]
-Documentation = "https://nahakiole.github.io/minecraft-remote/"
-Repository = "https://github.com/nahakiole/minecraft-remote"
+Documentation = "https://nahakiole.github.io/remotecraft/"
+Repository = "https://github.com/nahakiole/remotecraft"
 
 [tool.uv]
 package = true

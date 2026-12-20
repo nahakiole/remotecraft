@@ -58,7 +58,7 @@ class DocumentationExampleTests(unittest.TestCase):
 
                 imports_easy = any(
                     isinstance(node, ast.ImportFrom)
-                    and node.module == "minecraft_remote.easy"
+                    and node.module == "remotecraft.easy"
                     and any(alias.name == "mc" and alias.asname is None for alias in node.names)
                     for node in tree.body
                 )
@@ -73,10 +73,10 @@ class DocumentationExampleTests(unittest.TestCase):
                     if any(
                         isinstance(node, ast.Call)
                         and isinstance(node.func, ast.Name)
-                        and node.func.id == "MinecraftRemote"
+                        and node.func.id == "RemoteCraft"
                         for node in ast.walk(tree)
                     ):
-                        failures.append(f"{label}: easy mode already provides mc; do not create MinecraftRemote()")
+                        failures.append(f"{label}: easy mode already provides mc; do not create RemoteCraft()")
                     unresolved = sorted(missing_globals(symbols))
                     if unresolved:
                         failures.append(f"{label}: undefined global name(s): {', '.join(unresolved)}")
@@ -84,8 +84,8 @@ class DocumentationExampleTests(unittest.TestCase):
 
                 imports_client = any(
                     isinstance(node, ast.ImportFrom)
-                    and node.module == "minecraft_remote"
-                    and any(alias.name == "MinecraftRemote" for alias in node.names)
+                    and node.module == "remotecraft"
+                    and any(alias.name == "RemoteCraft" for alias in node.names)
                     for node in ast.walk(tree)
                 )
                 main_functions = [
@@ -99,7 +99,7 @@ class DocumentationExampleTests(unittest.TestCase):
                     isinstance(node, ast.withitem)
                     and isinstance(node.context_expr, ast.Call)
                     and isinstance(node.context_expr.func, ast.Name)
-                    and node.context_expr.func.id == "MinecraftRemote"
+                    and node.context_expr.func.id == "RemoteCraft"
                     and isinstance(node.optional_vars, ast.Name)
                     and node.optional_vars.id == "mc"
                     for node in ast.walk(main_functions[0])
@@ -119,9 +119,9 @@ class DocumentationExampleTests(unittest.TestCase):
                     for node in ast.walk(import_guards[0])
                 )
                 if not imports_client:
-                    failures.append(f"{label}: import MinecraftRemote from minecraft_remote")
+                    failures.append(f"{label}: import RemoteCraft from remotecraft")
                 if not uses_mc_context:
-                    failures.append(f"{label}: open MinecraftRemote() as mc")
+                    failures.append(f"{label}: open RemoteCraft() as mc")
                 if not has_main:
                     failures.append(f"{label}: define a top-level main() function")
                 elif any(

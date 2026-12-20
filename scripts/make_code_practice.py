@@ -31,7 +31,7 @@ from make_block_practice import VIEWS, PretendMinecraft, V, fill  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "docs" / "assets" / "practice" / "code-exercises.js"
-IMPORT = "from minecraft_remote.easy import mc\n\n"
+IMPORT = "from remotecraft.easy import mc\n\n"
 OFFSET = 2  # lines the import adds in front of every program
 
 

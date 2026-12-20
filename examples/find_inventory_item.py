@@ -1,6 +1,6 @@
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
-with MinecraftRemote() as mc:
+with RemoteCraft() as mc:
     for slot in mc.find_inventory_item("minecraft:spruce_log"):
         print(slot)

@@ -46,7 +46,7 @@ the answer is always fresh.
 | `mc.dimension` | `"overworld"`, `"the_nether"`, or `"the_end"`. | `"overworld"` |
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.chat("Health:", mc.health, "Food:", mc.food, "Level:", mc.xp_level)
 if mc.is_on_fire:
@@ -61,7 +61,7 @@ has more of these, such as the biome and the light level.
 `mc.eat()` eats the best food you carry. `mc.eat("bread")` eats bread.
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 if mc.is_hungry:
@@ -91,7 +91,7 @@ to 13.
 It gives back how many it dropped.
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 JUNK = ["dirt", "gravel", "rotten_flesh"]
 
@@ -114,7 +114,7 @@ for item in JUNK:
 a carved pumpkin, a shield, or a totem of undying.
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 ARMOR = ["*_helmet", "*_chestplate", "*_leggings", "*_boots", "shield"]
 
@@ -140,7 +140,7 @@ sand into glass. `mc.smelt("name", count)` does every step: it finds a
 furnace, puts in the items and the fuel, waits, and takes the results.
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 got = mc.smelt("raw_iron", 2)
@@ -163,7 +163,7 @@ used coal, took 21 seconds, and gave back `2`.
 To look inside a furnace yourself:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 mc.open_furnace()
@@ -182,7 +182,7 @@ until morning. Sleeping also makes that bed your new spawn point, the place
 where you come back after you die.
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 if mc.is_day:
@@ -205,7 +205,7 @@ else:
 than `timeout` seconds. It checks again and again, every half second.
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 mc.chat("Waiting for night...")
@@ -231,7 +231,7 @@ Other things to wait for: `lambda: mc.is_hungry`,
 creature until it is gone. It walks closer when it needs to.
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 zombie = mc.nearest_entity("zombie", radius=16)
@@ -276,7 +276,7 @@ screen of the nearest villager within 8 blocks and gives back a list of its
 trades.
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 for trade in mc.open_trades():
@@ -292,7 +292,7 @@ takes 20 wheat and gives 1 emerald. A trade can read `trade.cost`,
 `mc.trade(...)` buys. Give the trade number, or the name of what you want:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 got = mc.trade("bread")
@@ -320,7 +320,7 @@ back `6`.
 within 4 blocks and picks option 1, 2, or 3.
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 result = mc.enchant(1, "iron_pickaxe")
@@ -341,7 +341,7 @@ right-clicks. The target can be a block or creature you found, or a spot
 such as `mc.position_ahead(2)`.
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 ground = mc.position_ahead(2, up=-1)
@@ -386,7 +386,7 @@ experience.
 - `mc.is_alive` is `False` while you are dead.
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 if not mc.is_alive:
     mc.respawn()
@@ -414,7 +414,7 @@ pick them up.
 
 ## What the message means
 
-All of these stop the program with a `MinecraftRemoteTargetError`, unless
+All of these stop the program with a `RemoteCraftTargetError`, unless
 the table says otherwise. Catch them with `try`/`except`, as in
 [Mine blocks](mining.md#mine-a-block-you-found).
 
@@ -425,7 +425,7 @@ the table says otherwise. Catch them with `try`/`except`, as in
 | `You have no food in your inventory. ...` | `eat()` found nothing to eat. | Collect or cook food first. |
 | `You only have food that is risky or precious: rotten_flesh. ...` | `eat()` without a name skips that food. | Eat it by name, `mc.eat("rotten_flesh")`, if you really want to. |
 | `In creative mode you never get hungry, so you do not need to eat.` | Creative mode has no hunger. | Test in survival mode. |
-| `I held the bread to your mouth for 4 seconds, but nothing was eaten. ...` | Something was in front of you. (`MinecraftRemoteTimeoutError`) | Turn away from blocks and animals, then eat. |
+| `I held the bread to your mouth for 4 seconds, but nothing was eaten. ...` | Something was in front of you. (`RemoteCraftTimeoutError`) | Turn away from blocks and animals, then eat. |
 | `You want to drop 10 dirt, but you have only 3.` | `drop()` was asked for more than you carry. | Use `"all"`, or check `mc.count("dirt")` first. |
 | `You have no dirt in your inventory.` | You carry none of that item. | Check the name, or `mc.has("dirt")` first. |
 | `stick is not something you can wear. ...` | `equip()` only takes armor, an elytra, a carved pumpkin, a shield, or a totem. | Use `mc.hold("stick")` to hold it instead. |
@@ -434,7 +434,7 @@ the table says otherwise. Catch them with `try`/`except`, as in
 | `To smelt 20 items you need 3 coal. You have 2.` | Not enough of the fuel you chose. | Get more, or leave out `fuel=` so `smelt` picks. |
 | `The furnace ran out of fuel. I smelted 1 of 3, and took the rest back.` | The fuel burned up too early. | Add more fuel and smelt the rest. |
 | `The furnace does not burn: Minecraft cannot smelt dirt. ...` | That item cannot be smelted. | Check the name. |
-| `Smelting took too long. I smelted 1 of 3 raw_iron and took the rest back.` | Time ran out. (`MinecraftRemoteTimeoutError`) | See the note below the table. |
+| `Smelting took too long. I smelted 1 of 3 raw_iron and took the rest back.` | Time ran out. (`RemoteCraftTimeoutError`) | See the note below the table. |
 | `You can only sleep at night or during a thunderstorm. It is 07:05 in the game now.` | It is day. | Wait for night with `wait_until`. |
 | `There is no bed within 4 blocks. ...` | `sleep_in_bed()` found no bed. | Walk to a bed, or place one. |
 | `You may not rest now, there are monsters nearby: zombie. ...` | A monster is close. | Fight it, or sleep somewhere safe. |

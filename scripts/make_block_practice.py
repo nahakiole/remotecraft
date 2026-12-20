@@ -398,7 +398,7 @@ def solve_one(exercise: dict[str, Any], values: dict[str, Any]) -> dict[str, Any
     return {
         "layers": [0, max(heights)],
         "fixed": fixed.pop(),
-        "code": "from minecraft_remote.easy import mc\n\n" + code,
+        "code": "from remotecraft.easy import mc\n\n" + code,
         "hint": fill(exercise["hint"], values),
         "blocks": sorted(set(answer.values())),
         "answer": answer,

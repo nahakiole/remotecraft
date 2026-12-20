@@ -1,9 +1,9 @@
-site_name: Minecraft Remote
-site_description: Python automation interface for the Minecraft Remote Fabric mod
+site_name: RemoteCraft
+site_description: Python automation interface for the RemoteCraft Fabric mod
 site_author: Robin
-site_url: https://nahakiole.github.io/minecraft-remote/
-repo_url: https://github.com/nahakiole/minecraft-remote
-repo_name: nahakiole/minecraft-remote
+site_url: https://nahakiole.github.io/remotecraft/
+repo_url: https://github.com/nahakiole/remotecraft
+repo_name: nahakiole/remotecraft
 edit_uri: edit/main/docs/
 
 theme:
@@ -127,6 +127,7 @@ nav:
       - Data model: concepts/data-model.md
       - Contributing: contributing.md
       - Documentation: development.md
+      - About and legal: legal.md
 
 extra_css:
   - assets/css/home.css
@@ -138,6 +139,7 @@ extra_css:
   - assets/css/name-lists.css
 
 extra_javascript:
+  - assets/js/old-name.js
   - assets/practice/exercises.js
   - assets/js/block-practice.js
   - assets/practice/code-exercises.js
@@ -154,12 +156,15 @@ extra_javascript:
   - assets/js/name-lists.js
 
 watch:
-  - python/minecraft_remote
+  - python/remotecraft
 
-copyright: Released under the MIT License
+copyright: >-
+  <strong>NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</strong><br>
+  Made and published by Robin. Contact: <a href="https://robinglauser.ch">robinglauser.ch</a>. Code and docs released under the MIT License.
+  <a href="/remotecraft/legal/">About and legal</a>
 
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/nahakiole/minecraft-remote
-      name: Minecraft Remote on GitHub
+      link: https://github.com/nahakiole/remotecraft
+      name: RemoteCraft on GitHub

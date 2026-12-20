@@ -9,7 +9,7 @@ for %%F in ("%SCRIPT_DIR%*.jar") do (
   goto :found_jar
 )
 
-echo No Minecraft Remote jar was found next to this script.
+echo No RemoteCraft jar was found next to this script.
 exit /b 1
 
 :found_jar
@@ -19,7 +19,7 @@ if not exist "%MODS_DIR%" (
   mkdir "%MODS_DIR%"
 )
 
-for %%F in ("%MODS_DIR%\minecraft-remote*.jar") do (
+for %%F in ("%MODS_DIR%\remotecraft*.jar" "%MODS_DIR%\minecraft-remote*.jar") do (
   if exist "%%~fF" (
     if /I not "%%~fF"=="%JAR_PATH%" del /F /Q "%%~fF"
   )

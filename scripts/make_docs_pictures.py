@@ -357,28 +357,23 @@ def code_window(x: float, y: float, width: float, title: str, lines: list[tuple[
     return svg
 
 
-def prompt_cube(scene: Blocks, colours=None, size: float = 1.0) -> str:
-    """One block with a white code prompt on its sides: the logo."""
-
-    scene.box(0, 0, -size, size, size, size, colours or KINDS["grass"], key="logo", fringe=colours is None)
-    at = scene.at
-    chevron = points([at(0.24 * size, size, -0.44 * size), at(0.60 * size, size, -0.62 * size), at(0.24 * size, size, -0.80 * size)])
-    cursor = points([at(size, 0.74 * size, -0.80 * size), at(size, 0.28 * size, -0.80 * size)])
-    width = scene.a * size * 0.17
-    return (scene.svg()
-            + f'<polyline points="{chevron}" fill="none" stroke="#fff" stroke-width="{width:.1f}" stroke-linecap="round" stroke-linejoin="round"/>'
-            + f'<polyline points="{cursor}" fill="none" stroke="#fff" stroke-width="{width:.1f}" stroke-linecap="round"/>')
-
-
 # ---------------------------------------------------------------------------
 def logo() -> str:
-    scene = Blocks(32, 5, 27)
-    scene.hang = (1,)             # an even grass edge, so nothing runs into the prompt sign
-    outline = points([scene.at(0, 0), scene.at(1, 0), scene.at(1, 0, -1), scene.at(1, 1, -1), scene.at(0, 1, -1), scene.at(0, 1)])
-    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><title>Minecraft Remote</title>'
-            + f'<polygon points="{outline}" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>'
-            + prompt_cube(scene)
-            + f'<polygon points="{outline}" fill="none" stroke="#14264f" stroke-width="2.2" stroke-linejoin="round"/></svg>\n')
+    """A remote control that sends Python: a prompt on its screen and a signal on top."""
+
+    def arc(radius: float, y: float) -> str:
+        side = radius * 0.8
+        return (f'<path d="M{32 - side:.1f},{y} A{radius},{radius} 0 0 1 {32 + side:.1f},{y}" '
+                f'fill="none" stroke="{ORANGE}" stroke-width="3.6" stroke-linecap="round"/>')
+
+    buttons = "".join(f'<circle cx="{x}" cy="53" r="3.4" fill="{colour}"/>' for x, colour in ((21, ORANGE), (32, "#ffffff"), (43, "#4aa3ff")))
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><title>RemoteCraft</title>'
+            + arc(18, 10) + arc(9, 14)
+            + rounded(9, 18, 46, 43, 10, NAVY, 'stroke="#fff" stroke-width="3"')
+            + rounded(15, 23.5, 34, 22, 5, "#e9f1ff")
+            + f'<polyline points="20.5,29 27,34.5 20.5,40" fill="none" stroke="{BLUE}" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>'
+            + f'<line x1="32" y1="40" x2="42.5" y2="40" stroke="{BLUE}" stroke-width="4.2" stroke-linecap="round"/>'
+            + buttons + '</svg>\n')
 
 
 def hello_code_world() -> str:
@@ -387,7 +382,7 @@ def hello_code_world() -> str:
     body = cloud(120, 70) + cloud(1010, 52, 18) + cloud(560, 118, 14) + cloud(1090, 470, 16) + cloud(40, 540, 20)
     body += heading(600, 76, "Move your player with Python", 58)
     lines = [
-        (None, f'{kw("from")} minecraft_remote.easy {kw("import")} mc'),
+        (None, f'{kw("from")} remotecraft.easy {kw("import")} mc'),
         (None, ""),
         (1, f'mc.walk_forward({number("3")})'),
         (2, "mc.turn_right()"),

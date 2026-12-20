@@ -1,7 +1,7 @@
 import argparse
 import time
 
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 WOOD_TYPES = {
@@ -180,7 +180,7 @@ def inventory_count(slots: list[dict], area: dict, item_id: str) -> int:
     )
 
 
-def open_crafting_area(mc: MinecraftRemote, area: dict, delay: float) -> None:
+def open_crafting_area(mc: RemoteCraft, area: dict, delay: float) -> None:
     state = mc.state()
     if state.get("screen") == area["screen"]:
         return
@@ -250,7 +250,7 @@ def existing_output_item(container: dict, area: dict, recipe: dict) -> str | Non
     return output_for(recipe, chosen)
 
 
-def wait_for_output(mc: MinecraftRemote, area: dict, item_id: str, timeout: float = 2.0) -> tuple[dict, dict]:
+def wait_for_output(mc: RemoteCraft, area: dict, item_id: str, timeout: float = 2.0) -> tuple[dict, dict]:
     deadline = time.monotonic() + timeout
     container = mc.container()
     while time.monotonic() < deadline:
@@ -262,7 +262,7 @@ def wait_for_output(mc: MinecraftRemote, area: dict, item_id: str, timeout: floa
     return container, slot(container["slots"], area["output"])
 
 
-def shift_click_output(mc: MinecraftRemote, area: dict, output_item: str, delay: float) -> int:
+def shift_click_output(mc: RemoteCraft, area: dict, output_item: str, delay: float) -> int:
     container, output = wait_for_output(mc, area, output_item)
     if output.get("item") != output_item:
         print("Could not create the expected item in the crafting output slot.")
@@ -290,7 +290,7 @@ def shift_click_output(mc: MinecraftRemote, area: dict, output_item: str, delay:
     return crafted
 
 
-def place_ingredients(mc: MinecraftRemote, chosen: dict[str, dict], recipe: dict, delay: float) -> str:
+def place_ingredients(mc: RemoteCraft, chosen: dict[str, dict], recipe: dict, delay: float) -> str:
     for group, source in chosen.items():
         show(f"Pick up {source['item']} from slot {source['slot']}", delay)
         mc.click_slot(source["slot"])
@@ -324,7 +324,7 @@ if args.list:
 recipe = RECIPES[args.recipe]
 area = AREAS[recipe["area"]]
 
-with MinecraftRemote() as mc:
+with RemoteCraft() as mc:
     mc.resume_game()
     open_crafting_area(mc, area, args.delay)
 

@@ -18,8 +18,8 @@ the plan. There is no undo.
 import math
 import random
 
-from minecraft_remote import MinecraftRemoteError
-from minecraft_remote.easy import mc
+from remotecraft import RemoteCraftError
+from remotecraft.easy import mc
 
 PREVIEW = False
 REACH = 13          # how far from you the castle may go (the scan sees 16 blocks)
@@ -456,7 +456,7 @@ def main():
         mc.chat("Walking to a safe spot in the courtyard...")
         try:
             mc.walk_to_block(*spot, stop_distance=0.4, place_blocks=False, dig_earth=False)
-        except MinecraftRemoteError:
+        except RemoteCraftError:
             pass    # Building still moves you out of the way of every block.
     mc.chat("Building a castle that fits this hill...")
     total = 0

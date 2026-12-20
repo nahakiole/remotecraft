@@ -17,7 +17,7 @@
       "program": "${file}",
       "cwd": "${fileDirname}",
       "console": "integratedTerminal",
-      "env": { "MINECRAFT_REMOTE_DEBUG": "1" }
+      "env": { "REMOTECRAFT_DEBUG": "1" }
     }
   ]
 }

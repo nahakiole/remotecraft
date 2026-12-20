@@ -18,7 +18,7 @@ Search the list, then click a name to copy it with its quotes.
 ## Where you use an item name
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 bread = mc.count("bread")
 print("You carry", bread, "bread")

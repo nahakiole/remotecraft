@@ -6,20 +6,20 @@ hide:
 # Cheat sheet to print
 
 Four pages to put next to your keyboard: two for **Python** and two for
-**Minecraft Remote**. The first page of each has the basics, the second one
+**RemoteCraft**. The first page of each has the basics, the second one
 has more tools.
 
-[Open the PDF to print it](assets/minecraft-remote-cheat-sheet.pdf){ .md-button .md-button--primary }
+[Open the PDF to print it](assets/remotecraft-cheat-sheet.pdf){ .md-button .md-button--primary }
 
 Print it on A4 or Letter paper, turned sideways (landscape). Below is the same
 content to read on screen.
 
 <section class="pcs-page">
-<h2 class="pcs-heading">Python cheat sheet 1: the basics <span>Minecraft Remote</span></h2>
+<h2 class="pcs-heading">Python cheat sheet 1: the basics <span>RemoteCraft<small>NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</small></span></h2>
 <div class="pcs-columns">
 <div class="pcs-col">
 <div class="pcs-card"><h3>Start of every program</h3>
-<pre>from minecraft_remote.easy import mc
+<pre>from remotecraft.easy import mc
 mc.resume_game()
 mc.chat("Hello!")</pre>
 <p>Run it: <code>uv run my_program.py</code>. Press <kbd>Esc</kbd> in Minecraft to stop a program.</p></div>
@@ -95,10 +95,10 @@ for tool in tools:
 walk_square(3)
 walk_square(5)</pre></div>
 <div class="pcs-card"><h3>When something goes wrong</h3>
-<pre>from minecraft_remote import MinecraftRemoteError
+<pre>from remotecraft import RemoteCraftError
 try:
     mc.mine_block(log)
-except MinecraftRemoteError as problem:
+except RemoteCraftError as problem:
     mc.chat("That did not work:", problem)</pre></div>
 </div>
 </div>
@@ -112,7 +112,7 @@ except MinecraftRemoteError as problem:
 </section>
 
 <section class="pcs-page">
-<h2 class="pcs-heading">Python cheat sheet 2: more tools <span>Minecraft Remote</span></h2>
+<h2 class="pcs-heading">Python cheat sheet 2: more tools <span>RemoteCraft<small>NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</small></span></h2>
 <div class="pcs-columns">
 <div class="pcs-col">
 <div class="pcs-card"><h3>Text (strings)</h3>
@@ -214,7 +214,7 @@ for cow in cows:
 </section>
 
 <section class="pcs-page">
-<h2 class="pcs-heading">Minecraft Remote cheat sheet 1: the basics <span>every line starts with mc.</span></h2>
+<h2 class="pcs-heading">RemoteCraft cheat sheet 1: the basics <span>every line starts with mc.<small>NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</small></span></h2>
 <div class="pcs-columns">
 <div class="pcs-col">
 <div class="pcs-card"><h3>Walk</h3>
@@ -312,7 +312,7 @@ crafting_table  furnace  chest  bread</pre>
 <p>Small letters, <code>_</code> for spaces. Press <kbd>F3</kbd>+<kbd>H</kbd> in the game to see names on items.</p></div>
 <div class="pcs-card pcs-stacked"><h3>When Minecraft says no</h3>
 <table class="pcs-table">
-<tr><td>I could not find Minecraft …</td><td>Open Minecraft with the Fabric profile and enter a single-player world. Check: <code>uv run minecraft-remote doctor</code></td></tr>
+<tr><td>I could not find Minecraft …</td><td>Open Minecraft with the Fabric profile and enter a single-player world. Check: <code>uv run remotecraft doctor</code></td></tr>
 <tr><td>You have no … in your inventory</td><td>Read the list of similar things in the message. Check first with <code>mc.has(...)</code>.</td></tr>
 <tr><td>Game is paused</td><td>Click into the Minecraft window, or start the program with <code>mc.resume_game()</code>.</td></tr>
 </table></div>
@@ -321,7 +321,7 @@ crafting_table  furnace  chest  bread</pre>
 </section>
 
 <section class="pcs-page">
-<h2 class="pcs-heading">Minecraft Remote cheat sheet 2: more tools <span>every line starts with mc.</span></h2>
+<h2 class="pcs-heading">RemoteCraft cheat sheet 2: more tools <span>every line starts with mc.<small>NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</small></span></h2>
 <div class="pcs-columns">
 <div class="pcs-col">
 <div class="pcs-card"><h3>Calculate with positions</h3>
@@ -409,7 +409,7 @@ mc.command("gamemode survival")</pre>
 <tr><td>… would float</td><td>A new block must touch a block that is already there. Build from the ground up.</td></tr>
 <tr><td>There is already a block at …</td><td>Add <code>replace=True</code>, or mine it first.</td></tr>
 <tr><td>… needs cheats</td><td>Switch on Allow Commands (see above).</td></tr>
-<tr><td>The mod in your game is too old</td><td>Close Minecraft, run <code>uv run minecraft-remote install</code>, start it again.</td></tr>
+<tr><td>The mod in your game is too old</td><td>Close Minecraft, run <code>uv run remotecraft install</code>, start it again.</td></tr>
 </table></div>
 </div>
 </div>

@@ -50,7 +50,7 @@ jobs:
           }
       - uses: actions/upload-artifact@v4
         with:
-          name: minecraft-remote-${{ matrix.os }}
+          name: remotecraft-${{ matrix.os }}
           path: dist/*.zip
           if-no-files-found: error
 
@@ -63,7 +63,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          pattern: minecraft-remote-*
+          pattern: remotecraft-*
           path: release
           merge-multiple: true
       - uses: softprops/action-gh-release@v2

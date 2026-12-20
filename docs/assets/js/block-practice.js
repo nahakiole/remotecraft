@@ -34,7 +34,7 @@
     next: "M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"
   };
   var KEYWORDS = /\b(for|in|while|if|elif|else|and|or|not|from|import|True|False|None)\b/g;
-  var STORE = "minecraft-remote-block-practice";
+  var STORE = "remotecraft-block-practice";
 
   function element(tag, className, text) {
     var node = document.createElement(tag);
@@ -65,7 +65,7 @@
 
   /* Colour one line of Python: strings, comments, numbers and keywords. */
   function colourLine(line) {
-    if (window.MinecraftRemoteEditor && window.MinecraftRemoteEditor.paint) { return window.MinecraftRemoteEditor.paint(line); }   // the same colours as in the editors
+    if (window.RemoteCraftEditor && window.RemoteCraftEditor.paint) { return window.RemoteCraftEditor.paint(line); }   // the same colours as in the editors
     var parts = line.split(/("[^"]*")/);
     return parts.map(function (part, index) {
       if (index % 2 === 1) { return '<span class="bp-string">' + escapeHtml(part) + "</span>"; }
@@ -478,7 +478,7 @@
         done[exercise.id] = true;
         saveDone(done);
         drawTabs();
-        if (typeof window.MinecraftRemoteParty === "function") { window.MinecraftRemoteParty(exercise.title); }
+        if (typeof window.RemoteCraftParty === "function") { window.RemoteCraftParty(exercise.title); }
         // The task is finished: "Next" becomes the yellow button, so it is clear where to go.
         checkButton.classList.remove("md-button--primary");
         nextButton.classList.add("md-button--primary");
@@ -492,7 +492,7 @@
       message.textContent = "Not yet: " + parts.join(", ") + ". Red blocks are wrong. " +
         (badLayers.length ? "Look again at " + badLayers.join(", ") + "." : "Read the loop again, line by line.");
       message.className = "bp-message bp-message--try";
-      if (window.MinecraftRemoteEditor && window.MinecraftRemoteEditor.closable) { window.MinecraftRemoteEditor.closable(message); }
+      if (window.RemoteCraftEditor && window.RemoteCraftEditor.closable) { window.RemoteCraftEditor.closable(message); }
     }
 
     function stopReplay() {
@@ -557,7 +557,7 @@
       turn = 0;
       title.textContent = (current + 1) + ". " + exercise.title;
       idea.textContent = "Python idea: " + exercise.idea;
-      if (window.MinecraftRemoteEditor && window.MinecraftRemoteEditor.rich) { window.MinecraftRemoteEditor.rich(hint, "Hint: " + exercise.hint); }
+      if (window.RemoteCraftEditor && window.RemoteCraftEditor.rich) { window.RemoteCraftEditor.rich(hint, "Hint: " + exercise.hint); }
       else { hint.textContent = "Hint: " + exercise.hint; }
       hint.hidden = true;
       viewName.textContent = VIEW_TEXT[exercise.view].name + ". " + VIEW_TEXT[exercise.view].help;

@@ -1,7 +1,7 @@
 import argparse
 from pprint import pprint
 
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 parser = argparse.ArgumentParser(
@@ -15,7 +15,7 @@ args = parser.parse_args()
 if len(args.coordinates) not in {0, 3}:
     parser.error("pass either no coordinates or exactly X Y Z")
 
-with MinecraftRemote() as mc:
+with RemoteCraft() as mc:
     mc.resume_game()
     if args.coordinates:
         target_state = mc.look_at(*args.coordinates)

@@ -1,7 +1,7 @@
 from pprint import pprint
 
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
-with MinecraftRemote() as mc:
+with RemoteCraft() as mc:
     pprint(mc.state())

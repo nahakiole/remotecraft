@@ -4,7 +4,7 @@ These helpers use Minecraft's ``/setblock`` and ``/fill`` commands. They need
 a world where cheats are allowed. Blocks appear at once, cost nothing, and can
 be far away or floating in the air::
 
-    from minecraft_remote.easy import mc
+    from remotecraft.easy import mc
 
     here = mc.position_ahead(5)
     mc.create_blocks(mc.sphere(here, 4, hollow=True), "glass")
@@ -44,7 +44,7 @@ _BLOCK_NAME = re.compile(r"^[a-z0-9_.:\-]+(\[[a-z0-9_=,\-]*\])?$")
 
 
 def _target(message: str) -> Exception:
-    return _client.MinecraftRemoteTargetError(message)
+    return _client.RemoteCraftTargetError(message)
 
 
 def _block_name(block: str) -> str:
@@ -111,7 +111,7 @@ def merge_into_boxes(positions: Iterable[Position]) -> list[tuple[Position, Posi
 
 
 class CreativeHelpers:
-    """Creative building methods of :class:`~minecraft_remote.MinecraftRemote`."""
+    """Creative building methods of :class:`~remotecraft.RemoteCraft`."""
 
     __slots__ = ()
 
@@ -129,7 +129,7 @@ class CreativeHelpers:
             return
         try:
             px, py, pz = self.player_position  # type: ignore[attr-defined]
-        except _client.MinecraftRemoteError:
+        except _client.RemoteCraftError:
             return
 
         def body(x: float, y: float, z: float) -> set[Position]:
@@ -163,7 +163,7 @@ class CreativeHelpers:
                 self.walk_to_block(  # type: ignore[attr-defined]
                     x, y, z, stop_distance=0.4, timeout=12.0, place_blocks=False, dig_earth=False, break_leaves=False
                 )
-            except _client.MinecraftRemoteError:
+            except _client.RemoteCraftError:
                 continue
             if not any(inside(cell) for cell in body(*self.player_position)):  # type: ignore[attr-defined]
                 return

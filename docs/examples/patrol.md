@@ -10,7 +10,7 @@ from __future__ import annotations
 import argparse
 import math
 
-from minecraft_remote import MinecraftRemote, MinecraftRemoteError
+from remotecraft import RemoteCraft, RemoteCraftError
 
 
 HAZARDS = {"minecraft:lava", "minecraft:fire"}
@@ -29,7 +29,7 @@ def horizontal_distance(a: dict, b: dict) -> float:
     return math.hypot(float(a["x"]) - float(b["x"]), float(a["z"]) - float(b["z"]))
 
 
-def can_continue(mc: MinecraftRemote, minimum_health: float, scan_radius: int) -> bool:
+def can_continue(mc: RemoteCraft, minimum_health: float, scan_radius: int) -> bool:
     state = mc.state()
     if state.get("pause_screen"):
         print("Pause menu opened; stopping patrol.")
@@ -46,7 +46,7 @@ def can_continue(mc: MinecraftRemote, minimum_health: float, scan_radius: int) -
     return True
 
 
-def patrol(mc: MinecraftRemote, side: float, laps: int, scan_radius: int, minimum_health: float) -> None:
+def patrol(mc: RemoteCraft, side: float, laps: int, scan_radius: int, minimum_health: float) -> None:
     for lap in range(1, laps + 1):
         print(f"Lap {lap}/{laps}")
         for edge in range(1, 5):
@@ -63,7 +63,7 @@ def main() -> int:
         raise SystemExit("--side and --laps must be positive")
 
     try:
-        with MinecraftRemote() as mc:
+        with RemoteCraft() as mc:
             mc.resume_game()
             start = mc.state()["position"]
             try:
@@ -73,7 +73,7 @@ def main() -> int:
             finish = mc.state()["position"]
             print(f"Finished {horizontal_distance(start, finish):.2f} blocks from the start.")
         return 0
-    except MinecraftRemoteError as error:
+    except RemoteCraftError as error:
         print(f"Patrol stopped: {error}")
         return 2
 

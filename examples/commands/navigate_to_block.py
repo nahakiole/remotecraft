@@ -1,7 +1,7 @@
 import argparse
 from pprint import pprint
 
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 parser = argparse.ArgumentParser(description="Navigate to a block over scanned, walkable terrain.")
@@ -22,7 +22,7 @@ parser.add_argument("--cave-penalty", type=float, default=4.0)
 parser.add_argument("--debug", action="store_true", help="Trace WebSocket and navigation events to stderr.")
 args = parser.parse_args()
 
-with MinecraftRemote(debug=args.debug) as mc:
+with RemoteCraft(debug=args.debug) as mc:
     mc.resume_game()
     pprint(
         mc.navigate_to_block(

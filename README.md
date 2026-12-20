@@ -1,8 +1,10 @@
-# Minecraft Remote
+# RemoteCraft: control Minecraft with Python
+
+> **NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.**
 
 Client-side Fabric mod for Minecraft Java Edition single-player automation experiments. It starts a local WebSocket server inside the Minecraft client and exposes a Python SDK for movement, looking, key input, inventory slot clicks, block/entity scans, and basic interactions.
 
-Full documentation is available at [nahakiole.github.io/minecraft-remote](https://nahakiole.github.io/minecraft-remote/), including installation, architecture and response data, movement and inventory guides, complete example programs, troubleshooting, the raw WebSocket protocol, and a Python API reference generated from the code.
+Full documentation is available at [nahakiole.github.io/remotecraft](https://nahakiole.github.io/remotecraft/), including installation, architecture and response data, movement and inventory guides, complete example programs, troubleshooting, the raw WebSocket protocol, and a Python API reference generated from the code.
 
 Current target, verified against Mojang/Fabric metadata on 2026-07-08:
 
@@ -73,11 +75,11 @@ cd minecraft-python
 ```
 
 ```sh
-uv add "minecraft-remote @ https://github.com/nahakiole/minecraft-remote/archive/refs/tags/v0.9.3.zip"
+uv add "remotecraft @ https://github.com/nahakiole/remotecraft/archive/refs/tags/v0.10.0.zip"
 ```
 
 ```sh
-uv run minecraft-remote install
+uv run remotecraft install
 ```
 
 The command uses the installed SDK version to find the matching GitHub release,
@@ -85,9 +87,9 @@ selects the correct operating-system ZIP, and copies its jar into the normal
 Minecraft `mods` folder. Pass `--latest` to deliberately request the newest
 release or `--minecraft-dir` for a custom launcher instance. Manual `.bat` and
 `.sh` packages remain on the
-[releases page](https://github.com/nahakiole/minecraft-remote/releases/latest).
+[releases page](https://github.com/nahakiole/remotecraft/releases/latest).
 
-See the illustrated [getting-started guide](https://nahakiole.github.io/minecraft-remote/getting-started/)
+See the illustrated [getting-started guide](https://nahakiole.github.io/remotecraft/getting-started/)
 for beginner-friendly Fabric, uv, Python, and first-program instructions.
 
 Developers working from this checkout can still build and install in one step:
@@ -118,7 +120,7 @@ python -m pip install -e .
 Or install directly from GitHub at a release tag:
 
 ```sh
-python -m pip install "https://github.com/nahakiole/minecraft-remote/archive/refs/tags/v0.9.3.zip"
+python -m pip install "https://github.com/nahakiole/remotecraft/archive/refs/tags/v0.10.0.zip"
 ```
 
 To preview the Material for MkDocs documentation locally:
@@ -277,9 +279,9 @@ Python helper methods:
 Block, item, and entity names can be written without the `minecraft:` prefix, and `*` is a wildcard. Scans return `Block` and `Entity` values, which are dictionaries with attributes such as `block.name`, `block.x`, and `block.distance`. Helpers that take `x, y, z` also accept a `Block`, an `Entity`, or an `(x, y, z)` position:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
-with MinecraftRemote() as mc:
+with RemoteCraft() as mc:
     mc.resume_game()
     log = mc.nearest_block("*_log", radius=12)
     if log is not None:
@@ -292,16 +294,16 @@ with MinecraftRemote() as mc:
 Short beginner programs can skip the `with` block:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 mc.chat("Hello from Python!")
 mc.walk_forward(3)
 ```
 
-The `minecraft-remote` command also offers `new` (create a starter `main.py`) and `doctor` (check the setup step by step).
+The `remotecraft` command also offers `new` (create a starter `main.py`) and `doctor` (check the setup step by step).
 
-Beginner scripts live in `examples/beginner/`, and the documentation has a step-by-step [First adventures](https://nahakiole.github.io/minecraft-remote/tutorials/) track.
+Beginner scripts live in `examples/beginner/`, and the documentation has a step-by-step [First adventures](https://nahakiole.github.io/remotecraft/tutorials/) track.
 
 Readable state properties fetch fresh snapshots without unpacking the full
 state dictionary yourself:
@@ -321,23 +323,23 @@ mc.mine_block(timeout=10)
 mc.mine_block(12, 64, -8, timeout=15)
 ```
 
-See the [mining guide](https://nahakiole.github.io/minecraft-remote/guides/mining/)
+See the [mining guide](https://nahakiole.github.io/remotecraft/guides/mining/)
 for tool selection, target checks, find-and-mine automation, and failure handling.
 
 Catch only the failures a step can recover from. All specialized exceptions
-still inherit from `MinecraftRemoteError`:
+still inherit from `RemoteCraftError`:
 
 ```python
-from minecraft_remote import MinecraftRemoteTimeoutError
+from remotecraft import RemoteCraftTimeoutError
 
 try:
     mc.walk_forward(5, timeout=4)
-except MinecraftRemoteTimeoutError:
+except RemoteCraftTimeoutError:
     print("Movement timed out; trying another route")
 ```
 
 Because this catches only timeouts, pressing Escape still raises
-`MinecraftRemotePauseError` and stops the automation.
+`RemoteCraftPauseError` and stops the automation.
 
 Timed Python helpers block by default. Pass `blocking=False` or `async_=True` to return as soon as the command has been sent while Minecraft continues the timed input:
 
@@ -374,36 +376,36 @@ counted number of game ticks, so `walk_forward(1)` moves 0.99 blocks and the
 player is standing still when the call returns.
 
 `walk_forward` hops a single one-block step and otherwise raises
-`MinecraftRemoteNavigationError` ("I only walked 1.2 of 3 blocks. ... is in the
+`RemoteCraftNavigationError` ("I only walked 1.2 of 3 blocks. ... is in the
 way."). After a stall, the navigator tries one hop per walk, then marks the
 blocked cell, rescans, and replans; three stalls without progress raise
-`MinecraftRemoteNavigationError`.
+`RemoteCraftNavigationError`.
 
 Timed camera targets are interpolated inside the mod at frame-like cadence
 (`set_look` accepts `easing="smooth"` or `"linear"`), so walking turns no
 longer depend on visibly discrete Python socket updates.
 
 Use `mc.wait(seconds)` instead of `time.sleep()` in automation loops: it stops
-with `MinecraftRemotePauseError` when the pause menu opens.
+with `RemoteCraftPauseError` when the pause menu opens.
 
 Enable socket and navigation tracing when diagnosing a slow or stuck action:
 
 ```python
-with MinecraftRemote(timeout=3.0, debug=True) as mc:
+with RemoteCraft(timeout=3.0, debug=True) as mc:
     mc.resume_game()
     mc.walk_to_block(10, 64, -3)
 ```
 
 The trace writes JSON lines to stderr with outgoing and incoming messages,
 request durations, route plans, waypoints, stalls, and cleanup. Set
-`MINECRAFT_REMOTE_DEBUG=1` to trace existing scripts without editing them.
+`REMOTECRAFT_DEBUG=1` to trace existing scripts without editing them.
 
 Python example:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
-with MinecraftRemote() as mc:
+with RemoteCraft() as mc:
     mc.resume_game()
     print(mc.state())
     mc.move_forward(seconds=1.0)
@@ -463,10 +465,10 @@ When creating a new git tag, keep both package versions in sync with the tag:
 - `gradle.properties`: `mod_version`
 - `pyproject.toml`: `[project].version`
 
-For example, before tagging `v0.9.3`, set both versions to `0.9.3`, commit that change, push `main`, then push the tag:
+For example, before tagging `v0.10.0`, set both versions to `0.10.0`, commit that change, push `main`, then push the tag:
 
 ```sh
-git tag v0.9.3
+git tag v0.10.0
 ```
 
 ```sh
@@ -474,5 +476,15 @@ git push origin main
 ```
 
 ```sh
-git push origin v0.9.3
+git push origin v0.10.0
 ```
+
+## License And Legal
+
+Made and published by Robin, who is responsible for this project. Contact: [robinglauser.ch](https://robinglauser.ch).
+
+The code, docs and drawings are released under the [MIT License](LICENSE).
+
+The Minecraft name, brand and assets belong to Mojang and Microsoft and are not covered by that license. This project distributes only the mod and its Python client, never the game or its files.
+
+NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.

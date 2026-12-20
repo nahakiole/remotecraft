@@ -1,6 +1,6 @@
 # Playground
 
-Scratch scripts for trying Minecraft Remote from VS Code.
+Scratch scripts for trying RemoteCraft from VS Code.
 
 1. Open Minecraft with the Fabric profile and enter a single-player world.
 2. Open a `.py` file here and press **F5** ("Run this Minecraft script").

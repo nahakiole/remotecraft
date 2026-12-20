@@ -7,7 +7,7 @@ window.PYTHON_QUIZ = {
   "lists": "Lists",
   "functions": "Functions",
   "errors": "Red error messages",
-  "minecraft": "Minecraft Remote",
+  "minecraft": "RemoteCraft",
   "write": "Write the code (no timer)"
  },
  "questions": [
@@ -7855,14 +7855,14 @@ window.PYTHON_QUIZ = {
    "versions": [
     {
      "code": "",
-     "answer": "from minecraft_remote.easy import mc",
+     "answer": "from remotecraft.easy import mc",
      "wrong": [
       "import minecraft",
       "mc = Minecraft()",
       "start mc"
      ],
      "why": "This line gives you mc, the remote control for your player.",
-     "example": "from minecraft_remote.easy import mc\n\nmc.chat(\"Hello!\")"
+     "example": "from remotecraft.easy import mc\n\nmc.chat(\"Hello!\")"
     }
    ]
   },

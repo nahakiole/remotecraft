@@ -1,4 +1,4 @@
-package dev.robin.mcremote;
+package dev.robin.remotecraft;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;

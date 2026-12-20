@@ -5,7 +5,7 @@ script_dir=$(CDPATH= cd "$(dirname "$0")" && pwd)
 jar_path=$(find "$script_dir" -maxdepth 1 -type f -name "*.jar" | head -n 1)
 
 if [ -z "$jar_path" ]; then
-  echo "No Minecraft Remote jar was found next to this script." >&2
+  echo "No RemoteCraft jar was found next to this script." >&2
   exit 1
 fi
 
@@ -24,7 +24,7 @@ esac
 mkdir -p "$mods_dir"
 
 jar_real=$(cd "$(dirname "$jar_path")" && pwd -P)/$(basename "$jar_path")
-for old_jar in "$mods_dir"/minecraft-remote*.jar; do
+for old_jar in "$mods_dir"/remotecraft*.jar "$mods_dir"/minecraft-remote*.jar; do
   [ -e "$old_jar" ] || continue
   old_real=$(cd "$(dirname "$old_jar")" && pwd -P)/$(basename "$old_jar")
   if [ "$old_real" != "$jar_real" ]; then

@@ -994,70 +994,70 @@
   /* ---------------------------------------------------------------- */
   /* The page                                                         */
   /* ---------------------------------------------------------------- */
-  var STORE = "minecraft-remote-playground-code";
-  var START = "from minecraft_remote.easy import mc\n\n";
+  var STORE = "remotecraft-playground-code";
+  var START = "from remotecraft.easy import mc\n\n";
   var EXAMPLES = [
-    { name: "Wall", code: 'from minecraft_remote.easy import mc\n\nfor row in range(3):\n    for column in range(5):\n        spot = mc.position_ahead(3, up=row, right=column)\n        mc.create_block(spot, block="stone")' },
-    { name: "Stairs", code: 'from minecraft_remote.easy import mc\n\nfor step in range(6):\n    spot = mc.position_ahead(step + 1, up=step)\n    mc.create_block(spot, block="oak_planks")' },
-    { name: "Checkerboard", code: 'from minecraft_remote.easy import mc\n\nfor row in range(6):\n    for column in range(6):\n        spot = mc.position_ahead(row + 2, right=column - 3)\n        if (row + column) % 2 == 0:\n            mc.create_block(spot, block="white_wool")\n        else:\n            mc.create_block(spot, block="black_wool")' },
-    { name: "Pyramid", code: 'from minecraft_remote.easy import mc\n\nsize = 7\nfor level in range(4):\n    for row in range(level, size - level):\n        for column in range(level, size - level):\n            spot = mc.position_ahead(row + 2, up=level, right=column - 3)\n            mc.create_block(spot, block="sand")' },
-    { name: "House", code: 'from minecraft_remote.easy import mc\n\n# four walls, 3 blocks high\nfor height in range(3):\n    for side in range(5):\n        for wall in [0, 4]:\n            spot = mc.position_ahead(2 + wall, up=height, right=side - 2)\n            mc.create_block(spot, block="bricks")\n            spot = mc.position_ahead(2 + side, up=height, right=wall - 2)\n            mc.create_block(spot, block="bricks")\n\n# the door, with a torch on each side\nmc.remove_block(mc.position_ahead(2, up=1))\nmc.create_block(mc.position_ahead(2), block="oak_door")\nmc.create_block(mc.position_ahead(1, right=-1), block="torch")\nmc.create_block(mc.position_ahead(1, right=1), block="torch")\n\n# the roof\nfor row in range(5):\n    for column in range(5):\n        spot = mc.position_ahead(2 + row, up=3, right=column - 2)\n        mc.create_block(spot, block="oak_planks")' },
-    { name: "Shapes", code: 'from minecraft_remote.easy import mc\n\n# a glass ball with a golden middle\ncenter = mc.position_ahead(8, up=6)\nmc.create_blocks(mc.sphere(center, 5, hollow=True), "glass")\nmc.create_blocks(mc.sphere(center, 2), "gold_block")\n\n# a pyramid and a round tower\nmc.create_blocks(mc.pyramid(mc.position_ahead(6, right=10), 5), "sand")\ntower = mc.position_ahead(6, right=-10)\nmc.create_blocks(mc.cylinder(tower, 3, 6, hollow=True), "stone_bricks")\nmc.create_blocks(mc.dome(tower.up(6), 3), "red_wool")\n\n# a rope from the tower to the ball\nmc.create_blocks(mc.line(tower.up(9), center.up(6)), "oak_fence")' },
-    { name: "Walk and build", code: 'from minecraft_remote.easy import mc\n\ncolours = ["red_wool", "yellow_wool", "lime_wool", "blue_wool"]\nfor side in range(4):\n    for step in range(4):\n        mc.create_block(mc.position_ahead(1, right=-1), block=colours[side])\n        mc.walk_forward(1)\n    mc.turn_right()' }
+    { name: "Wall", code: 'from remotecraft.easy import mc\n\nfor row in range(3):\n    for column in range(5):\n        spot = mc.position_ahead(3, up=row, right=column)\n        mc.create_block(spot, block="stone")' },
+    { name: "Stairs", code: 'from remotecraft.easy import mc\n\nfor step in range(6):\n    spot = mc.position_ahead(step + 1, up=step)\n    mc.create_block(spot, block="oak_planks")' },
+    { name: "Checkerboard", code: 'from remotecraft.easy import mc\n\nfor row in range(6):\n    for column in range(6):\n        spot = mc.position_ahead(row + 2, right=column - 3)\n        if (row + column) % 2 == 0:\n            mc.create_block(spot, block="white_wool")\n        else:\n            mc.create_block(spot, block="black_wool")' },
+    { name: "Pyramid", code: 'from remotecraft.easy import mc\n\nsize = 7\nfor level in range(4):\n    for row in range(level, size - level):\n        for column in range(level, size - level):\n            spot = mc.position_ahead(row + 2, up=level, right=column - 3)\n            mc.create_block(spot, block="sand")' },
+    { name: "House", code: 'from remotecraft.easy import mc\n\n# four walls, 3 blocks high\nfor height in range(3):\n    for side in range(5):\n        for wall in [0, 4]:\n            spot = mc.position_ahead(2 + wall, up=height, right=side - 2)\n            mc.create_block(spot, block="bricks")\n            spot = mc.position_ahead(2 + side, up=height, right=wall - 2)\n            mc.create_block(spot, block="bricks")\n\n# the door, with a torch on each side\nmc.remove_block(mc.position_ahead(2, up=1))\nmc.create_block(mc.position_ahead(2), block="oak_door")\nmc.create_block(mc.position_ahead(1, right=-1), block="torch")\nmc.create_block(mc.position_ahead(1, right=1), block="torch")\n\n# the roof\nfor row in range(5):\n    for column in range(5):\n        spot = mc.position_ahead(2 + row, up=3, right=column - 2)\n        mc.create_block(spot, block="oak_planks")' },
+    { name: "Shapes", code: 'from remotecraft.easy import mc\n\n# a glass ball with a golden middle\ncenter = mc.position_ahead(8, up=6)\nmc.create_blocks(mc.sphere(center, 5, hollow=True), "glass")\nmc.create_blocks(mc.sphere(center, 2), "gold_block")\n\n# a pyramid and a round tower\nmc.create_blocks(mc.pyramid(mc.position_ahead(6, right=10), 5), "sand")\ntower = mc.position_ahead(6, right=-10)\nmc.create_blocks(mc.cylinder(tower, 3, 6, hollow=True), "stone_bricks")\nmc.create_blocks(mc.dome(tower.up(6), 3), "red_wool")\n\n# a rope from the tower to the ball\nmc.create_blocks(mc.line(tower.up(9), center.up(6)), "oak_fence")' },
+    { name: "Walk and build", code: 'from remotecraft.easy import mc\n\ncolours = ["red_wool", "yellow_wool", "lime_wool", "blue_wool"]\nfor side in range(4):\n    for step in range(4):\n        mc.create_block(mc.position_ahead(1, right=-1), block=colours[side])\n        mc.walk_forward(1)\n    mc.turn_right()' }
   ];
 
   /* Challenges: a build to copy. The solution is run to get the target, so the two always fit. */
   var CHALLENGES = [
     { id: "row", title: "A row", text: "Put 5 stone blocks in a row, 2 blocks in front of you. The middle one is straight ahead.",
       hint: "Use a for loop with range(5). `right=i - 2` goes from -2 to 2.",
-      solution: "from minecraft_remote.easy import mc\n\nfor i in range(5):\n    mc.create_block(mc.position_ahead(2, right=i - 2), block=\"stone\")" },
+      solution: "from remotecraft.easy import mc\n\nfor i in range(5):\n    mc.create_block(mc.position_ahead(2, right=i - 2), block=\"stone\")" },
     { id: "tower", title: "A tower", text: "Build a tower of cobblestone, 4 blocks high, 2 blocks in front of you.",
       hint: "The loop variable is the height: up=height.",
-      solution: "from minecraft_remote.easy import mc\n\nfor height in range(4):\n    mc.create_block(mc.position_ahead(2, up=height), block=\"cobblestone\")" },
+      solution: "from remotecraft.easy import mc\n\nfor height in range(4):\n    mc.create_block(mc.position_ahead(2, up=height), block=\"cobblestone\")" },
     { id: "wall", title: "A wall", text: "Build a wall of bricks, 4 wide and 3 high. It stands 3 blocks ahead and starts straight in front of you, going to the right.",
       hint: "Two loops inside each other: one for the rows (up), one for the columns (right).",
-      solution: "from minecraft_remote.easy import mc\n\nfor row in range(3):\n    for column in range(4):\n        mc.create_block(mc.position_ahead(3, up=row, right=column), block=\"bricks\")" },
+      solution: "from remotecraft.easy import mc\n\nfor row in range(3):\n    for column in range(4):\n        mc.create_block(mc.position_ahead(3, up=row, right=column), block=\"bricks\")" },
     { id: "stairs", title: "Stairs", text: "Build stairs of oak_planks with 5 steps. The first step is 2 blocks ahead on the ground. Every step is one further and one higher.",
       hint: "One loop is enough: position_ahead(step + 2, up=step).",
-      solution: "from minecraft_remote.easy import mc\n\nfor step in range(5):\n    mc.create_block(mc.position_ahead(step + 2, up=step), block=\"oak_planks\")" },
+      solution: "from remotecraft.easy import mc\n\nfor step in range(5):\n    mc.create_block(mc.position_ahead(step + 2, up=step), block=\"oak_planks\")" },
     { id: "checker", title: "A checkerboard", text: "Lay a floor of 4 by 4 blocks, 2 blocks ahead, 2 to the left and 2 to the right of you. White and black wool take turns. The corner closest to you on the left is white_wool.",
       hint: "`(row + column) % 2 == 0` is True for every second square.",
-      solution: "from minecraft_remote.easy import mc\n\nfor row in range(4):\n    for column in range(4):\n        spot = mc.position_ahead(row + 2, right=column - 2)\n        if (row + column) % 2 == 0:\n            mc.create_block(spot, block=\"white_wool\")\n        else:\n            mc.create_block(spot, block=\"black_wool\")" },
+      solution: "from remotecraft.easy import mc\n\nfor row in range(4):\n    for column in range(4):\n        spot = mc.position_ahead(row + 2, right=column - 2)\n        if (row + column) % 2 == 0:\n            mc.create_block(spot, block=\"white_wool\")\n        else:\n            mc.create_block(spot, block=\"black_wool\")" },
     { id: "rainbow", title: "A rainbow", text: "Put 6 wool blocks in a row, 3 blocks ahead, from left to right: red, orange, yellow, lime, blue, purple. The row starts 3 blocks to your left.",
       hint: "Make a list of the names, like `colours = [\"red_wool\", \"orange_wool\", ...]`, and use `colours[i]`.",
-      solution: "from minecraft_remote.easy import mc\n\ncolours = [\"red_wool\", \"orange_wool\", \"yellow_wool\", \"lime_wool\", \"blue_wool\", \"purple_wool\"]\nfor i in range(len(colours)):\n    mc.create_block(mc.position_ahead(3, right=i - 3), block=colours[i])" },
+      solution: "from remotecraft.easy import mc\n\ncolours = [\"red_wool\", \"orange_wool\", \"yellow_wool\", \"lime_wool\", \"blue_wool\", \"purple_wool\"]\nfor i in range(len(colours)):\n    mc.create_block(mc.position_ahead(3, right=i - 3), block=colours[i])" },
     { id: "window", title: "A wall with a window", text: "Build a wall of stone_bricks, 5 wide and 4 high, 3 blocks ahead with its middle straight in front of you. In its middle is a window of glass, 3 wide and 2 high.",
       hint: "Build the whole wall first. Then put glass over the middle: rows 1 and 2, right from -1 to 1.",
-      solution: "from minecraft_remote.easy import mc\n\nfor row in range(4):\n    for column in range(-2, 3):\n        mc.create_block(mc.position_ahead(3, up=row, right=column), block=\"stone_bricks\")\nfor row in range(1, 3):\n    for column in range(-1, 2):\n        mc.create_block(mc.position_ahead(3, up=row, right=column), block=\"glass\")" },
+      solution: "from remotecraft.easy import mc\n\nfor row in range(4):\n    for column in range(-2, 3):\n        mc.create_block(mc.position_ahead(3, up=row, right=column), block=\"stone_bricks\")\nfor row in range(1, 3):\n    for column in range(-1, 2):\n        mc.create_block(mc.position_ahead(3, up=row, right=column), block=\"glass\")" },
     { id: "pyramid", title: "A pyramid", text: "Build a pyramid of sand, 4 blocks tall. Its tip is above the spot 6 blocks ahead of you.",
       hint: "mc.pyramid(spot, 4) gives all the spots. mc.create_blocks(spots, \"sand\") fills them.",
-      solution: "from minecraft_remote.easy import mc\n\nmc.create_blocks(mc.pyramid(mc.position_ahead(6), 4), \"sand\")" },
+      solution: "from remotecraft.easy import mc\n\nmc.create_blocks(mc.pyramid(mc.position_ahead(6), 4), \"sand\")" },
     { id: "ball", title: "A glass ball", text: "Build a hollow ball of glass with a radius of 4. Its middle is 7 blocks ahead and 5 blocks up.",
       hint: "mc.sphere(center, 4, hollow=True) gives only the shell.",
-      solution: "from minecraft_remote.easy import mc\n\ncenter = mc.position_ahead(7, up=5)\nmc.create_blocks(mc.sphere(center, 4, hollow=True), \"glass\")" },
+      solution: "from remotecraft.easy import mc\n\ncenter = mc.position_ahead(7, up=5)\nmc.create_blocks(mc.sphere(center, 4, hollow=True), \"glass\")" },
     { id: "tree", title: "A tree", text: "Plant a tree 4 blocks ahead: a trunk of oak_log, 4 blocks high, and a ball of oak_leaves with a radius of 2 around the spot 5 blocks up. The trunk goes up into the leaves.",
       hint: "Make the leaves first with mc.sphere, then the trunk, so the trunk is not covered by leaves.",
-      solution: "from minecraft_remote.easy import mc\n\ntrunk = mc.position_ahead(4)\nmc.create_blocks(mc.sphere(trunk.up(5), 2), \"oak_leaves\")\nmc.create_blocks(mc.line(trunk, trunk.up(3)), \"oak_log\")" },
+      solution: "from remotecraft.easy import mc\n\ntrunk = mc.position_ahead(4)\nmc.create_blocks(mc.sphere(trunk.up(5), 2), \"oak_leaves\")\nmc.create_blocks(mc.line(trunk, trunk.up(3)), \"oak_log\")" },
     { id: "well", title: "A well", text: "Build a well. A square of cobblestone, 3 by 3, lies on the ground from 3 to 5 blocks ahead. Its middle is water. On each corner stands an oak_fence, 2 blocks high. On top is a roof of oak_slab, 3 by 3.",
       hint: "mc.fill(a, b, block) fills a box between two corners. `a.up(3)` is the spot 3 blocks above a.",
-      solution: "from minecraft_remote.easy import mc\n\na = mc.position_ahead(3, right=-1)\nb = mc.position_ahead(5, right=1)\nmc.fill(a, b, \"cobblestone\")\nmc.create_block(mc.position_ahead(4), block=\"water\")\nfor forward in [3, 5]:\n    for side in [-1, 1]:\n        for height in [1, 2]:\n            mc.create_block(mc.position_ahead(forward, up=height, right=side), block=\"oak_fence\")\nmc.fill(a.up(3), b.up(3), \"oak_slab\")" },
+      solution: "from remotecraft.easy import mc\n\na = mc.position_ahead(3, right=-1)\nb = mc.position_ahead(5, right=1)\nmc.fill(a, b, \"cobblestone\")\nmc.create_block(mc.position_ahead(4), block=\"water\")\nfor forward in [3, 5]:\n    for side in [-1, 1]:\n        for height in [1, 2]:\n            mc.create_block(mc.position_ahead(forward, up=height, right=side), block=\"oak_fence\")\nmc.fill(a.up(3), b.up(3), \"oak_slab\")" },
     { id: "fountain", title: "A fountain", text: "Build a fountain around the spot 7 blocks ahead. A round pool of water with a radius of 4 lies on the ground, and its edge is a ring of stone_bricks. In the middle stands a pillar of quartz_block, 3 blocks high, with one block of water on top.",
       hint: "mc.circle(center, 4) is the whole disc. mc.circle(center, 4, hollow=True) is only the ring. Put the water first and the ring over it.",
-      solution: "from minecraft_remote.easy import mc\n\ncenter = mc.position_ahead(7)\nmc.create_blocks(mc.circle(center, 4), \"water\")\nmc.create_blocks(mc.circle(center, 4, hollow=True), \"stone_bricks\")\nmc.create_blocks(mc.line(center, center.up(2)), \"quartz_block\")\nmc.create_block(center.up(3), block=\"water\")" },
+      solution: "from remotecraft.easy import mc\n\ncenter = mc.position_ahead(7)\nmc.create_blocks(mc.circle(center, 4), \"water\")\nmc.create_blocks(mc.circle(center, 4, hollow=True), \"stone_bricks\")\nmc.create_blocks(mc.line(center, center.up(2)), \"quartz_block\")\nmc.create_block(center.up(3), block=\"water\")" },
     { id: "bridge", title: "A bridge", text: "Build a bridge. Its deck of oak_planks is 3 wide and 9 long, 3 blocks up, from 3 to 11 blocks ahead. On both edges of the deck runs a rail of oak_fence. Under the four corners stand pillars of cobblestone from the ground up to the deck.",
       hint: "Fill the deck with mc.fill. A rail is a line: mc.line(start, end). Each pillar is 3 blocks high.",
-      solution: "from minecraft_remote.easy import mc\n\nmc.fill(mc.position_ahead(3, up=3, right=-1), mc.position_ahead(11, up=3, right=1), \"oak_planks\")\nfor side in [-1, 1]:\n    rail = mc.line(mc.position_ahead(3, up=4, right=side), mc.position_ahead(11, up=4, right=side))\n    mc.create_blocks(rail, \"oak_fence\")\n    for forward in [3, 11]:\n        pillar = mc.position_ahead(forward, right=side)\n        mc.create_blocks(mc.line(pillar, pillar.up(2)), \"cobblestone\")" },
+      solution: "from remotecraft.easy import mc\n\nmc.fill(mc.position_ahead(3, up=3, right=-1), mc.position_ahead(11, up=3, right=1), \"oak_planks\")\nfor side in [-1, 1]:\n    rail = mc.line(mc.position_ahead(3, up=4, right=side), mc.position_ahead(11, up=4, right=side))\n    mc.create_blocks(rail, \"oak_fence\")\n    for forward in [3, 11]:\n        pillar = mc.position_ahead(forward, right=side)\n        mc.create_blocks(mc.line(pillar, pillar.up(2)), \"cobblestone\")" },
     { id: "lighthouse", title: "A lighthouse", text: "Build a lighthouse around the spot 6 blocks ahead: a hollow round tower with a radius of 2, 8 blocks high. The first two rings are red_wool, the next two white_wool, and so on. On top of the tower lies a glowstone in the middle, and above it a round roof of red_wool with a radius of 2.",
       hint: "Build ring by ring: mc.circle(center.up(level), 2, hollow=True). `level // 2 % 2 == 0` is True for levels 0, 1, 4, 5.",
-      solution: "from minecraft_remote.easy import mc\n\ncenter = mc.position_ahead(6)\nfor level in range(8):\n    colour = \"white_wool\"\n    if level // 2 % 2 == 0:\n        colour = \"red_wool\"\n    mc.create_blocks(mc.circle(center.up(level), 2, hollow=True), colour)\nmc.create_block(center.up(8), block=\"glowstone\")\nmc.create_blocks(mc.circle(center.up(9), 2), \"red_wool\")" },
+      solution: "from remotecraft.easy import mc\n\ncenter = mc.position_ahead(6)\nfor level in range(8):\n    colour = \"white_wool\"\n    if level // 2 % 2 == 0:\n        colour = \"red_wool\"\n    mc.create_blocks(mc.circle(center.up(level), 2, hollow=True), colour)\nmc.create_block(center.up(8), block=\"glowstone\")\nmc.create_blocks(mc.circle(center.up(9), 2), \"red_wool\")" },
     { id: "castle", title: "A castle", text: "Build a castle. Its walls of stone_bricks are 4 blocks high and stand around a yard from 4 to 14 blocks ahead and from 5 to the left to 5 to the right. On top of the walls, between the towers, are battlements: one more stone_bricks on every second block. The front and back wall have them at -2, 0 and 2 to the right, the side walls at 7, 9 and 11 blocks ahead. In the front wall is a gate, 1 wide and 2 high, straight ahead of you. On each of the four corners stands a round tower of cobblestone with a radius of 2, 6 blocks high, with a pointed roof of red_wool, 3 blocks tall.",
       hint: "Fill the whole box with stone_bricks, then empty its inside with mc.clear_area, one block in from every side. For the battlements use range(-2, 3, 2) and range(7, 12, 2) at `up=4`. A tower is mc.cylinder(corner, 2, 6), its roof is mc.pyramid(corner.up(6), 3).",
-      solution: "from minecraft_remote.easy import mc\n\na = mc.position_ahead(4, right=-5)\nb = mc.position_ahead(14, up=3, right=5)\nmc.fill(a, b, \"stone_bricks\")\nmc.clear_area(mc.position_ahead(5, right=-4), mc.position_ahead(13, up=3, right=4))\nmc.clear_area(mc.position_ahead(4), mc.position_ahead(4, up=1))\nfor side in range(-2, 3, 2):\n    mc.create_block(mc.position_ahead(4, up=4, right=side), block=\"stone_bricks\")\n    mc.create_block(mc.position_ahead(14, up=4, right=side), block=\"stone_bricks\")\nfor forward in range(7, 12, 2):\n    mc.create_block(mc.position_ahead(forward, up=4, right=-5), block=\"stone_bricks\")\n    mc.create_block(mc.position_ahead(forward, up=4, right=5), block=\"stone_bricks\")\nfor forward in [4, 14]:\n    for side in [-5, 5]:\n        corner = mc.position_ahead(forward, right=side)\n        mc.create_blocks(mc.cylinder(corner, 2, 6), \"cobblestone\")\n        mc.create_blocks(mc.pyramid(corner.up(6), 3), \"red_wool\")" }
+      solution: "from remotecraft.easy import mc\n\na = mc.position_ahead(4, right=-5)\nb = mc.position_ahead(14, up=3, right=5)\nmc.fill(a, b, \"stone_bricks\")\nmc.clear_area(mc.position_ahead(5, right=-4), mc.position_ahead(13, up=3, right=4))\nmc.clear_area(mc.position_ahead(4), mc.position_ahead(4, up=1))\nfor side in range(-2, 3, 2):\n    mc.create_block(mc.position_ahead(4, up=4, right=side), block=\"stone_bricks\")\n    mc.create_block(mc.position_ahead(14, up=4, right=side), block=\"stone_bricks\")\nfor forward in range(7, 12, 2):\n    mc.create_block(mc.position_ahead(forward, up=4, right=-5), block=\"stone_bricks\")\n    mc.create_block(mc.position_ahead(forward, up=4, right=5), block=\"stone_bricks\")\nfor forward in [4, 14]:\n    for side in [-5, 5]:\n        corner = mc.position_ahead(forward, right=side)\n        mc.create_blocks(mc.cylinder(corner, 2, 6), \"cobblestone\")\n        mc.create_blocks(mc.pyramid(corner.up(6), 3), \"red_wool\")" }
   ];
 
   /* For the tests, which run this file without a page. */
   if (typeof module !== "undefined" && module.exports) { module.exports = { run: run, BLOCKS: BLOCKS, SHAPES: SHAPES, EXAMPLES: EXAMPLES, CHALLENGES: CHALLENGES }; }
-  if (typeof window !== "undefined") { window.MinecraftRemotePython = { run: run }; }
+  if (typeof window !== "undefined") { window.RemoteCraftPython = { run: run }; }
   if (typeof document === "undefined") { return; }
 
   function element(tag, className, text) {
@@ -1135,7 +1135,7 @@
       if (area.value.trim() === fresh.trim()) { area.focus(); return; }
       if (!window.confirm("Start again? Your program is replaced by the starter code.\n\nYou can get it back with Ctrl+Z (Cmd+Z on a Mac).")) { area.focus(); return; }
       area.focus();
-      window.MinecraftRemoteEditor.put(area, 0, area.value.length, fresh);   // through the editor, so undo brings the program back
+      window.RemoteCraftEditor.put(area, 0, area.value.length, fresh);   // through the editor, so undo brings the program back
       area.setSelectionRange(0, 0);
       changed();
     });
@@ -1183,7 +1183,7 @@
       tipBox.hidden = off; tipBack.hidden = !off;
     }
     tipBack.addEventListener("click", function () { tipsOff(false); nextTip(); });
-    window.MinecraftRemoteEditor.closable(tipBox, function () { tipBox.classList.remove("mr-closed"); tipsOff(true); });
+    window.RemoteCraftEditor.closable(tipBox, function () { tipBox.classList.remove("mr-closed"); tipsOff(true); });
     tipsOff(read(STORE + "-tips-off") === "1");
     function nextTip() {
       var seen = [];
@@ -1195,7 +1195,7 @@
       var pick = open[Math.floor(Math.random() * open.length)];
       seen.push(pick);
       write(STORE + "-tips", JSON.stringify(seen));
-      window.MinecraftRemoteEditor.rich(tipText, TIPS[pick]);
+      window.RemoteCraftEditor.rich(tipText, TIPS[pick]);
       tipBox.classList.remove("pg-tip--new"); void tipBox.offsetWidth; tipBox.classList.add("pg-tip--new");
     }
     function choose(index) {
@@ -1212,7 +1212,7 @@
       root.classList.toggle("pg--challenge", Boolean(challenge));
       if (challenge) {
         task.textContent = (index + 1) + ". " + challenge.title + ": " + challenge.text;
-        window.MinecraftRemoteEditor.rich(hint, challenge.hint);
+        window.RemoteCraftEditor.rich(hint, challenge.hint);
         hint.hidden = true;
       }
       drawGoalButton();
@@ -1309,14 +1309,14 @@
         var card = element("div", "pg-lookup-card"), top = element("div", "pg-lookup-top"), code = element("pre", "pg-lookup-code");
         var copyButton = element("button", "cp-insert", "⧉ Copy"), add = element("button", "cp-insert", "+ Add to my program");
         copyButton.type = add.type = "button";
-        code.innerHTML = window.MinecraftRemoteEditor.paint(entry[2]);
+        code.innerHTML = window.RemoteCraftEditor.paint(entry[2]);
         copyButton.addEventListener("click", function () {
           function done() { copyButton.textContent = "✓ Copied"; window.setTimeout(function () { copyButton.textContent = "⧉ Copy"; }, 1200); }
           if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(entry[2]).then(done, function () {}); }
         });
         add.addEventListener("click", function () {
           var kept = area.value.replace(/\s+$/, "");
-          window.MinecraftRemoteEditor.put(area, kept.length, area.value.length, "\n\n" + entry[2] + "\n");
+          window.RemoteCraftEditor.put(area, kept.length, area.value.length, "\n\n" + entry[2] + "\n");
           add.textContent = "✓ Added"; window.setTimeout(function () { add.textContent = "+ Add to my program"; }, 1200);
         });
         top.appendChild(element("b", "", entry[0])); top.appendChild(copyButton); top.appendChild(add);
@@ -1347,8 +1347,8 @@
       gutter.scrollTop = area.scrollTop;
     }
     area.addEventListener("scroll", function () { gutter.scrollTop = area.scrollTop; });
-    window.MinecraftRemoteEditor.colour(area);
-    window.MinecraftRemoteEditor.complete(area, {
+    window.RemoteCraftEditor.colour(area);
+    window.RemoteCraftEditor.complete(area, {
       commands: [
         { name: "create_block", note: '(spot, block="stone")' }, { name: "create_blocks", note: '(spots, "stone")' },
         { name: "position_ahead", note: "(blocks, up=0, right=0)" }, { name: "place_block" }, { name: "remove_block" }, { name: "remove_blocks" },
@@ -1459,7 +1459,7 @@
         ? "The program stops here: " + (result.problem.line ? "line " + result.problem.line + ": " : "") + result.problem.text
         : !stepLine ? "The program is finished." : (stepWhy ? stepWhy + " " : "") + "Line " + stepLine + " runs next.");
       stepInfo.className = "pg-step-info" + (result.problem ? " pg-step-info--bad" : stepWhy ? " pg-step-info--stop" : "");
-      if (result.problem) { window.MinecraftRemoteEditor.reveal(stepInfo); }
+      if (result.problem) { window.RemoteCraftEditor.reveal(stepInfo); }
     }
     function pause() { if (playing) { window.clearInterval(playing); playing = null; } stepPlay.textContent = "▶▶ Play"; }
     function written(value) { return typeof value === "string" ? JSON.stringify(value) : show(value); }
@@ -1648,15 +1648,15 @@
       if (alarmed || !typed) { return; }
       alarmTimer = window.setTimeout(function () {
         alarmed = true;
-        if (typeof window.MinecraftRemoteIndentFail === "function") { window.MinecraftRemoteIndentFail(); }
-        if (result.problem && result.problem.indent) { window.MinecraftRemoteEditor.flag(area, result.problem.line, "indent"); }
+        if (typeof window.RemoteCraftIndentFail === "function") { window.RemoteCraftIndentFail(); }
+        if (result.problem && result.problem.indent) { window.RemoteCraftEditor.flag(area, result.problem.line, "indent"); }
       }, 700);
     }
     /* The party for a solved challenge (party.js). Only when the last
        block falls into place while typing, not when an old solution is opened again. */
     var celebrated = false, quiet = true;
     function celebrate() {
-      if (typeof window.MinecraftRemoteParty === "function") { window.MinecraftRemoteParty(CHALLENGES[mode].title); }
+      if (typeof window.RemoteCraftParty === "function") { window.RemoteCraftParty(CHALLENGES[mode].title); }
     }
     function update() {
       if (stepping) { stepOff(); }                        // the program changed: the steps no longer fit
@@ -1671,8 +1671,8 @@
         if (wrong === closedError) { message.classList.add("mr-closed"); }
         else {
           closedError = null;
-          window.MinecraftRemoteEditor.closable(message, function () { closedError = wrong; });
-          if (typed) { window.MinecraftRemoteEditor.reveal(message); }   // not when the page just opened
+          window.RemoteCraftEditor.closable(message, function () { closedError = wrong; });
+          if (typed) { window.RemoteCraftEditor.reveal(message); }   // not when the page just opened
         }
       } else if (target) {
         var total = Object.keys(target).length, right = 0, extra = 0;
@@ -1714,7 +1714,7 @@
       var from = area.selectionStart, to = area.selectionEnd, text = area.value, insert = null;
       if (event.key === "Tab" && !event.ctrlKey && !event.metaKey && !event.altKey) {
         event.preventDefault();
-        window.MinecraftRemoteEditor.tab(area, event.shiftKey);
+        window.RemoteCraftEditor.tab(area, event.shiftKey);
         return;
       }
       if (event.key === "Enter" && !event.shiftKey && !event.ctrlKey && !event.metaKey) {
@@ -1724,17 +1724,17 @@
         var bare = before.replace(/#.*$/, "").trim(), rest = text.slice(to).split("\n")[0];
         if (/^(if|elif|else|while|for|def)\b/.test(bare) && !/:$/.test(bare) && !rest.trim() && warned !== bare) {
           warned = bare;
-          if (typeof window.MinecraftRemoteColonAlarm === "function") { window.MinecraftRemoteColonAlarm(); }
-          window.MinecraftRemoteEditor.flag(area, text.slice(0, from).split("\n").length, "colon");
+          if (typeof window.RemoteCraftColonAlarm === "function") { window.RemoteCraftColonAlarm(); }
+          window.RemoteCraftEditor.flag(area, text.slice(0, from).split("\n").length, "colon");
         } else if (/:$/.test(bare)) { warned = null; }      // fixed: the same slip rings again next time
       } else if (event.key === "Backspace" && from === to && /(^|\n) *    $/.test(text.slice(0, from))) {
         event.preventDefault();
-        window.MinecraftRemoteEditor.put(area, from - 4, to, "");
+        window.RemoteCraftEditor.put(area, from - 4, to, "");
         return;
       }
       if (insert === null) { return; }
       event.preventDefault();
-      window.MinecraftRemoteEditor.put(area, from, to, insert);
+      window.RemoteCraftEditor.put(area, from, to, insert);
     });
 
     /* Drag the picture: left and right turn it, up and down lean it. */

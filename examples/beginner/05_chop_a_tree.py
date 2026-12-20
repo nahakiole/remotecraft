@@ -1,5 +1,5 @@
-from minecraft_remote import MinecraftRemoteTargetError
-from minecraft_remote.easy import mc
+from remotecraft import RemoteCraftTargetError
+from remotecraft.easy import mc
 
 MAX_LOGS = 4
 
@@ -22,7 +22,7 @@ else:
             mc.walk_to(log)
             mc.mine_block(log)
             chopped = chopped + 1
-        except MinecraftRemoteTargetError:
+        except RemoteCraftTargetError:
             mc.chat("I cannot reach the next log, so I will stop here")
             break
 

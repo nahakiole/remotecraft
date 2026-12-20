@@ -17,7 +17,7 @@ repeats. Check that one step works before you put it inside a loop.
 
 Press **Escape** in Minecraft to open the pause menu. The mod then lets go of
 every key, and the next command that moves, looks, clicks, mines, or places
-stops your program with a `MinecraftRemotePauseError`. In easy mode the
+stops your program with a `RemoteCraftPauseError`. In easy mode the
 terminal shows `Stopped: the pause menu is open in Minecraft.` instead of a
 long error.
 
@@ -37,7 +37,7 @@ command that moves your player brings Minecraft back to the front. See
 Programs often wait between steps. Use `mc.wait(seconds)` for that:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 for minute in range(5):
@@ -65,11 +65,11 @@ stops by itself. Use `for ... in range(...)` instead, so the loop has a
 largest number of repeats:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         for step in range(10):
             log = mc.nearest_block("*_log", radius=8)
@@ -96,11 +96,11 @@ first, then act.
 **Before you break a block**, check what is under the crosshair:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         target = mc.looking_at
         if target["type"] == "block" and target["id"] == "minecraft:oak_log":
@@ -117,11 +117,11 @@ if __name__ == "__main__":
 finds nothing, and using `None` as a block stops the program with an error:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         stone = mc.nearest_block("stone", radius=6)
         if stone is None:
@@ -137,11 +137,11 @@ if __name__ == "__main__":
 **Before you place a block**, check that you have one:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         spot = mc.position_ahead(2)
         if mc.has("oak_planks"):
@@ -172,7 +172,7 @@ but not inside your own build, near a friend's house, or when you need your
 blocks:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 spot = mc.position_ahead(5)
@@ -195,11 +195,11 @@ name moves everything you carry into the chest, your tools too.
 In a long loop, check it and stop while you still have hearts left:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         for step in range(20):
             if mc.state()["health"] <= 10:
@@ -219,8 +219,8 @@ again at the end. How that happens depends on how the program starts.
 
 | Program starts with | When the program ends |
 | --- | --- |
-| `from minecraft_remote.easy import mc` (easy mode) | Easy mode lets go of every key and closes the connection for you, even after an error. |
-| `with MinecraftRemote() as mc:` | When the `with` block ends, even after an error, the client lets go of every key and then closes the connection. |
+| `from remotecraft.easy import mc` (easy mode) | Easy mode lets go of every key and closes the connection for you, even after an error. |
+| `with RemoteCraft() as mc:` | When the `with` block ends, even after an error, the client lets go of every key and then closes the connection. |
 
 Commands such as `walk_forward()`, `walk_to()`, and `mine_block()` let go of
 their own keys when they finish. You only need to clean up yourself if you
@@ -240,11 +240,11 @@ stays down until you let go. Use `try`/`finally`, so the `finally` part runs
 even when an error happens:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         try:
             mc.key("forward", True)
@@ -273,11 +273,11 @@ computer's clock changes:
 ```python
 import time
 
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         deadline = time.monotonic() + 5.0
         while time.monotonic() < deadline:
             state = mc.state()
@@ -309,11 +309,11 @@ network.
 moment. Read the game's state immediately before you call them:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         target = mc.state()["looking_at"]
         if target.get("type") == "block" and target.get("id") == "minecraft:oak_log":
             mc.attack()
@@ -337,11 +337,11 @@ blocks you want by their full ID (the namespaced ID, such as
 `"minecraft:iron_ore"`):
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         ores = {
             "minecraft:iron_ore",
             "minecraft:deepslate_iron_ore",
@@ -362,32 +362,32 @@ client thread), and results that are easier to check.
 
 ### Catch only the errors you can handle
 
-Every error from Minecraft Remote is a kind of `MinecraftRemoteError` (each
-one inherits from it). So `except MinecraftRemoteError:` catches all of them,
+Every error from RemoteCraft is a kind of `RemoteCraftError` (each
+one inherits from it). So `except RemoteCraftError:` catches all of them,
 and older programs that do that keep working. New programs should usually
 catch a narrower kind:
 
 | Error | What it means |
 | --- | --- |
-| `MinecraftRemoteTimeoutError` | Waiting for Minecraft or for a command such as `walk_forward()` took too long |
-| `MinecraftRemotePauseError` | Escape opened the pause menu (the Game Menu) and stopped the controls |
-| `MinecraftRemoteNavigationError` | No safe route was found, walking kept getting stuck, or something blocked `walk_forward()` |
-| `MinecraftRemoteTargetError` | The block or item to act on is not usable: not under the crosshair, out of reach, missing from your inventory, a place where a block cannot go, or a craft that cannot be made |
-| `MinecraftRemoteCommandError` | The mod refused a command for another reason |
-| `MinecraftRemoteConnectionError` | The connection to Minecraft (the WebSocket) could not open, send, or receive |
-| `MinecraftRemoteProtocolError` | The mod's answer was in the wrong format |
+| `RemoteCraftTimeoutError` | Waiting for Minecraft or for a command such as `walk_forward()` took too long |
+| `RemoteCraftPauseError` | Escape opened the pause menu (the Game Menu) and stopped the controls |
+| `RemoteCraftNavigationError` | No safe route was found, walking kept getting stuck, or something blocked `walk_forward()` |
+| `RemoteCraftTargetError` | The block or item to act on is not usable: not under the crosshair, out of reach, missing from your inventory, a place where a block cannot go, or a craft that cannot be made |
+| `RemoteCraftCommandError` | The mod refused a command for another reason |
+| `RemoteCraftConnectionError` | The connection to Minecraft (the WebSocket) could not open, send, or receive |
+| `RemoteCraftProtocolError` | The mod's answer was in the wrong format |
 
 For example, handling a slow walk must not also swallow the Escape stop:
 
 ```python
-from minecraft_remote import MinecraftRemote, MinecraftRemoteTimeoutError
+from remotecraft import RemoteCraft, RemoteCraftTimeoutError
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         try:
             mc.walk_forward(5, timeout=4)
-        except MinecraftRemoteTimeoutError:
+        except RemoteCraftTimeoutError:
             print("Walking was too slow; choose another plan")
 
 
@@ -395,24 +395,24 @@ if __name__ == "__main__":
     main()
 ```
 
-`MinecraftRemotePauseError` is not a timeout, so this `except` does not catch
+`RemoteCraftPauseError` is not a timeout, so this `except` does not catch
 it, and it stops the program. If you want a friendly message when someone
 presses Escape, catch it on its own and end the program:
 
 ```python
-from minecraft_remote import MinecraftRemote, MinecraftRemotePauseError
+from remotecraft import RemoteCraft, RemoteCraftPauseError
 
 
-def run_automation(mc: MinecraftRemote) -> None:
+def run_automation(mc: RemoteCraft) -> None:
     mc.resume_game()
     mc.walk_forward(5, timeout=4)
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         try:
             run_automation(mc)
-        except MinecraftRemotePauseError:
+        except RemoteCraftPauseError:
             print("Stopped because Escape opened the Game Menu")
             raise SystemExit(0)
 
@@ -421,43 +421,43 @@ if __name__ == "__main__":
     main()
 ```
 
-`MinecraftRemoteTimeoutError` is also a kind of Python's own `TimeoutError`,
+`RemoteCraftTimeoutError` is also a kind of Python's own `TimeoutError`,
 but the longer name makes clear where the error came from.
 
 With several `except` parts, Python uses the first one that fits. Put the
-narrow kinds before the general `MinecraftRemoteError`:
+narrow kinds before the general `RemoteCraftError`:
 
 ```python
-from minecraft_remote import (
-    MinecraftRemote,
-    MinecraftRemoteError,
-    MinecraftRemotePauseError,
-    MinecraftRemoteTimeoutError,
+from remotecraft import (
+    RemoteCraft,
+    RemoteCraftError,
+    RemoteCraftPauseError,
+    RemoteCraftTimeoutError,
 )
 
 
-def run_automation(mc: MinecraftRemote) -> None:
+def run_automation(mc: RemoteCraft) -> None:
     mc.resume_game()
     mc.walk_forward(5, timeout=4)
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         try:
             run_automation(mc)
-        except MinecraftRemotePauseError:
+        except RemoteCraftPauseError:
             raise SystemExit("Stopped with Escape")
-        except MinecraftRemoteTimeoutError as error:
+        except RemoteCraftTimeoutError as error:
             print(f"Timed out: {error}")
-        except MinecraftRemoteError as error:
-            print(f"Minecraft Remote failed: {error}")
+        except RemoteCraftError as error:
+            print(f"RemoteCraft failed: {error}")
 
 
 if __name__ == "__main__":
     main()
 ```
 
-`MinecraftRemotePauseError` is itself a kind of `MinecraftRemoteCommandError`.
+`RemoteCraftPauseError` is itself a kind of `RemoteCraftCommandError`.
 Command errors keep two extra values from the mod: `code`, a short fixed word
 a program can check, and `message`, the text for people. Use them for logging
 or special handling.
@@ -470,11 +470,11 @@ only act when you add `--yes`:
 ```python
 import argparse
 
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         parser = argparse.ArgumentParser()
         parser.add_argument("--yes", action="store_true", help="Actually modify the world")
         args = parser.parse_args()
@@ -499,7 +499,7 @@ Print the reason when your program stops. That makes problems much easier to
 find than a loop that just ends:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def stop_reason(state: dict) -> str | None:
@@ -513,7 +513,7 @@ def stop_reason(state: dict) -> str | None:
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         reason = stop_reason(mc.state())
         print(reason or "Automation may continue")
 

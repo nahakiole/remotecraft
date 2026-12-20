@@ -21,7 +21,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(4):\n    spot = mc.position_ahead(step + 1)\n    mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(4):\n    spot = mc.position_ahead(step + 1)\n    mc.place_block(spot, block=\"stone\")",
     "hint": "range(4) counts 0, 1, 2, 3. The program adds 1, so the first block is at forward 1.",
     "blocks": [
      "stone"
@@ -77,7 +77,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(3):\n    spot = mc.position_ahead(step + 2)\n    mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(3):\n    spot = mc.position_ahead(step + 2)\n    mc.place_block(spot, block=\"stone\")",
     "hint": "range(3) counts 0, 1, 2. The program adds 2, so the first block is at forward 2.",
     "blocks": [
      "stone"
@@ -123,7 +123,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(5):\n    spot = mc.position_ahead(step + 1)\n    mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(5):\n    spot = mc.position_ahead(step + 1)\n    mc.place_block(spot, block=\"stone\")",
     "hint": "range(5) counts 0, 1, 2, 3, 4. The program adds 1, so the first block is at forward 1.",
     "blocks": [
      "stone"
@@ -189,7 +189,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(2):\n    spot = mc.position_ahead(step + 3)\n    mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(2):\n    spot = mc.position_ahead(step + 3)\n    mc.place_block(spot, block=\"stone\")",
     "hint": "range(2) counts 0, 1. The program adds 3, so the first block is at forward 3.",
     "blocks": [
      "stone"
@@ -225,7 +225,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(3):\n    spot = mc.position_ahead(step + 3)\n    mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(3):\n    spot = mc.position_ahead(step + 3)\n    mc.place_block(spot, block=\"stone\")",
     "hint": "range(3) counts 0, 1, 2. The program adds 3, so the first block is at forward 3.",
     "blocks": [
      "stone"
@@ -288,7 +288,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(3, 6):\n    spot = mc.position_ahead(step)\n    mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(3, 6):\n    spot = mc.position_ahead(step)\n    mc.place_block(spot, block=\"stone\")",
     "hint": "range(3, 6) starts at 3 and stops before 6. So it counts 3, 4, 5.",
     "blocks": [
      "stone"
@@ -334,7 +334,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(2, 5):\n    spot = mc.position_ahead(step)\n    mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(2, 5):\n    spot = mc.position_ahead(step)\n    mc.place_block(spot, block=\"stone\")",
     "hint": "range(2, 5) starts at 2 and stops before 5. So it counts 2, 3, 4.",
     "blocks": [
      "stone"
@@ -380,7 +380,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(4, 7):\n    spot = mc.position_ahead(step)\n    mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(4, 7):\n    spot = mc.position_ahead(step)\n    mc.place_block(spot, block=\"stone\")",
     "hint": "range(4, 7) starts at 4 and stops before 7. So it counts 4, 5, 6.",
     "blocks": [
      "stone"
@@ -426,7 +426,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(1, 4):\n    spot = mc.position_ahead(step)\n    mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(1, 4):\n    spot = mc.position_ahead(step)\n    mc.place_block(spot, block=\"stone\")",
     "hint": "range(1, 4) starts at 1 and stops before 4. So it counts 1, 2, 3.",
     "blocks": [
      "stone"
@@ -472,7 +472,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(2, 7):\n    spot = mc.position_ahead(step)\n    mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(2, 7):\n    spot = mc.position_ahead(step)\n    mc.place_block(spot, block=\"stone\")",
     "hint": "range(2, 7) starts at 2 and stops before 7. So it counts 2, 3, 4, 5, 6.",
     "blocks": [
      "stone"
@@ -555,7 +555,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(1, 8, 2):\n    spot = mc.position_ahead(step)\n    mc.place_block(spot, block=\"oak_planks\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(1, 8, 2):\n    spot = mc.position_ahead(step)\n    mc.place_block(spot, block=\"oak_planks\")",
     "hint": "The third number is the step size. range(1, 8, 2) counts 1, 3, 5, 7.",
     "blocks": [
      "oak_planks"
@@ -611,7 +611,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(1, 8, 3):\n    spot = mc.position_ahead(step)\n    mc.place_block(spot, block=\"oak_planks\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(1, 8, 3):\n    spot = mc.position_ahead(step)\n    mc.place_block(spot, block=\"oak_planks\")",
     "hint": "The third number is the step size. range(1, 8, 3) counts 1, 4, 7.",
     "blocks": [
      "oak_planks"
@@ -657,7 +657,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(2, 8, 2):\n    spot = mc.position_ahead(step)\n    mc.place_block(spot, block=\"oak_planks\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(2, 8, 2):\n    spot = mc.position_ahead(step)\n    mc.place_block(spot, block=\"oak_planks\")",
     "hint": "The third number is the step size. range(2, 8, 2) counts 2, 4, 6.",
     "blocks": [
      "oak_planks"
@@ -703,7 +703,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(2, 9, 3):\n    spot = mc.position_ahead(step)\n    mc.place_block(spot, block=\"oak_planks\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(2, 9, 3):\n    spot = mc.position_ahead(step)\n    mc.place_block(spot, block=\"oak_planks\")",
     "hint": "The third number is the step size. range(2, 9, 3) counts 2, 5, 8.",
     "blocks": [
      "oak_planks"
@@ -749,7 +749,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(1, 9, 4):\n    spot = mc.position_ahead(step)\n    mc.place_block(spot, block=\"oak_planks\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(1, 9, 4):\n    spot = mc.position_ahead(step)\n    mc.place_block(spot, block=\"oak_planks\")",
     "hint": "The third number is the step size. range(1, 9, 4) counts 1, 5.",
     "blocks": [
      "oak_planks"
@@ -802,7 +802,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor side in range(-2, 3):\n    spot = mc.position_ahead(2, right=side)\n    mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor side in range(-2, 3):\n    spot = mc.position_ahead(2, right=side)\n    mc.place_block(spot, block=\"stone\")",
     "hint": "A negative right is to your left. range(-2, 3) counts -2, -1, 0, 1, 2. Every block is 2 ahead.",
     "blocks": [
      "stone"
@@ -868,7 +868,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor side in range(-3, 1):\n    spot = mc.position_ahead(2, right=side)\n    mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor side in range(-3, 1):\n    spot = mc.position_ahead(2, right=side)\n    mc.place_block(spot, block=\"stone\")",
     "hint": "A negative right is to your left. range(-3, 1) counts -3, -2, -1, 0. Every block is 2 ahead.",
     "blocks": [
      "stone"
@@ -924,7 +924,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor side in range(-1, 4):\n    spot = mc.position_ahead(3, right=side)\n    mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor side in range(-1, 4):\n    spot = mc.position_ahead(3, right=side)\n    mc.place_block(spot, block=\"stone\")",
     "hint": "A negative right is to your left. range(-1, 4) counts -1, 0, 1, 2, 3. Every block is 3 ahead.",
     "blocks": [
      "stone"
@@ -990,7 +990,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor side in range(-4, 0):\n    spot = mc.position_ahead(1, right=side)\n    mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor side in range(-4, 0):\n    spot = mc.position_ahead(1, right=side)\n    mc.place_block(spot, block=\"stone\")",
     "hint": "A negative right is to your left. range(-4, 0) counts -4, -3, -2, -1. Every block is 1 ahead.",
     "blocks": [
      "stone"
@@ -1046,7 +1046,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor side in range(-3, 3):\n    spot = mc.position_ahead(4, right=side)\n    mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor side in range(-3, 3):\n    spot = mc.position_ahead(4, right=side)\n    mc.place_block(spot, block=\"stone\")",
     "hint": "A negative right is to your left. range(-3, 3) counts -3, -2, -1, 0, 1, 2. Every block is 4 ahead.",
     "blocks": [
      "stone"
@@ -1139,7 +1139,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor height in range(5):\n    spot = mc.position_ahead(2, up=height)\n    mc.place_block(spot, block=\"cobblestone\")",
+    "code": "from remotecraft.easy import mc\n\nfor height in range(5):\n    spot = mc.position_ahead(2, up=height)\n    mc.place_block(spot, block=\"cobblestone\")",
     "hint": "The tower always stands 2 ahead. Only up changes: 0, 1, 2, 3, 4.",
     "blocks": [
      "cobblestone"
@@ -1205,7 +1205,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor height in range(4):\n    spot = mc.position_ahead(3, up=height)\n    mc.place_block(spot, block=\"cobblestone\")",
+    "code": "from remotecraft.easy import mc\n\nfor height in range(4):\n    spot = mc.position_ahead(3, up=height)\n    mc.place_block(spot, block=\"cobblestone\")",
     "hint": "The tower always stands 3 ahead. Only up changes: 0, 1, 2, 3.",
     "blocks": [
      "cobblestone"
@@ -1261,7 +1261,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor height in range(6):\n    spot = mc.position_ahead(1, up=height)\n    mc.place_block(spot, block=\"cobblestone\")",
+    "code": "from remotecraft.easy import mc\n\nfor height in range(6):\n    spot = mc.position_ahead(1, up=height)\n    mc.place_block(spot, block=\"cobblestone\")",
     "hint": "The tower always stands 1 ahead. Only up changes: 0, 1, 2, 3, 4, 5.",
     "blocks": [
      "cobblestone"
@@ -1337,7 +1337,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor height in range(3):\n    spot = mc.position_ahead(4, up=height)\n    mc.place_block(spot, block=\"cobblestone\")",
+    "code": "from remotecraft.easy import mc\n\nfor height in range(3):\n    spot = mc.position_ahead(4, up=height)\n    mc.place_block(spot, block=\"cobblestone\")",
     "hint": "The tower always stands 4 ahead. Only up changes: 0, 1, 2.",
     "blocks": [
      "cobblestone"
@@ -1383,7 +1383,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor height in range(4):\n    spot = mc.position_ahead(5, up=height)\n    mc.place_block(spot, block=\"cobblestone\")",
+    "code": "from remotecraft.easy import mc\n\nfor height in range(4):\n    spot = mc.position_ahead(5, up=height)\n    mc.place_block(spot, block=\"cobblestone\")",
     "hint": "The tower always stands 5 ahead. Only up changes: 0, 1, 2, 3.",
     "blocks": [
      "cobblestone"
@@ -1456,7 +1456,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(5):\n    spot = mc.position_ahead(step + 1, right=step)\n    mc.place_block(spot, block=\"glass\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(5):\n    spot = mc.position_ahead(step + 1, right=step)\n    mc.place_block(spot, block=\"glass\")",
     "hint": "Each time, the block goes one further ahead and one further right. The first one is 1 ahead.",
     "blocks": [
      "glass"
@@ -1522,7 +1522,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(4):\n    spot = mc.position_ahead(step + 2, right=step)\n    mc.place_block(spot, block=\"glass\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(4):\n    spot = mc.position_ahead(step + 2, right=step)\n    mc.place_block(spot, block=\"glass\")",
     "hint": "Each time, the block goes one further ahead and one further right. The first one is 2 ahead.",
     "blocks": [
      "glass"
@@ -1578,7 +1578,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(3):\n    spot = mc.position_ahead(step + 3, right=step)\n    mc.place_block(spot, block=\"glass\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(3):\n    spot = mc.position_ahead(step + 3, right=step)\n    mc.place_block(spot, block=\"glass\")",
     "hint": "Each time, the block goes one further ahead and one further right. The first one is 3 ahead.",
     "blocks": [
      "glass"
@@ -1624,7 +1624,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(4):\n    spot = mc.position_ahead(step + 1, right=step)\n    mc.place_block(spot, block=\"glass\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(4):\n    spot = mc.position_ahead(step + 1, right=step)\n    mc.place_block(spot, block=\"glass\")",
     "hint": "Each time, the block goes one further ahead and one further right. The first one is 1 ahead.",
     "blocks": [
      "glass"
@@ -1680,7 +1680,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(3):\n    spot = mc.position_ahead(step + 2, right=step)\n    mc.place_block(spot, block=\"glass\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(3):\n    spot = mc.position_ahead(step + 2, right=step)\n    mc.place_block(spot, block=\"glass\")",
     "hint": "Each time, the block goes one further ahead and one further right. The first one is 2 ahead.",
     "blocks": [
      "glass"
@@ -1743,7 +1743,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(4):\n    spot = mc.position_ahead(step + 2, up=step)\n    mc.place_block(spot, block=\"oak_planks\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(4):\n    spot = mc.position_ahead(step + 2, up=step)\n    mc.place_block(spot, block=\"oak_planks\")",
     "hint": "The first step is 2 ahead on the ground. Each next step is one further and one higher.",
     "blocks": [
      "oak_planks"
@@ -1799,7 +1799,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(3):\n    spot = mc.position_ahead(step + 3, up=step)\n    mc.place_block(spot, block=\"oak_planks\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(3):\n    spot = mc.position_ahead(step + 3, up=step)\n    mc.place_block(spot, block=\"oak_planks\")",
     "hint": "The first step is 3 ahead on the ground. Each next step is one further and one higher.",
     "blocks": [
      "oak_planks"
@@ -1845,7 +1845,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(5):\n    spot = mc.position_ahead(step + 1, up=step)\n    mc.place_block(spot, block=\"oak_planks\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(5):\n    spot = mc.position_ahead(step + 1, up=step)\n    mc.place_block(spot, block=\"oak_planks\")",
     "hint": "The first step is 1 ahead on the ground. Each next step is one further and one higher.",
     "blocks": [
      "oak_planks"
@@ -1911,7 +1911,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(4):\n    spot = mc.position_ahead(step + 1, up=step)\n    mc.place_block(spot, block=\"oak_planks\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(4):\n    spot = mc.position_ahead(step + 1, up=step)\n    mc.place_block(spot, block=\"oak_planks\")",
     "hint": "The first step is 1 ahead on the ground. Each next step is one further and one higher.",
     "blocks": [
      "oak_planks"
@@ -1967,7 +1967,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(3):\n    spot = mc.position_ahead(step + 2, up=step)\n    mc.place_block(spot, block=\"oak_planks\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(3):\n    spot = mc.position_ahead(step + 2, up=step)\n    mc.place_block(spot, block=\"oak_planks\")",
     "hint": "The first step is 2 ahead on the ground. Each next step is one further and one higher.",
     "blocks": [
      "oak_planks"
@@ -2030,7 +2030,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor forward in range(1, 4):\n    for right in range(-1, 3):\n        spot = mc.position_ahead(forward, right=right)\n        mc.place_block(spot, block=\"oak_planks\")",
+    "code": "from remotecraft.easy import mc\n\nfor forward in range(1, 4):\n    for right in range(-1, 3):\n        spot = mc.position_ahead(forward, right=right)\n        mc.place_block(spot, block=\"oak_planks\")",
     "hint": "For each of the 3 rows ahead, the inner loop places 4 blocks: right = -1, 0, 1, 2.",
     "blocks": [
      "oak_planks"
@@ -2178,7 +2178,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor forward in range(2, 4):\n    for right in range(-2, 2):\n        spot = mc.position_ahead(forward, right=right)\n        mc.place_block(spot, block=\"oak_planks\")",
+    "code": "from remotecraft.easy import mc\n\nfor forward in range(2, 4):\n    for right in range(-2, 2):\n        spot = mc.position_ahead(forward, right=right)\n        mc.place_block(spot, block=\"oak_planks\")",
     "hint": "For each of the 2 rows ahead, the inner loop places 4 blocks: right = -2, -1, 0, 1.",
     "blocks": [
      "oak_planks"
@@ -2282,7 +2282,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor forward in range(1, 3):\n    for right in range(0, 3):\n        spot = mc.position_ahead(forward, right=right)\n        mc.place_block(spot, block=\"oak_planks\")",
+    "code": "from remotecraft.easy import mc\n\nfor forward in range(1, 3):\n    for right in range(0, 3):\n        spot = mc.position_ahead(forward, right=right)\n        mc.place_block(spot, block=\"oak_planks\")",
     "hint": "For each of the 2 rows ahead, the inner loop places 3 blocks: right = 0, 1, 2.",
     "blocks": [
      "oak_planks"
@@ -2364,7 +2364,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor forward in range(3, 6):\n    for right in range(-1, 2):\n        spot = mc.position_ahead(forward, right=right)\n        mc.place_block(spot, block=\"oak_planks\")",
+    "code": "from remotecraft.easy import mc\n\nfor forward in range(3, 6):\n    for right in range(-1, 2):\n        spot = mc.position_ahead(forward, right=right)\n        mc.place_block(spot, block=\"oak_planks\")",
     "hint": "For each of the 3 rows ahead, the inner loop places 3 blocks: right = -1, 0, 1.",
     "blocks": [
      "oak_planks"
@@ -2479,7 +2479,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor forward in range(2, 5):\n    for right in range(-3, 0):\n        spot = mc.position_ahead(forward, right=right)\n        mc.place_block(spot, block=\"oak_planks\")",
+    "code": "from remotecraft.easy import mc\n\nfor forward in range(2, 5):\n    for right in range(-3, 0):\n        spot = mc.position_ahead(forward, right=right)\n        mc.place_block(spot, block=\"oak_planks\")",
     "hint": "For each of the 3 rows ahead, the inner loop places 3 blocks: right = -3, -2, -1.",
     "blocks": [
      "oak_planks"
@@ -2611,7 +2611,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 3,
-    "code": "from minecraft_remote.easy import mc\n\nfor row in range(3):\n    for column in range(-2, 3):\n        spot = mc.position_ahead(3, up=row, right=column)\n        mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor row in range(3):\n    for column in range(-2, 3):\n        spot = mc.position_ahead(3, up=row, right=column)\n        mc.place_block(spot, block=\"stone\")",
     "hint": "3 rows high. In every row the columns go from -2 to 2, so the wall is 5 wide.",
     "blocks": [
      "stone"
@@ -2792,7 +2792,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 3,
-    "code": "from minecraft_remote.easy import mc\n\nfor row in range(2):\n    for column in range(-3, 2):\n        spot = mc.position_ahead(3, up=row, right=column)\n        mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor row in range(2):\n    for column in range(-3, 2):\n        spot = mc.position_ahead(3, up=row, right=column)\n        mc.place_block(spot, block=\"stone\")",
     "hint": "2 rows high. In every row the columns go from -3 to 1, so the wall is 5 wide.",
     "blocks": [
      "stone"
@@ -2918,7 +2918,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 3,
-    "code": "from minecraft_remote.easy import mc\n\nfor row in range(4):\n    for column in range(-1, 2):\n        spot = mc.position_ahead(3, up=row, right=column)\n        mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor row in range(4):\n    for column in range(-1, 2):\n        spot = mc.position_ahead(3, up=row, right=column)\n        mc.place_block(spot, block=\"stone\")",
     "hint": "4 rows high. In every row the columns go from -1 to 1, so the wall is 3 wide.",
     "blocks": [
      "stone"
@@ -3066,7 +3066,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 3,
-    "code": "from minecraft_remote.easy import mc\n\nfor row in range(3):\n    for column in range(0, 4):\n        spot = mc.position_ahead(3, up=row, right=column)\n        mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor row in range(3):\n    for column in range(0, 4):\n        spot = mc.position_ahead(3, up=row, right=column)\n        mc.place_block(spot, block=\"stone\")",
     "hint": "3 rows high. In every row the columns go from 0 to 3, so the wall is 4 wide.",
     "blocks": [
      "stone"
@@ -3214,7 +3214,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 3,
-    "code": "from minecraft_remote.easy import mc\n\nfor row in range(5):\n    for column in range(-1, 1):\n        spot = mc.position_ahead(3, up=row, right=column)\n        mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor row in range(5):\n    for column in range(-1, 1):\n        spot = mc.position_ahead(3, up=row, right=column)\n        mc.place_block(spot, block=\"stone\")",
     "hint": "5 rows high. In every row the columns go from -1 to 0, so the wall is 2 wide.",
     "blocks": [
      "stone"
@@ -3357,7 +3357,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 3,
-    "code": "from minecraft_remote.easy import mc\n\nfor column in range(6):\n    for row in range(3):\n        spot = mc.position_ahead(3, up=row, right=column)\n        if column % 2 == 0:\n            mc.place_block(spot, block=\"stone\")\n        else:\n            mc.place_block(spot, block=\"oak_planks\")",
+    "code": "from remotecraft.easy import mc\n\nfor column in range(6):\n    for row in range(3):\n        spot = mc.position_ahead(3, up=row, right=column)\n        if column % 2 == 0:\n            mc.place_block(spot, block=\"stone\")\n        else:\n            mc.place_block(spot, block=\"oak_planks\")",
     "hint": "column % 2 is the rest after dividing by 2. It is 0 for 0, 2, 4. Those columns are stone.",
     "blocks": [
      "oak_planks",
@@ -3572,7 +3572,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 3,
-    "code": "from minecraft_remote.easy import mc\n\nfor column in range(5):\n    for row in range(2):\n        spot = mc.position_ahead(3, up=row, right=column)\n        if column % 2 == 1:\n            mc.place_block(spot, block=\"stone\")\n        else:\n            mc.place_block(spot, block=\"oak_planks\")",
+    "code": "from remotecraft.easy import mc\n\nfor column in range(5):\n    for row in range(2):\n        spot = mc.position_ahead(3, up=row, right=column)\n        if column % 2 == 1:\n            mc.place_block(spot, block=\"stone\")\n        else:\n            mc.place_block(spot, block=\"oak_planks\")",
     "hint": "column % 2 is the rest after dividing by 2. It is 1 for 1, 3. Those columns are stone.",
     "blocks": [
      "oak_planks",
@@ -3699,7 +3699,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 3,
-    "code": "from minecraft_remote.easy import mc\n\nfor column in range(4):\n    for row in range(4):\n        spot = mc.position_ahead(3, up=row, right=column)\n        if column % 2 == 0:\n            mc.place_block(spot, block=\"stone\")\n        else:\n            mc.place_block(spot, block=\"oak_planks\")",
+    "code": "from remotecraft.easy import mc\n\nfor column in range(4):\n    for row in range(4):\n        spot = mc.position_ahead(3, up=row, right=column)\n        if column % 2 == 0:\n            mc.place_block(spot, block=\"stone\")\n        else:\n            mc.place_block(spot, block=\"oak_planks\")",
     "hint": "column % 2 is the rest after dividing by 2. It is 0 for 0, 2. Those columns are stone.",
     "blocks": [
      "oak_planks",
@@ -3892,7 +3892,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 3,
-    "code": "from minecraft_remote.easy import mc\n\nfor column in range(7):\n    for row in range(2):\n        spot = mc.position_ahead(3, up=row, right=column)\n        if column % 2 == 0:\n            mc.place_block(spot, block=\"stone\")\n        else:\n            mc.place_block(spot, block=\"oak_planks\")",
+    "code": "from remotecraft.easy import mc\n\nfor column in range(7):\n    for row in range(2):\n        spot = mc.position_ahead(3, up=row, right=column)\n        if column % 2 == 0:\n            mc.place_block(spot, block=\"stone\")\n        else:\n            mc.place_block(spot, block=\"oak_planks\")",
     "hint": "column % 2 is the rest after dividing by 2. It is 0 for 0, 2, 4, 6. Those columns are stone.",
     "blocks": [
      "oak_planks",
@@ -4063,7 +4063,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 3,
-    "code": "from minecraft_remote.easy import mc\n\nfor column in range(5):\n    for row in range(3):\n        spot = mc.position_ahead(3, up=row, right=column)\n        if column % 2 == 1:\n            mc.place_block(spot, block=\"stone\")\n        else:\n            mc.place_block(spot, block=\"oak_planks\")",
+    "code": "from remotecraft.easy import mc\n\nfor column in range(5):\n    for row in range(3):\n        spot = mc.position_ahead(3, up=row, right=column)\n        if column % 2 == 1:\n            mc.place_block(spot, block=\"stone\")\n        else:\n            mc.place_block(spot, block=\"oak_planks\")",
     "hint": "column % 2 is the rest after dividing by 2. It is 1 for 1, 3. Those columns are stone.",
     "blocks": [
      "oak_planks",
@@ -4262,7 +4262,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor forward in range(1, 5):\n    for right in range(4):\n        if (forward + right) % 2 == 0:\n            spot = mc.position_ahead(forward, right=right)\n            mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor forward in range(1, 5):\n    for right in range(4):\n        if (forward + right) % 2 == 0:\n            spot = mc.position_ahead(forward, right=right)\n            mc.place_block(spot, block=\"stone\")",
     "hint": "Add forward and right. A block is only placed when the sum is even.",
     "blocks": [
      "stone"
@@ -4366,7 +4366,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor forward in range(1, 4):\n    for right in range(5):\n        if (forward + right) % 2 == 1:\n            spot = mc.position_ahead(forward, right=right)\n            mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor forward in range(1, 4):\n    for right in range(5):\n        if (forward + right) % 2 == 1:\n            spot = mc.position_ahead(forward, right=right)\n            mc.place_block(spot, block=\"stone\")",
     "hint": "Add forward and right. A block is only placed when the sum is odd.",
     "blocks": [
      "stone"
@@ -4470,7 +4470,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor forward in range(1, 5):\n    for right in range(3):\n        if (forward + right) % 2 == 1:\n            spot = mc.position_ahead(forward, right=right)\n            mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor forward in range(1, 5):\n    for right in range(3):\n        if (forward + right) % 2 == 1:\n            spot = mc.position_ahead(forward, right=right)\n            mc.place_block(spot, block=\"stone\")",
     "hint": "Add forward and right. A block is only placed when the sum is odd.",
     "blocks": [
      "stone"
@@ -4552,7 +4552,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor forward in range(1, 4):\n    for right in range(4):\n        if (forward + right) % 2 == 0:\n            spot = mc.position_ahead(forward, right=right)\n            mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor forward in range(1, 4):\n    for right in range(4):\n        if (forward + right) % 2 == 0:\n            spot = mc.position_ahead(forward, right=right)\n            mc.place_block(spot, block=\"stone\")",
     "hint": "Add forward and right. A block is only placed when the sum is even.",
     "blocks": [
      "stone"
@@ -4634,7 +4634,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor forward in range(1, 6):\n    for right in range(3):\n        if (forward + right) % 2 == 0:\n            spot = mc.position_ahead(forward, right=right)\n            mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor forward in range(1, 6):\n    for right in range(3):\n        if (forward + right) % 2 == 0:\n            spot = mc.position_ahead(forward, right=right)\n            mc.place_block(spot, block=\"stone\")",
     "hint": "Add forward and right. A block is only placed when the sum is even.",
     "blocks": [
      "stone"
@@ -4744,7 +4744,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor forward in range(1, 6):\n    for right in range(-2, 3):\n        on_the_edge = forward == 1 or forward == 5 or abs(right) == 2\n        is_the_gate = forward == 1 and right == 0\n        if on_the_edge and not is_the_gate:\n            spot = mc.position_ahead(forward, right=right)\n            mc.place_block(spot, block=\"cobblestone\")",
+    "code": "from remotecraft.easy import mc\n\nfor forward in range(1, 6):\n    for right in range(-2, 3):\n        on_the_edge = forward == 1 or forward == 5 or abs(right) == 2\n        is_the_gate = forward == 1 and right == 0\n        if on_the_edge and not is_the_gate:\n            spot = mc.position_ahead(forward, right=right)\n            mc.place_block(spot, block=\"cobblestone\")",
     "hint": "Only the outside ring gets blocks. One block of the ring is left out: the one right in front of you.",
     "blocks": [
      "cobblestone"
@@ -4955,7 +4955,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor forward in range(1, 5):\n    for right in range(-2, 3):\n        on_the_edge = forward == 1 or forward == 4 or abs(right) == 2\n        is_the_gate = forward == 1 and right == 0\n        if on_the_edge and not is_the_gate:\n            spot = mc.position_ahead(forward, right=right)\n            mc.place_block(spot, block=\"cobblestone\")",
+    "code": "from remotecraft.easy import mc\n\nfor forward in range(1, 5):\n    for right in range(-2, 3):\n        on_the_edge = forward == 1 or forward == 4 or abs(right) == 2\n        is_the_gate = forward == 1 and right == 0\n        if on_the_edge and not is_the_gate:\n            spot = mc.position_ahead(forward, right=right)\n            mc.place_block(spot, block=\"cobblestone\")",
     "hint": "Only the outside ring gets blocks. One block of the ring is left out: the one right in front of you.",
     "blocks": [
      "cobblestone"
@@ -5140,7 +5140,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor forward in range(1, 6):\n    for right in range(-1, 2):\n        on_the_edge = forward == 1 or forward == 5 or abs(right) == 1\n        is_the_gate = forward == 1 and right == 0\n        if on_the_edge and not is_the_gate:\n            spot = mc.position_ahead(forward, right=right)\n            mc.place_block(spot, block=\"cobblestone\")",
+    "code": "from remotecraft.easy import mc\n\nfor forward in range(1, 6):\n    for right in range(-1, 2):\n        on_the_edge = forward == 1 or forward == 5 or abs(right) == 1\n        is_the_gate = forward == 1 and right == 0\n        if on_the_edge and not is_the_gate:\n            spot = mc.position_ahead(forward, right=right)\n            mc.place_block(spot, block=\"cobblestone\")",
     "hint": "Only the outside ring gets blocks. One block of the ring is left out: the one right in front of you.",
     "blocks": [
      "cobblestone"
@@ -5299,7 +5299,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor forward in range(1, 4):\n    for right in range(-3, 4):\n        on_the_edge = forward == 1 or forward == 3 or abs(right) == 3\n        is_the_gate = forward == 1 and right == 0\n        if on_the_edge and not is_the_gate:\n            spot = mc.position_ahead(forward, right=right)\n            mc.place_block(spot, block=\"cobblestone\")",
+    "code": "from remotecraft.easy import mc\n\nfor forward in range(1, 4):\n    for right in range(-3, 4):\n        on_the_edge = forward == 1 or forward == 3 or abs(right) == 3\n        is_the_gate = forward == 1 and right == 0\n        if on_the_edge and not is_the_gate:\n            spot = mc.position_ahead(forward, right=right)\n            mc.place_block(spot, block=\"cobblestone\")",
     "hint": "Only the outside ring gets blocks. One block of the ring is left out: the one right in front of you.",
     "blocks": [
      "cobblestone"
@@ -5510,7 +5510,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor forward in range(1, 5):\n    for right in range(-3, 4):\n        on_the_edge = forward == 1 or forward == 4 or abs(right) == 3\n        is_the_gate = forward == 1 and right == 0\n        if on_the_edge and not is_the_gate:\n            spot = mc.position_ahead(forward, right=right)\n            mc.place_block(spot, block=\"cobblestone\")",
+    "code": "from remotecraft.easy import mc\n\nfor forward in range(1, 5):\n    for right in range(-3, 4):\n        on_the_edge = forward == 1 or forward == 4 or abs(right) == 3\n        is_the_gate = forward == 1 and right == 0\n        if on_the_edge and not is_the_gate:\n            spot = mc.position_ahead(forward, right=right)\n            mc.place_block(spot, block=\"cobblestone\")",
     "hint": "Only the outside ring gets blocks. One block of the ring is left out: the one right in front of you.",
     "blocks": [
      "cobblestone"
@@ -5764,7 +5764,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 3,
-    "code": "from minecraft_remote.easy import mc\n\nfor row in range(4):\n    for column in range(4 - row):\n        spot = mc.position_ahead(3, up=row, right=column)\n        mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor row in range(4):\n    for column in range(4 - row):\n        spot = mc.position_ahead(3, up=row, right=column)\n        mc.place_block(spot, block=\"stone\")",
     "hint": "Row 0 gets 4 blocks, row 1 gets 3. Each higher row gets one less, and the top row gets 1.",
     "blocks": [
      "stone"
@@ -5890,7 +5890,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 3,
-    "code": "from minecraft_remote.easy import mc\n\nfor row in range(3):\n    for column in range(3 - row):\n        spot = mc.position_ahead(3, up=row, right=column)\n        mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor row in range(3):\n    for column in range(3 - row):\n        spot = mc.position_ahead(3, up=row, right=column)\n        mc.place_block(spot, block=\"stone\")",
     "hint": "Row 0 gets 3 blocks, row 1 gets 2. Each higher row gets one less, and the top row gets 1.",
     "blocks": [
      "stone"
@@ -5972,7 +5972,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 3,
-    "code": "from minecraft_remote.easy import mc\n\nfor row in range(5):\n    for column in range(5 - row):\n        spot = mc.position_ahead(3, up=row, right=column)\n        mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor row in range(5):\n    for column in range(5 - row):\n        spot = mc.position_ahead(3, up=row, right=column)\n        mc.place_block(spot, block=\"stone\")",
     "hint": "Row 0 gets 5 blocks, row 1 gets 4. Each higher row gets one less, and the top row gets 1.",
     "blocks": [
      "stone"
@@ -6170,7 +6170,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 3,
-    "code": "from minecraft_remote.easy import mc\n\nfor row in range(4):\n    for column in range(-3 + row, 4 - row):\n        spot = mc.position_ahead(3, up=row, right=column)\n        mc.place_block(spot, block=\"gold_block\")",
+    "code": "from remotecraft.easy import mc\n\nfor row in range(4):\n    for column in range(-3 + row, 4 - row):\n        spot = mc.position_ahead(3, up=row, right=column)\n        mc.place_block(spot, block=\"gold_block\")",
     "hint": "Row 0 goes from -3 to 3. Each higher row starts one later and stops one earlier.",
     "blocks": [
      "gold_block"
@@ -6362,7 +6362,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 3,
-    "code": "from minecraft_remote.easy import mc\n\nfor row in range(3):\n    for column in range(-2 + row, 3 - row):\n        spot = mc.position_ahead(3, up=row, right=column)\n        mc.place_block(spot, block=\"gold_block\")",
+    "code": "from remotecraft.easy import mc\n\nfor row in range(3):\n    for column in range(-2 + row, 3 - row):\n        spot = mc.position_ahead(3, up=row, right=column)\n        mc.place_block(spot, block=\"gold_block\")",
     "hint": "Row 0 goes from -2 to 2. Each higher row starts one later and stops one earlier.",
     "blocks": [
      "gold_block"
@@ -6477,7 +6477,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 3,
-    "code": "from minecraft_remote.easy import mc\n\nfor row in range(5):\n    for column in range(-4 + row, 5 - row):\n        spot = mc.position_ahead(3, up=row, right=column)\n        mc.place_block(spot, block=\"gold_block\")",
+    "code": "from remotecraft.easy import mc\n\nfor row in range(5):\n    for column in range(-4 + row, 5 - row):\n        spot = mc.position_ahead(3, up=row, right=column)\n        mc.place_block(spot, block=\"gold_block\")",
     "hint": "Row 0 goes from -4 to 4. Each higher row starts one later and stops one earlier.",
     "blocks": [
      "gold_block"
@@ -6785,7 +6785,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nstep = 1\nwhile step <= 8:\n    spot = mc.position_ahead(step)\n    mc.place_block(spot, block=\"glass\")\n    step = step * 2",
+    "code": "from remotecraft.easy import mc\n\nstep = 1\nwhile step <= 8:\n    spot = mc.position_ahead(step)\n    mc.place_block(spot, block=\"glass\")\n    step = step * 2",
     "hint": "step is multiplied by 2 each time: 1, 2, 4, 8. Then it is 16, and the loop stops.",
     "blocks": [
      "glass"
@@ -6841,7 +6841,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nstep = 1\nwhile step <= 9:\n    spot = mc.position_ahead(step)\n    mc.place_block(spot, block=\"glass\")\n    step = step * 3",
+    "code": "from remotecraft.easy import mc\n\nstep = 1\nwhile step <= 9:\n    spot = mc.position_ahead(step)\n    mc.place_block(spot, block=\"glass\")\n    step = step * 3",
     "hint": "step is multiplied by 3 each time: 1, 3, 9. Then it is 27, and the loop stops.",
     "blocks": [
      "glass"
@@ -6887,7 +6887,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nstep = 2\nwhile step <= 8:\n    spot = mc.position_ahead(step)\n    mc.place_block(spot, block=\"glass\")\n    step = step * 2",
+    "code": "from remotecraft.easy import mc\n\nstep = 2\nwhile step <= 8:\n    spot = mc.position_ahead(step)\n    mc.place_block(spot, block=\"glass\")\n    step = step * 2",
     "hint": "step is multiplied by 2 each time: 2, 4, 8. Then it is 16, and the loop stops.",
     "blocks": [
      "glass"
@@ -6933,7 +6933,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nstep = 1\nwhile step <= 7:\n    spot = mc.position_ahead(step)\n    mc.place_block(spot, block=\"glass\")\n    step = step * 2",
+    "code": "from remotecraft.easy import mc\n\nstep = 1\nwhile step <= 7:\n    spot = mc.position_ahead(step)\n    mc.place_block(spot, block=\"glass\")\n    step = step * 2",
     "hint": "step is multiplied by 2 each time: 1, 2, 4. Then it is 8, and the loop stops.",
     "blocks": [
      "glass"
@@ -6979,7 +6979,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nstep = 3\nwhile step <= 9:\n    spot = mc.position_ahead(step)\n    mc.place_block(spot, block=\"glass\")\n    step = step * 2",
+    "code": "from remotecraft.easy import mc\n\nstep = 3\nwhile step <= 9:\n    spot = mc.position_ahead(step)\n    mc.place_block(spot, block=\"glass\")\n    step = step * 2",
     "hint": "step is multiplied by 2 each time: 3, 6. Then it is 12, and the loop stops.",
     "blocks": [
      "glass"
@@ -7032,7 +7032,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 3,
-    "code": "from minecraft_remote.easy import mc\n\nfor row in range(4):\n    for column in range(-2, 3):\n        spot = mc.position_ahead(3, up=row, right=column)\n        is_window = row in (1, 2) and column in (-1, 0, 1)\n        if is_window:\n            mc.place_block(spot, block=\"glass\")\n        else:\n            mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor row in range(4):\n    for column in range(-2, 3):\n        spot = mc.position_ahead(3, up=row, right=column)\n        is_window = row in (1, 2) and column in (-1, 0, 1)\n        if is_window:\n            mc.place_block(spot, block=\"glass\")\n        else:\n            mc.place_block(spot, block=\"stone\")",
     "hint": "The window is 3 wide and 2 high, in rows 1, 2. Everything else is stone.",
     "blocks": [
      "glass",
@@ -7289,7 +7289,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 3,
-    "code": "from minecraft_remote.easy import mc\n\nfor row in range(5):\n    for column in range(-2, 3):\n        spot = mc.position_ahead(3, up=row, right=column)\n        is_window = row in (2, 3) and column in (-1, 0, 1)\n        if is_window:\n            mc.place_block(spot, block=\"glass\")\n        else:\n            mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor row in range(5):\n    for column in range(-2, 3):\n        spot = mc.position_ahead(3, up=row, right=column)\n        is_window = row in (2, 3) and column in (-1, 0, 1)\n        if is_window:\n            mc.place_block(spot, block=\"glass\")\n        else:\n            mc.place_block(spot, block=\"stone\")",
     "hint": "The window is 3 wide and 2 high, in rows 2, 3. Everything else is stone.",
     "blocks": [
      "glass",
@@ -7606,7 +7606,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 3,
-    "code": "from minecraft_remote.easy import mc\n\nfor row in range(5):\n    for column in range(-2, 3):\n        spot = mc.position_ahead(3, up=row, right=column)\n        is_window = row in (1, 2, 3) and column in (-1, 0, 1)\n        if is_window:\n            mc.place_block(spot, block=\"glass\")\n        else:\n            mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor row in range(5):\n    for column in range(-2, 3):\n        spot = mc.position_ahead(3, up=row, right=column)\n        is_window = row in (1, 2, 3) and column in (-1, 0, 1)\n        if is_window:\n            mc.place_block(spot, block=\"glass\")\n        else:\n            mc.place_block(spot, block=\"stone\")",
     "hint": "The window is 3 wide and 3 high, in rows 1, 2, 3. Everything else is stone.",
     "blocks": [
      "glass",
@@ -7923,7 +7923,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 3,
-    "code": "from minecraft_remote.easy import mc\n\nfor row in range(4):\n    for column in range(-2, 3):\n        spot = mc.position_ahead(3, up=row, right=column)\n        is_window = row in (2, 3) and column in (-1, 0, 1)\n        if is_window:\n            mc.place_block(spot, block=\"glass\")\n        else:\n            mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor row in range(4):\n    for column in range(-2, 3):\n        spot = mc.position_ahead(3, up=row, right=column)\n        is_window = row in (2, 3) and column in (-1, 0, 1)\n        if is_window:\n            mc.place_block(spot, block=\"glass\")\n        else:\n            mc.place_block(spot, block=\"stone\")",
     "hint": "The window is 3 wide and 2 high, in rows 2, 3. Everything else is stone.",
     "blocks": [
      "glass",
@@ -8180,7 +8180,7 @@ window.BLOCK_PRACTICE = [
      0
     ],
     "fixed": 3,
-    "code": "from minecraft_remote.easy import mc\n\nfor row in range(5):\n    for column in range(-2, 3):\n        spot = mc.position_ahead(3, up=row, right=column)\n        is_window = row in (1, 2) and column in (-1, 0, 1)\n        if is_window:\n            mc.place_block(spot, block=\"glass\")\n        else:\n            mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor row in range(5):\n    for column in range(-2, 3):\n        spot = mc.position_ahead(3, up=row, right=column)\n        is_window = row in (1, 2) and column in (-1, 0, 1)\n        if is_window:\n            mc.place_block(spot, block=\"glass\")\n        else:\n            mc.place_block(spot, block=\"stone\")",
     "hint": "The window is 3 wide and 2 high, in rows 1, 2. Everything else is stone.",
     "blocks": [
      "glass",
@@ -8514,7 +8514,7 @@ window.BLOCK_PRACTICE = [
      3
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(4):\n    spot = mc.position_ahead(step + 1, up=step, right=step)\n    mc.place_block(spot, block=\"glass\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(4):\n    spot = mc.position_ahead(step + 1, up=step, right=step)\n    mc.place_block(spot, block=\"glass\")",
     "hint": "Every height has exactly one block. Each one is one further ahead, one higher and one further right. The first is 1 ahead.",
     "blocks": [
      "glass"
@@ -8574,7 +8574,7 @@ window.BLOCK_PRACTICE = [
      2
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(3):\n    spot = mc.position_ahead(step + 2, up=step, right=step)\n    mc.place_block(spot, block=\"glass\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(3):\n    spot = mc.position_ahead(step + 2, up=step, right=step)\n    mc.place_block(spot, block=\"glass\")",
     "hint": "Every height has exactly one block. Each one is one further ahead, one higher and one further right. The first is 2 ahead.",
     "blocks": [
      "glass"
@@ -8623,7 +8623,7 @@ window.BLOCK_PRACTICE = [
      3
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(4):\n    spot = mc.position_ahead(step + 2, up=step, right=step)\n    mc.place_block(spot, block=\"glass\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(4):\n    spot = mc.position_ahead(step + 2, up=step, right=step)\n    mc.place_block(spot, block=\"glass\")",
     "hint": "Every height has exactly one block. Each one is one further ahead, one higher and one further right. The first is 2 ahead.",
     "blocks": [
      "glass"
@@ -8683,7 +8683,7 @@ window.BLOCK_PRACTICE = [
      2
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(3):\n    spot = mc.position_ahead(step + 1, up=step, right=step)\n    mc.place_block(spot, block=\"glass\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(3):\n    spot = mc.position_ahead(step + 1, up=step, right=step)\n    mc.place_block(spot, block=\"glass\")",
     "hint": "Every height has exactly one block. Each one is one further ahead, one higher and one further right. The first is 1 ahead.",
     "blocks": [
      "glass"
@@ -8732,7 +8732,7 @@ window.BLOCK_PRACTICE = [
      2
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(3):\n    spot = mc.position_ahead(step + 3, up=step, right=step)\n    mc.place_block(spot, block=\"glass\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(3):\n    spot = mc.position_ahead(step + 3, up=step, right=step)\n    mc.place_block(spot, block=\"glass\")",
     "hint": "Every height has exactly one block. Each one is one further ahead, one higher and one further right. The first is 3 ahead.",
     "blocks": [
      "glass"
@@ -8798,7 +8798,7 @@ window.BLOCK_PRACTICE = [
      3
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(4):\n    for side in range(-1, 2):\n        spot = mc.position_ahead(step + 2, up=step, right=side)\n        mc.place_block(spot, block=\"oak_planks\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(4):\n    for side in range(-1, 2):\n        spot = mc.position_ahead(step + 2, up=step, right=side)\n        mc.place_block(spot, block=\"oak_planks\")",
     "hint": "Each stair is a row of 3 blocks: right = -1, 0, 1. Stair 0 is 2 ahead on the ground. Each next stair is one further and one higher.",
     "blocks": [
      "oak_planks"
@@ -8958,7 +8958,7 @@ window.BLOCK_PRACTICE = [
      2
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(3):\n    for side in range(-2, 3):\n        spot = mc.position_ahead(step + 2, up=step, right=side)\n        mc.place_block(spot, block=\"oak_planks\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(3):\n    for side in range(-2, 3):\n        spot = mc.position_ahead(step + 2, up=step, right=side)\n        mc.place_block(spot, block=\"oak_planks\")",
     "hint": "Each stair is a row of 5 blocks: right = -2, -1, 0, 1, 2. Stair 0 is 2 ahead on the ground. Each next stair is one further and one higher.",
     "blocks": [
      "oak_planks"
@@ -9154,7 +9154,7 @@ window.BLOCK_PRACTICE = [
      3
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(4):\n    for side in range(0, 2):\n        spot = mc.position_ahead(step + 2, up=step, right=side)\n        mc.place_block(spot, block=\"oak_planks\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(4):\n    for side in range(0, 2):\n        spot = mc.position_ahead(step + 2, up=step, right=side)\n        mc.place_block(spot, block=\"oak_planks\")",
     "hint": "Each stair is a row of 2 blocks: right = 0, 1. Stair 0 is 2 ahead on the ground. Each next stair is one further and one higher.",
     "blocks": [
      "oak_planks"
@@ -9266,7 +9266,7 @@ window.BLOCK_PRACTICE = [
      2
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(3):\n    for side in range(-1, 1):\n        spot = mc.position_ahead(step + 2, up=step, right=side)\n        mc.place_block(spot, block=\"oak_planks\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(3):\n    for side in range(-1, 1):\n        spot = mc.position_ahead(step + 2, up=step, right=side)\n        mc.place_block(spot, block=\"oak_planks\")",
     "hint": "Each stair is a row of 2 blocks: right = -1, 0. Stair 0 is 2 ahead on the ground. Each next stair is one further and one higher.",
     "blocks": [
      "oak_planks"
@@ -9354,7 +9354,7 @@ window.BLOCK_PRACTICE = [
      3
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor step in range(4):\n    for side in range(-2, 1):\n        spot = mc.position_ahead(step + 2, up=step, right=side)\n        mc.place_block(spot, block=\"oak_planks\")",
+    "code": "from remotecraft.easy import mc\n\nfor step in range(4):\n    for side in range(-2, 1):\n        spot = mc.position_ahead(step + 2, up=step, right=side)\n        mc.place_block(spot, block=\"oak_planks\")",
     "hint": "Each stair is a row of 3 blocks: right = -2, -1, 0. Stair 0 is 2 ahead on the ground. Each next stair is one further and one higher.",
     "blocks": [
      "oak_planks"
@@ -9531,7 +9531,7 @@ window.BLOCK_PRACTICE = [
      3
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor height in range(4):\n    for forward in range(2, 4):\n        for right in range(2):\n            spot = mc.position_ahead(forward, up=height, right=right)\n            if height % 2 == 0:\n                mc.place_block(spot, block=\"stone\")\n            else:\n                mc.place_block(spot, block=\"oak_planks\")",
+    "code": "from remotecraft.easy import mc\n\nfor height in range(4):\n    for forward in range(2, 4):\n        for right in range(2):\n            spot = mc.position_ahead(forward, up=height, right=right)\n            if height % 2 == 0:\n                mc.place_block(spot, block=\"stone\")\n            else:\n                mc.place_block(spot, block=\"oak_planks\")",
     "hint": "Every height has the same 4 blocks: forward 2 and 3, right 0 and 1. Heights 0, 2 are stone, the others are planks.",
     "blocks": [
      "oak_planks",
@@ -9756,7 +9756,7 @@ window.BLOCK_PRACTICE = [
      2
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor height in range(3):\n    for forward in range(2, 4):\n        for right in range(2):\n            spot = mc.position_ahead(forward, up=height, right=right)\n            if height % 2 == 1:\n                mc.place_block(spot, block=\"stone\")\n            else:\n                mc.place_block(spot, block=\"oak_planks\")",
+    "code": "from remotecraft.easy import mc\n\nfor height in range(3):\n    for forward in range(2, 4):\n        for right in range(2):\n            spot = mc.position_ahead(forward, up=height, right=right)\n            if height % 2 == 1:\n                mc.place_block(spot, block=\"stone\")\n            else:\n                mc.place_block(spot, block=\"oak_planks\")",
     "hint": "Every height has the same 4 blocks: forward 2 and 3, right 0 and 1. Heights 1 are stone, the others are planks.",
     "blocks": [
      "oak_planks",
@@ -9929,7 +9929,7 @@ window.BLOCK_PRACTICE = [
      3
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor height in range(4):\n    for forward in range(2, 4):\n        for right in range(2):\n            spot = mc.position_ahead(forward, up=height, right=right)\n            if height % 2 == 1:\n                mc.place_block(spot, block=\"stone\")\n            else:\n                mc.place_block(spot, block=\"oak_planks\")",
+    "code": "from remotecraft.easy import mc\n\nfor height in range(4):\n    for forward in range(2, 4):\n        for right in range(2):\n            spot = mc.position_ahead(forward, up=height, right=right)\n            if height % 2 == 1:\n                mc.place_block(spot, block=\"stone\")\n            else:\n                mc.place_block(spot, block=\"oak_planks\")",
     "hint": "Every height has the same 4 blocks: forward 2 and 3, right 0 and 1. Heights 1, 3 are stone, the others are planks.",
     "blocks": [
      "oak_planks",
@@ -10154,7 +10154,7 @@ window.BLOCK_PRACTICE = [
      2
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor height in range(3):\n    for forward in range(2, 4):\n        for right in range(2):\n            spot = mc.position_ahead(forward, up=height, right=right)\n            if height % 2 == 0:\n                mc.place_block(spot, block=\"stone\")\n            else:\n                mc.place_block(spot, block=\"oak_planks\")",
+    "code": "from remotecraft.easy import mc\n\nfor height in range(3):\n    for forward in range(2, 4):\n        for right in range(2):\n            spot = mc.position_ahead(forward, up=height, right=right)\n            if height % 2 == 0:\n                mc.place_block(spot, block=\"stone\")\n            else:\n                mc.place_block(spot, block=\"oak_planks\")",
     "hint": "Every height has the same 4 blocks: forward 2 and 3, right 0 and 1. Heights 0, 2 are stone, the others are planks.",
     "blocks": [
      "oak_planks",
@@ -10344,7 +10344,7 @@ window.BLOCK_PRACTICE = [
      3
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor height in range(3):\n    spot = mc.position_ahead(3, up=height)\n    mc.place_block(spot, block=\"cobblestone\")\n\nfor forward in range(2, 5):\n    for right in range(-1, 2):\n        spot = mc.position_ahead(forward, up=3, right=right)\n        mc.place_block(spot, block=\"oak_planks\")",
+    "code": "from remotecraft.easy import mc\n\nfor height in range(3):\n    spot = mc.position_ahead(3, up=height)\n    mc.place_block(spot, block=\"cobblestone\")\n\nfor forward in range(2, 5):\n    for right in range(-1, 2):\n        spot = mc.position_ahead(forward, up=3, right=right)\n        mc.place_block(spot, block=\"oak_planks\")",
     "hint": "First a pillar: 3 high, 3 steps ahead. Then a 3 by 3 floor at up=3, right on top of the pillar.",
     "blocks": [
      "cobblestone",
@@ -10511,7 +10511,7 @@ window.BLOCK_PRACTICE = [
      2
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor height in range(2):\n    spot = mc.position_ahead(3, up=height)\n    mc.place_block(spot, block=\"cobblestone\")\n\nfor forward in range(2, 5):\n    for right in range(-1, 2):\n        spot = mc.position_ahead(forward, up=2, right=right)\n        mc.place_block(spot, block=\"oak_planks\")",
+    "code": "from remotecraft.easy import mc\n\nfor height in range(2):\n    spot = mc.position_ahead(3, up=height)\n    mc.place_block(spot, block=\"cobblestone\")\n\nfor forward in range(2, 5):\n    for right in range(-1, 2):\n        spot = mc.position_ahead(forward, up=2, right=right)\n        mc.place_block(spot, block=\"oak_planks\")",
     "hint": "First a pillar: 2 high, 3 steps ahead. Then a 3 by 3 floor at up=2, right on top of the pillar.",
     "blocks": [
      "cobblestone",
@@ -10667,7 +10667,7 @@ window.BLOCK_PRACTICE = [
      1
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor height in range(1):\n    spot = mc.position_ahead(3, up=height)\n    mc.place_block(spot, block=\"cobblestone\")\n\nfor forward in range(2, 5):\n    for right in range(-1, 2):\n        spot = mc.position_ahead(forward, up=1, right=right)\n        mc.place_block(spot, block=\"oak_planks\")",
+    "code": "from remotecraft.easy import mc\n\nfor height in range(1):\n    spot = mc.position_ahead(3, up=height)\n    mc.place_block(spot, block=\"cobblestone\")\n\nfor forward in range(2, 5):\n    for right in range(-1, 2):\n        spot = mc.position_ahead(forward, up=1, right=right)\n        mc.place_block(spot, block=\"oak_planks\")",
     "hint": "First a pillar: 1 high, 3 steps ahead. Then a 3 by 3 floor at up=1, right on top of the pillar.",
     "blocks": [
      "cobblestone",
@@ -10829,7 +10829,7 @@ window.BLOCK_PRACTICE = [
      2
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor height in range(3):\n    for forward in range(2, 5):\n        for right in range(-1, 2):\n            is_wall = forward == 2 or forward == 4 or abs(right) == 1\n            is_door = forward == 2 and right == 0 and height < 2\n            if is_wall and not is_door:\n                spot = mc.position_ahead(forward, up=height, right=right)\n                mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor height in range(3):\n    for forward in range(2, 5):\n        for right in range(-1, 2):\n            is_wall = forward == 2 or forward == 4 or abs(right) == 1\n            is_door = forward == 2 and right == 0 and height < 2\n            if is_wall and not is_door:\n                spot = mc.position_ahead(forward, up=height, right=right)\n                mc.place_block(spot, block=\"stone\")",
     "hint": "Every height is a ring of 8 blocks around an empty middle. Where height is smaller than 2, the block right in front of you is left out: that is the door.",
     "blocks": [
      "stone"
@@ -11175,7 +11175,7 @@ window.BLOCK_PRACTICE = [
      1
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor height in range(2):\n    for forward in range(2, 5):\n        for right in range(-1, 2):\n            is_wall = forward == 2 or forward == 4 or abs(right) == 1\n            is_door = forward == 2 and right == 0 and height < 1\n            if is_wall and not is_door:\n                spot = mc.position_ahead(forward, up=height, right=right)\n                mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor height in range(2):\n    for forward in range(2, 5):\n        for right in range(-1, 2):\n            is_wall = forward == 2 or forward == 4 or abs(right) == 1\n            is_door = forward == 2 and right == 0 and height < 1\n            if is_wall and not is_door:\n                spot = mc.position_ahead(forward, up=height, right=right)\n                mc.place_block(spot, block=\"stone\")",
     "hint": "Every height is a ring of 8 blocks around an empty middle. Where height is smaller than 1, the block right in front of you is left out: that is the door.",
     "blocks": [
      "stone"
@@ -11416,7 +11416,7 @@ window.BLOCK_PRACTICE = [
      2
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor height in range(3):\n    for forward in range(2, 5):\n        for right in range(-1, 2):\n            is_wall = forward == 2 or forward == 4 or abs(right) == 1\n            is_door = forward == 2 and right == 0 and height < 1\n            if is_wall and not is_door:\n                spot = mc.position_ahead(forward, up=height, right=right)\n                mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor height in range(3):\n    for forward in range(2, 5):\n        for right in range(-1, 2):\n            is_wall = forward == 2 or forward == 4 or abs(right) == 1\n            is_door = forward == 2 and right == 0 and height < 1\n            if is_wall and not is_door:\n                spot = mc.position_ahead(forward, up=height, right=right)\n                mc.place_block(spot, block=\"stone\")",
     "hint": "Every height is a ring of 8 blocks around an empty middle. Where height is smaller than 1, the block right in front of you is left out: that is the door.",
     "blocks": [
      "stone"
@@ -11777,7 +11777,7 @@ window.BLOCK_PRACTICE = [
      1
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor height in range(2):\n    for forward in range(2, 5):\n        for right in range(-1, 2):\n            is_wall = forward == 2 or forward == 4 or abs(right) == 1\n            is_door = forward == 2 and right == 0 and height < 2\n            if is_wall and not is_door:\n                spot = mc.position_ahead(forward, up=height, right=right)\n                mc.place_block(spot, block=\"stone\")",
+    "code": "from remotecraft.easy import mc\n\nfor height in range(2):\n    for forward in range(2, 5):\n        for right in range(-1, 2):\n            is_wall = forward == 2 or forward == 4 or abs(right) == 1\n            is_door = forward == 2 and right == 0 and height < 2\n            if is_wall and not is_door:\n                spot = mc.position_ahead(forward, up=height, right=right)\n                mc.place_block(spot, block=\"stone\")",
     "hint": "Every height is a ring of 8 blocks around an empty middle. Where height is smaller than 2, the block right in front of you is left out: that is the door.",
     "blocks": [
      "stone"
@@ -12020,7 +12020,7 @@ window.BLOCK_PRACTICE = [
      2
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor height in range(3):\n    size = 2 - height\n    for forward in range(-size, size + 1):\n        for right in range(-size, size + 1):\n            spot = mc.position_ahead(4 + forward, up=height, right=right)\n            mc.place_block(spot, block=\"gold_block\")",
+    "code": "from remotecraft.easy import mc\n\nfor height in range(3):\n    size = 2 - height\n    for forward in range(-size, size + 1):\n        for right in range(-size, size + 1):\n            spot = mc.position_ahead(4 + forward, up=height, right=right)\n            mc.place_block(spot, block=\"gold_block\")",
     "hint": "size is 2, 1, 0. A square is 2 times size plus 1 wide, so the top one is a single block. The middle is always 4 steps ahead.",
     "blocks": [
      "gold_block"
@@ -12526,7 +12526,7 @@ window.BLOCK_PRACTICE = [
      1
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor height in range(2):\n    size = 1 - height\n    for forward in range(-size, size + 1):\n        for right in range(-size, size + 1):\n            spot = mc.position_ahead(3 + forward, up=height, right=right)\n            mc.place_block(spot, block=\"gold_block\")",
+    "code": "from remotecraft.easy import mc\n\nfor height in range(2):\n    size = 1 - height\n    for forward in range(-size, size + 1):\n        for right in range(-size, size + 1):\n            spot = mc.position_ahead(3 + forward, up=height, right=right)\n            mc.place_block(spot, block=\"gold_block\")",
     "hint": "size is 1, 0. A square is 2 times size plus 1 wide, so the top one is a single block. The middle is always 3 steps ahead.",
     "blocks": [
      "gold_block"
@@ -12682,7 +12682,7 @@ window.BLOCK_PRACTICE = [
      1
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor height in range(2):\n    size = 1 - height\n    for forward in range(-size, size + 1):\n        for right in range(-size, size + 1):\n            spot = mc.position_ahead(4 + forward, up=height, right=right)\n            mc.place_block(spot, block=\"gold_block\")",
+    "code": "from remotecraft.easy import mc\n\nfor height in range(2):\n    size = 1 - height\n    for forward in range(-size, size + 1):\n        for right in range(-size, size + 1):\n            spot = mc.position_ahead(4 + forward, up=height, right=right)\n            mc.place_block(spot, block=\"gold_block\")",
     "hint": "size is 1, 0. A square is 2 times size plus 1 wide, so the top one is a single block. The middle is always 4 steps ahead.",
     "blocks": [
      "gold_block"
@@ -12838,7 +12838,7 @@ window.BLOCK_PRACTICE = [
      2
     ],
     "fixed": 0,
-    "code": "from minecraft_remote.easy import mc\n\nfor height in range(3):\n    size = 2 - height\n    for forward in range(-size, size + 1):\n        for right in range(-size, size + 1):\n            spot = mc.position_ahead(3 + forward, up=height, right=right)\n            mc.place_block(spot, block=\"gold_block\")",
+    "code": "from remotecraft.easy import mc\n\nfor height in range(3):\n    size = 2 - height\n    for forward in range(-size, size + 1):\n        for right in range(-size, size + 1):\n            spot = mc.position_ahead(3 + forward, up=height, right=right)\n            mc.place_block(spot, block=\"gold_block\")",
     "hint": "size is 2, 1, 0. A square is 2 times size plus 1 wide, so the top one is a single block. The middle is always 3 steps ahead.",
     "blocks": [
      "gold_block"

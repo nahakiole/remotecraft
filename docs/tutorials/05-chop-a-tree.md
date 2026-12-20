@@ -36,8 +36,8 @@ with the lowest ones.
 
 ## What the code does
 
-1. The first line imports `MinecraftRemoteTargetError`. This is the name of
-   the error Minecraft Remote uses when it cannot reach a block. Python needs
+1. The first line imports `RemoteCraftTargetError`. This is the name of
+   the error RemoteCraft uses when it cannot reach a block. Python needs
    to know the name before `except` can use it.
 2. `MAX_LOGS = 4` is the most logs the program will try to chop.
 3. The first `nearest_block` search, the check for `None`, and `walk_to` work
@@ -58,7 +58,7 @@ with the lowest ones.
    until it breaks.
 9. `chopped = chopped + 1` adds one to the counter. It only runs if mining
    worked.
-10. `except MinecraftRemoteTargetError:` runs if `mine_block` could not reach
+10. `except RemoteCraftTargetError:` runs if `mine_block` could not reach
     the log, for example because it was too high or another log was in the
     way. A few leaves in front are not a problem: `mine_block` breaks them
     first. The program chats a
@@ -81,7 +81,7 @@ with the lowest ones.
 
 1. **It stops with "I cannot reach the next log":** the log is hidden or too
    high. Move to a clearer spot, or pick a smaller tree.
-2. **The program stops with `MinecraftRemoteTimeoutError` at the
+2. **The program stops with `RemoteCraftTimeoutError` at the
    `mc.mine_block(log)` line:** the message says
    `Breaking the block at (x, y, z) took too long. Try holding a better tool.`
    Put `mc.hold("*_axe")` before the loop if you have an axe.

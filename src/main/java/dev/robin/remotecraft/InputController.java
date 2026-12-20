@@ -1,4 +1,4 @@
-package dev.robin.mcremote;
+package dev.robin.remotecraft;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -13,7 +13,7 @@ import java.util.concurrent.TimeUnit;
 public final class InputController {
     private final Minecraft client;
     private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor(runnable -> {
-        Thread thread = new Thread(runnable, "minecraft-remote-input-release");
+        Thread thread = new Thread(runnable, "remotecraft-input-release");
         thread.setDaemon(true);
         return thread;
     });

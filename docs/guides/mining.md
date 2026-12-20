@@ -19,14 +19,14 @@ block is gone.
 Put the crosshair on a block, then run:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 mc.mine_block()
 ```
 
 This script uses easy mode, like the tutorials. The rest of this page uses the
-full form with `def main()` and `with MinecraftRemote() as mc:`. Both forms
+full form with `def main()` and `with RemoteCraft() as mc:`. Both forms
 work with every command; [Structuring a Python bot](project-structure.md)
 explains when the full form helps.
 
@@ -38,11 +38,11 @@ explains when the full form helps.
 This is the most common mining program: search, walk there, mine.
 
 ```python
-from minecraft_remote import MinecraftRemote, MinecraftRemoteTargetError
+from remotecraft import RemoteCraft, RemoteCraftTargetError
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         log = mc.nearest_block("*_log", radius=10)
         if log is None:
@@ -52,7 +52,7 @@ def main() -> None:
         try:
             mc.mine_block(log)
             mc.chat("Mined a", log.name)
-        except MinecraftRemoteTargetError:
+        except RemoteCraftTargetError:
             mc.chat("I cannot reach that", log.name)
 
 
@@ -69,7 +69,7 @@ that exact block is under the crosshair.
 - Searches see through walls. A log inside a tree is often hidden by leaves.
   `mine_block(log)` breaks up to 4 leaves in front of it first, then mines
   the log. If something else is in front, such as another log, stone or dirt,
-  or the log is too high, `mine_block()` raises `MinecraftRemoteTargetError`
+  or the log is too high, `mine_block()` raises `RemoteCraftTargetError`
   instead. `try`/`except` catches that error so your program can say
   something useful and carry on.
 - `walk_to(log)` may also break leaves or place a block on the way. See
@@ -83,7 +83,7 @@ A broken block drops as an item on the ground. You only collect it when you
 stand close to it. `mc.pick_up_items()` walks to the items lying near you:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 log = mc.nearest_block("*_log", radius=6)
@@ -101,7 +101,7 @@ Give a name to pick up only that kind of item and leave the rest on the
 ground. `*` means "any letters", and a list of names works too:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 piles = mc.pick_up_items("*_log", radius=10)
 mc.chat("Picked up", piles, "piles of logs")
@@ -111,7 +111,7 @@ for pile in mc.find_nearby_entities("item"):
 ```
 
 Telling items apart needs a mod that reports them. If Python says the mod is
-too old, update it with `uv run minecraft-remote install`.
+too old, update it with `uv run remotecraft install`.
 
 ## Hold the right tool
 
@@ -120,15 +120,15 @@ too old, update it with `uv run minecraft-remote install`.
 stone, golden, and wooden.
 
 ```python
-from minecraft_remote import MinecraftRemote, MinecraftRemoteTargetError
+from remotecraft import RemoteCraft, RemoteCraftTargetError
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         try:
             mc.hold("*_pickaxe")
-        except MinecraftRemoteTargetError:
+        except RemoteCraftTargetError:
             mc.chat("I have no pickaxe")
             return
         stone = mc.nearest_block("stone", radius=6)
@@ -151,11 +151,11 @@ swaps it into your hand, so close chests and other screens first.
 the blocks you want:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         target = mc.looking_at
         if target["type"] == "block" and target["name"].endswith("Log"):
@@ -180,17 +180,17 @@ need coordinates. This builds a pillar of three planks two blocks in front of
 you, bottom first:
 
 ```python
-from minecraft_remote import MinecraftRemote, MinecraftRemoteTargetError
+from remotecraft import RemoteCraft, RemoteCraftTargetError
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         try:
             for height in range(3):
                 spot = mc.position_ahead(2, up=height)
                 mc.place_block(spot, block="oak_planks")
-        except MinecraftRemoteTargetError as error:
+        except RemoteCraftTargetError as error:
             mc.chat("I could not build:", error)
 
 
@@ -209,7 +209,7 @@ already hold a block are skipped, and `build` gives back how many blocks it
 placed. This builds a wall 4 blocks wide and 3 high:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 wall = [mc.position_ahead(2, up=row, right=column) for row in range(3) for column in range(4)]
@@ -236,7 +236,7 @@ wall becomes a wall torch (`wall_torch`), and a torch on the floor stands up.
 This builds a wall 3 blocks ahead, then a ladder up its front:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 HEIGHT = 4
 
@@ -261,7 +261,7 @@ Sometimes you do not care exactly where a block goes, as long as it is close.
 to you, places the block there, and gives back the position:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 if mc.nearest_block("crafting_table", radius=4) is None:
@@ -281,7 +281,7 @@ When there is no free spot, it stops with
 `.is_air` is `True` when the spot is empty:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 spot = mc.position_ahead(2)
@@ -324,14 +324,14 @@ With no arguments, the helper:
 5. lets go of the keys it pressed, even if an error happens.
 
 If the crosshair points at empty space or an entity, it raises
-`MinecraftRemoteTargetError` instead of guessing:
+`RemoteCraftTargetError` instead of guessing:
 
 ```text
 You are not looking at a block. Look at a block first, or tell mine_block() which block to mine.
 ```
 
 If the block has not broken after `timeout` seconds, it raises
-`MinecraftRemoteTimeoutError`:
+`RemoteCraftTimeoutError`:
 
 ```text
 Breaking the block at (12, 64, -8) took too long. Try holding a better tool.
@@ -345,11 +345,11 @@ version uses `.get()`, which gives `None` instead of failing when a key is
 missing:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         target = mc.looking_at
 
         if target.get("type") == "block":
@@ -371,11 +371,11 @@ if __name__ == "__main__":
 You can give all three block coordinates instead of a block:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.mine_block(x=12, y=64, z=-8)
 
 
@@ -393,14 +393,14 @@ I could not aim at the block at (12, 64, -8). Something is in front of it, or it
 ```
 
 ```python
-from minecraft_remote import MinecraftRemote, MinecraftRemoteTargetError
+from remotecraft import RemoteCraft, RemoteCraftTargetError
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         try:
             mc.mine_block(12, 64, -8, timeout=15)
-        except MinecraftRemoteTargetError as error:
+        except RemoteCraftTargetError as error:
             print(f"Could not reach the block: {error}")
 
 
@@ -425,11 +425,11 @@ not prove you can reach it. `mine_block()` makes the final line-of-sight
 check.
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         logs = mc.find_nearby_blocks("minecraft:oak_log", radius=6)
         nearest = min(logs, key=lambda block: block["distance"], default=None)
 
@@ -456,11 +456,11 @@ slots are numbered from zero: `0` is the first slot and `8` is the last.
 `hold()` picks the slot for you; `select_hotbar()` lets you choose by number.
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         # Put a pickaxe in the first hotbar slot before running this.
         mc.select_hotbar(0)
         mc.mine_block(timeout=20)
@@ -474,11 +474,11 @@ if __name__ == "__main__":
 an exact tool yourself:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         pickaxes = mc.find_inventory_item("minecraft:iron_pickaxe")
         hotbar_pickaxes = [slot for slot in pickaxes if 0 <= slot["slot"] <= 8]
 
@@ -506,11 +506,11 @@ snapshot does not change after you read it. You can also unpack it into three
 variables, or ask for one coordinate:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         position = mc.player_position
         print(f"X={position.x:.1f}, Y={position.y:.1f}, Z={position.z:.1f}")
 
@@ -530,11 +530,11 @@ Z must describe the same moment, read one `player_position` snapshot instead
 of three separate properties:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         # One state request and a consistent snapshot
         position = mc.player_position
         print(position.x, position.y, position.z)
@@ -554,15 +554,15 @@ changed can all stop a block from breaking. Always keep a time limit
 (`timeout`):
 
 ```python
-from minecraft_remote import MinecraftRemote, MinecraftRemoteTimeoutError
+from remotecraft import RemoteCraft, RemoteCraftTimeoutError
 
 
 def main() -> None:
-    with MinecraftRemote(debug=True) as mc:
+    with RemoteCraft(debug=True) as mc:
         try:
             mc.resume_game()
             mc.mine_block(timeout=8)
-        except MinecraftRemoteTimeoutError as error:
+        except RemoteCraftTimeoutError as error:
             print(f"The block did not break in time: {error}")
 
 
@@ -570,7 +570,7 @@ if __name__ == "__main__":
     main()
 ```
 
-This example deliberately does not catch `MinecraftRemotePauseError`, so
+This example deliberately does not catch `RemoteCraftPauseError`, so
 opening the Game Menu with Escape still stops the whole program.
 
 `debug=True` turns on debug mode. It records `mining.started`,
@@ -581,7 +581,7 @@ messages sent to and from the mod.
 
 `place_block()` also accepts three numbers, `mc.place_block(10, 64, -3)`,
 which uses the block already in your hand. When placing fails it raises
-`MinecraftRemoteTargetError` with one of these messages:
+`RemoteCraftTargetError` with one of these messages:
 
 | Message | What to do |
 | --- | --- |
@@ -597,7 +597,7 @@ with `I placed 7 blocks and then ran out.` followed by the "not holding a
 block" message.
 
 `place_block()` needs the newest mod release. An older mod answers with a
-clear "The Minecraft Remote mod in your game is too old ..." message; run `uv run minecraft-remote install` to
+clear "The RemoteCraft mod in your game is too old ..." message; run `uv run remotecraft install` to
 update.
 
 ### Run the included command

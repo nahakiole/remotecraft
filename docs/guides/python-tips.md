@@ -14,7 +14,7 @@ work the same inside the full form's `main()`.
 between, and it joins them with spaces:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 logs = mc.count("oak_log")
 mc.chat("You have", logs, "oak logs.")
@@ -25,7 +25,7 @@ Inside it, anything in `{curly brackets}` is replaced by its value. You choose
 exactly where the spaces go:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 logs = mc.count("oak_log")
 mc.chat(f"You have {logs} oak logs.")
@@ -44,7 +44,7 @@ a calculation inside the text. (`//` divides and drops the remainder, so
 `1`, `2`, `3`:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 for step in range(4):
@@ -63,7 +63,7 @@ nothing. `None` is Python's value for "no answer". Check for it before you use
 the result:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 log = mc.nearest_block("*_log", radius=8)
 if log is None:
@@ -81,7 +81,7 @@ A **list** holds several values in order, inside square brackets. Some
 commands give back a list, such as `mc.find_nearby_blocks()`:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 logs = mc.find_nearby_blocks("*_log", radius=8)
 mc.chat("Logs found:", len(logs))
@@ -104,7 +104,7 @@ Your position has many digits after the decimal point. `round()` makes it a
 whole number, and `round(number, 1)` keeps one digit:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 position = mc.player_position
 mc.chat("You are at", round(position.x), round(position.y), round(position.z))
@@ -120,7 +120,7 @@ A **list comprehension** builds a list from a loop, inside square brackets.
 This makes the spots for a row of 5 blocks, two blocks ahead of you:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 row = [mc.position_ahead(2, right=step) for step in range(5)]
@@ -139,7 +139,7 @@ Programs run fast. `mc.wait(seconds)` makes the program wait, so you can
 watch each step happen:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 for step in range(4):
@@ -161,7 +161,7 @@ constants at the top of the file, with names in CAPITAL letters. Then you can
 change the program's behavior in one place:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 BLOCK_NAME = "*_log"
 SEARCH_RADIUS = 8
@@ -190,7 +190,7 @@ with `int(...)`, but only when the text really is a number, so check with
 `.isdigit()` first:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 answer = mc.ask("How many blocks high? Type a number", timeout=60)
 if answer is None:
@@ -218,11 +218,11 @@ The tip says so, and is still useful when you need your own rule.
 `enumerate()` gives you a counter next to each item:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         targets = sorted(mc.scan_entities(12), key=lambda entity: entity.distance)
         for number, entity in enumerate(targets, start=1):
             print(f"{number}: {entity.display_name} at {entity.distance:.1f} blocks")
@@ -246,11 +246,11 @@ or nothing. A dictionary's `.get("key")` gives `None` instead of an error
 when the key is missing:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         looking_at = mc.state().get("looking_at", {})
         if looking_at.get("type") == "block":
             print(looking_at["id"], looking_at["x"], looking_at["y"], looking_at["z"])
@@ -271,11 +271,11 @@ A **set** is a collection in curly brackets with no order and no repeats.
 `in` checks quickly whether a value is in it:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         dangerous = {"minecraft:lava", "minecraft:fire"}
         hazards = [block for block in mc.scan_blocks(6) if block["id"] in dangerous]
         print(hazards)
@@ -296,11 +296,11 @@ Search commands also take a list of names: `mc.find_nearby_blocks(["lava",
 Name each coordinate when you pass it on:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         target = min(mc.scan_blocks(4), key=lambda block: block["distance"])
         mc.look_at(target["x"], target["y"], target["z"])
 
@@ -315,7 +315,7 @@ x, y, z clear. The `*` in `look_at(*coordinates(target))` spreads the three
 values out into three arguments (unpacking):
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def coordinates(block: dict) -> tuple[int, int, int]:
@@ -323,7 +323,7 @@ def coordinates(block: dict) -> tuple[int, int, int]:
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         blocks = mc.scan_blocks(radius=4)
         target = min(blocks, key=lambda block: block["distance"], default=None)
         if target is not None:
@@ -348,11 +348,11 @@ block directly. They also accept an `(x, y, z)` position, such as
 ### Let `min()` handle an empty search
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         nearest = min(
             (block for block in mc.scan_blocks(8) if block["id"] == "minecraft:oak_log"),
             key=lambda block: block["distance"],
@@ -378,11 +378,11 @@ as the lowest block or the one closest to another point.
 ### Use `next()` for the first match
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         pickaxe = next(
             (
                 slot
@@ -408,11 +408,11 @@ and `mc.hold("*_pickaxe")` puts the best one in your hand. See
 ### Use `any()` to check "is there at least one?"
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         hazard_ids = {"minecraft:lava", "minecraft:fire"}
         if any(block["id"] in hazard_ids for block in mc.scan_blocks(5)):
             mc.release_all()
@@ -431,11 +431,11 @@ no answer. `raise SystemExit("text")` ends the program and prints the text.
 ```python
 from collections import Counter
 
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         counts = Counter()
         for slot in mc.inventory()["slots"]:
             if not slot["empty"]:
@@ -458,11 +458,11 @@ For one item, `mc.count("oak_log")` gives the total directly.
 ### Use a `with` block and a main guard
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         print(mc.ping())
 
@@ -480,15 +480,15 @@ connection for you instead. See
 ### Catch errors where you can do something useful
 
 ```python
-from minecraft_remote import MinecraftRemote, MinecraftRemoteError
+from remotecraft import RemoteCraft, RemoteCraftError
 
 
 def main() -> None:
     try:
-        with MinecraftRemote(timeout=5) as mc:
+        with RemoteCraft(timeout=5) as mc:
             mc.resume_game()
             mc.walk_forward(5)
-    except MinecraftRemoteError as error:
+    except RemoteCraftError as error:
         raise SystemExit(f"Minecraft automation stopped: {error}") from error
 
 
@@ -496,7 +496,7 @@ if __name__ == "__main__":
     main()
 ```
 
-`MinecraftRemote(timeout=5)` waits at most 5 seconds for Minecraft to answer
+`RemoteCraft(timeout=5)` waits at most 5 seconds for Minecraft to answer
 (the default is 10). Catch errors where you can add a helpful message or stop
 cleanly. Never write `except Exception: pass`. It hides every problem,
 connection failures and mistakes in your own code alike. For the different
@@ -508,11 +508,11 @@ kinds of errors, see
 ```python
 import time
 
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         deadline = time.monotonic() + 5
         while time.monotonic() < deadline:
             if mc.state()["on_ground"]:
@@ -540,7 +540,7 @@ runs:
 ```python
 from typing import TypedDict
 
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 class Position(TypedDict):
@@ -554,7 +554,7 @@ def horizontal_distance(a: Position, b: Position) -> float:
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         current: Position = mc.state()["position"]
         origin: Position = {"x": 0.0, "y": current["y"], "z": 0.0}
         print("Horizontal distance from world origin:", horizontal_distance(current, origin))

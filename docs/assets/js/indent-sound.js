@@ -7,7 +7,7 @@
   var context = null;
 
   function muted() {
-    try { return Boolean(JSON.parse(window.localStorage.getItem("minecraft-remote-python-quiz") || "{}").muted); } catch (error) { return false; }
+    try { return Boolean(JSON.parse(window.localStorage.getItem("remotecraft-python-quiz") || "{}").muted); } catch (error) { return false; }
   }
 
   function wake() {
@@ -30,7 +30,7 @@
 
   /* Is a line of this program moved in wrongly? The line after a colon must be moved in
      further, and every other line must match a line above it. */
-  window.MinecraftRemoteIndentWrong = function (text) {
+  window.RemoteCraftIndentWrong = function (text) {
     var levels = [0], afterColon = false, lines = String(text).split("\n");
     for (var i = 0; i < lines.length; i += 1) {
       var code = lines[i].replace(/#.*$/, "").replace(/\s+$/, "");
@@ -49,7 +49,7 @@
     return false;
   };
 
-  window.MinecraftRemoteColonAlarm = function () {
+  window.RemoteCraftColonAlarm = function () {
     if (muted()) { return; }
     try {
       if (wake()) {
@@ -69,7 +69,7 @@
   };
 
   /* A solved challenge: a rising fanfare with a long last note. */
-  window.MinecraftRemoteWin = function () {
+  window.RemoteCraftWin = function () {
     if (muted()) { return; }
     try {
       if (!wake()) { return; }
@@ -95,7 +95,7 @@
     } catch (error) { /* no sound here */ }
   };
 
-  window.MinecraftRemoteIndentFail = function () {
+  window.RemoteCraftIndentFail = function () {
     if (muted()) { return; }
     try {
       if (wake()) {

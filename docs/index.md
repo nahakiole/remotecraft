@@ -1,12 +1,12 @@
 ---
-title: Minecraft Remote
+title: "RemoteCraft: control Minecraft with Python"
 hide:
   - navigation
   - toc
 ---
 
 <div class="home-hero" markdown="0">
-<p class="home-kicker">Minecraft Java Edition + Python</p>
+<p class="home-kicker">RemoteCraft for Minecraft Java Edition</p>
 <h1 class="home-title">Program Minecraft <span>with Python</span></h1>
 <p class="home-lead">Write a few lines of Python and watch your player walk, mine and build
 in your own single-player world.</p>
@@ -16,6 +16,7 @@ in your own single-player world.</p>
 </p>
 <img class="home-picture" src="assets/images/getting-started/hello-code-world.svg"
      alt="A program with four numbered commands, and a block island where the player walks 3 blocks, turns right, walks 2 blocks and says Hello">
+<p class="home-notice">NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT. <a href="legal/">About and legal</a></p>
 </div>
 
 ## Your first program
@@ -24,7 +25,7 @@ This is a whole program. Every line that starts with `mc.` is one command for
 your player:
 
 ```python
-from minecraft_remote.easy import mc
+from remotecraft.easy import mc
 
 mc.resume_game()
 mc.chat("Hello from Python")
@@ -100,14 +101,14 @@ set everything up and run it.
 
 !!! warning "Made for your own single-player world"
 
-    Minecraft Remote only listens on your own computer (`127.0.0.1`). Keep it
+    RemoteCraft only listens on your own computer (`127.0.0.1`). Keep it
     that way unless you understand the security implications. It is made for
     programming experiments in a local single-player world, not for public
     multiplayer servers. Press **Escape** at any time to stop a program.
 
 ## For the curious
 
-Minecraft Remote is a client-side Fabric mod and a synchronous Python SDK for
+RemoteCraft is a client-side Fabric mod and a synchronous Python SDK for
 Minecraft Java Edition. The mod sends real key presses and clicks through the
 game, so nothing moves your mouse or depends on your screen.
 
@@ -156,11 +157,11 @@ larger ones use the full form with a `main()` function — see
 This program finds the nearest oak log in scan range, turns toward it, and approaches it:
 
 ```python
-from minecraft_remote import MinecraftRemote
+from remotecraft import RemoteCraft
 
 
 def main() -> None:
-    with MinecraftRemote() as mc:
+    with RemoteCraft() as mc:
         mc.resume_game()
         log = mc.nearest_block("oak_log", radius=10)
 

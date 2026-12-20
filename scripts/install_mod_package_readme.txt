@@ -1,8 +1,11 @@
-Minecraft Remote - easy install package
-=======================================
+RemoteCraft - easy install package
+==================================
 
-This folder contains a ready-made Minecraft Remote mod. You do not need to
+This folder contains a ready-made RemoteCraft mod. You do not need to
 build it yourself.
+
+NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG
+OR MICROSOFT.
 
 Before you begin
 ----------------
@@ -25,7 +28,8 @@ macOS or Linux:
   3. Wait for a message that starts with "Installed".
 
 The setup file copies the .jar next to it into the normal Minecraft mods
-folder. It replaces older minecraft-remote jars but leaves other mods alone.
+folder. It replaces older remotecraft and minecraft-remote jars (the old name) but
+leaves other mods alone.
 
 Default mod folders
 -------------------
@@ -41,4 +45,4 @@ Start Minecraft with the Fabric profile and open a single-player world. Then
 follow the beginner guide to install uv, set up Python, and run your first
 program:
 
-  https://nahakiole.github.io/minecraft-remote/getting-started/
+  https://nahakiole.github.io/remotecraft/getting-started/

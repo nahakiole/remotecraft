@@ -303,8 +303,8 @@ your program.
 In **Free play** there is no task and nothing to solve. Change a number,
 look at the picture, change it again.
 
-The numbers are **challenges**, from a row of stone to a fountain, a
-lighthouse and a castle:
+The numbers are **challenges**, from a row of stone and a snowman to an
+igloo, a rocket, a spiral staircase and a castle:
 
 - A challenge has two pictures side by side. **The goal** shows the finished
   build. **Your build** shows what your program places. They turn together

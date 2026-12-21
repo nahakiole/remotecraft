@@ -239,9 +239,12 @@
         : found ? "Step 2: pick the line that fixes it." : "Step 1: click the line with the mistake.";
       drawCode(pre, code, { onLine: found ? null : pickLine, marks: marks });
       boards.textContent = "";
-      boards.appendChild(drawBoard(exercise, version.want, "It should build this"));
+      var want = drawBoard(exercise, version.want, "It should build this");
+      want.classList.add("cp-board--right");                         // a green title: this is right
+      boards.appendChild(want);
       var now = drawBoard(exercise, shown.blocks, finished ? "It builds this now" : "But it builds this",
         hinting && shown.blocks ? differences(version.want, shown.blocks) : null);
+      now.classList.add(finished ? "cp-board--right" : "cp-board--wrong");   // red until it is fixed
       if (shown.error) { now.appendChild(element("p", "cp-error", "Python stops with: " + shown.error)); }
       boards.appendChild(now);
     }

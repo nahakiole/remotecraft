@@ -235,6 +235,12 @@ button.bp-line {
 .md-typeset .pp-panel .cp-board-name, .md-typeset .pp-panel .cp-memory-name, .pp-panel .bp-picture-head {
   font-family: var(--md-code-font-family, monospace); font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #9fe89a;
 }
+/* Fix the broken build: the right picture has a green title, the wrong one a red title. */
+.md-typeset .pp-panel :is(.cp-board--right, .cp-board--wrong) .cp-board-name {
+  display: inline-block; padding: 0.15rem 0.5rem; border: 2px solid #111; border-radius: 4px; box-shadow: 0 2px 0 #111;
+}
+.md-typeset .pp-panel .cp-board--right .cp-board-name { background: #43a047; color: #fff; }
+.md-typeset .pp-panel .cp-board--wrong .cp-board-name { background: #c62828; color: #fff; }
 .pp-panel .bp-code, .pp-panel .cp-editor { border: 2px solid #111; border-radius: 4px; }
 .pp-panel .cp-editor:focus-within { border-color: #29b6f6; }
 .pp-panel .cp-area { caret-color: #ffe066; }

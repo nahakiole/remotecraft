@@ -96,6 +96,10 @@ def _blocks(count: int) -> str:
     return "1 block" if count == 1 else f"{count} blocks"
 
 
+#: After turning for a block with facing=, wait this long so the world knows where the player looks.
+_LOOK_SETTLE_SECONDS = 0.12
+
+
 @dataclass(slots=True)
 class RemoteCraft(SurvivalHelpers, CreativeHelpers):
     """Synchronous client for the RemoteCraft WebSocket API.
@@ -3362,6 +3366,7 @@ class RemoteCraft(SurvivalHelpers, CreativeHelpers):
         *,
         block: str | None = None,
         replace: bool = False,
+        facing: str | None = None,
     ) -> dict[str, Any]:
         """Place a block from your hand at a position.
 
@@ -3372,6 +3377,7 @@ class RemoteCraft(SurvivalHelpers, CreativeHelpers):
 
             mc.place_block(mc.position_ahead(2), block="oak_planks")
             mc.place_block(10, 64, -3)   # uses whatever block you are holding
+            mc.place_block(mc.position_ahead(2), block="oak_stairs", facing="forward")
 
         Args:
             x: X coordinate, or a position such as the result of
@@ -3383,6 +3389,13 @@ class RemoteCraft(SurvivalHelpers, CreativeHelpers):
             replace: When there is already a different block at the position,
                 mine it first and then place yours. Without this, a taken
                 position is an error.
+            facing: Which way your player looks while placing: ``"north"``,
+                ``"east"``, ``"south"`` or ``"west"``, or counted from the way
+                you look now: ``"forward"``, ``"back"``, ``"left"`` or
+                ``"right"``. The block turns just like when you place it
+                yourself looking that way: stairs go up in that direction, a
+                fence gate or door lies across it, and a chest or furnace has
+                its front toward you. Fences and walls connect by themselves.
 
         Returns:
             A dictionary with ``placed`` (always true here) and the ``id`` of
@@ -3402,46 +3415,63 @@ class RemoteCraft(SurvivalHelpers, CreativeHelpers):
         if block is not None:
             self.hold(block)
         # Placing turns the player (unless place_seconds is 0) and may walk closer.
-        facing: tuple[float, float] | None = None
+        looked: tuple[float, float] | None = None
         frame: tuple[Node, int] | None = None
-        if float(self.place_seconds) > 0:
+        yaw = self._facing_yaw(facing)
+        if float(self.place_seconds) > 0 or yaw is not None:
             state = self.state()
-            facing = float(state["yaw"]), float(state["pitch"])
+            looked = float(state["yaw"]), float(state["pitch"])
             try:
                 frame = self._ahead_frame(state)
             except (KeyError, TypeError, ValueError):
                 frame = None
         try:
-            result = self._place_looking(int(x), int(y), int(z), pause=False)
+            result = self._place_looking(int(x), int(y), int(z), pause=False, yaw=yaw)
             if result.get("reason") == "too_far":
                 frame = frame or self._ahead_before()
                 if self._walk_into_reach(int(x), int(y), int(z)):
-                    result = self._place_looking(int(x), int(y), int(z), pause=False)
+                    result = self._place_looking(int(x), int(y), int(z), pause=False, yaw=yaw)
             if replace and result.get("reason") == "occupied":
                 if block is not None and full_id(block) == str(result.get("id")):
                     return {"placed": True, "id": result.get("id"), "already_there": True}
                 self._mine_for_replace(int(x), int(y), int(z), block)
-                result = self._place_looking(int(x), int(y), int(z), pause=False)
+                result = self._place_looking(int(x), int(y), int(z), pause=False, yaw=yaw)
             if result.get("reason") == "blocked" and self._step_back_from(int(x), int(y), int(z)):
                 # The player was standing partly inside that spot.
-                result = self._place_looking(int(x), int(y), int(z), pause=False)
+                result = self._place_looking(int(x), int(y), int(z), pause=False, yaw=yaw)
         finally:
-            self._face_again(facing)
+            self._face_again(looked)
             self._keep_ahead(frame)
         if result.get("placed"):
             return result
         raise RemoteCraftTargetError(self._place_failure(result, (x, y, z)))
 
-    def _place_looking(self, x: int, y: int, z: int, pause: bool = True) -> dict[str, Any]:
+    def _facing_yaw(self, facing: str | None) -> float | None:
+        """The yaw to look at while placing a block with ``facing=``, or None without it."""
+
+        if facing is None:
+            return None
+        return ("south", "west", "north", "east").index(self._direction(facing, up_down=False)) * 90.0
+
+    def _place_looking(
+        self, x: int, y: int, z: int, pause: bool = True, yaw: float | None = None
+    ) -> dict[str, Any]:
         """Turn to the spot, place the block, and wait a moment, like a player would.
 
         ``place_seconds`` is how long one block takes. Set it to ``0`` to place
         instantly without turning. Callers turn the player back afterwards
         with :meth:`_face_again`; ``pause=False`` leaves the waiting to that.
+
+        With ``yaw`` the player looks that way instead of at the spot, also
+        when ``place_seconds`` is 0: Minecraft turns stairs and other blocks
+        by the way the player looks.
         """
 
         seconds = max(0.0, float(self.place_seconds))
-        if seconds > 0:
+        if yaw is not None:
+            self.set_look(yaw, 30.0, seconds=seconds * 0.7)
+            time.sleep(_LOOK_SETTLE_SECONDS)  # The game tells the world where you look once per tick.
+        elif seconds > 0:
             self.look_at(x, y, z, seconds=seconds * 0.7)
         result = dict(self.call("place_block", x=x, y=y, z=z))
         if pause and seconds > 0 and result.get("placed"):
@@ -3678,6 +3708,7 @@ class RemoteCraft(SurvivalHelpers, CreativeHelpers):
         *,
         block: str | None = None,
         replace: bool = False,
+        facing: str | None = None,
     ) -> int:
         """Place blocks at many positions, working out a possible order.
 
@@ -3699,6 +3730,9 @@ class RemoteCraft(SurvivalHelpers, CreativeHelpers):
                 block already in your hand.
             replace: Mine blocks that are in the way and put yours there.
                 Give ``block`` too, so blocks that are already right stay.
+            facing: Which way your player looks while placing, such as
+                ``"north"`` or ``"forward"``. It turns stairs, fence gates
+                and other blocks: see :meth:`place_block`.
 
         Returns:
             How many blocks were placed.
@@ -3714,8 +3748,12 @@ class RemoteCraft(SurvivalHelpers, CreativeHelpers):
         placed = 0
         failures: dict[tuple[int, int, int], Mapping[str, Any]] = {}
         progress = True
-        facing = self._facing_now()
-        frame = self._ahead_before() if facing is not None else None
+        yaw = self._facing_yaw(facing)
+        looked = self._facing_now()
+        if looked is None and yaw is not None:
+            state = self.state()
+            looked = float(state["yaw"]), float(state["pitch"])
+        frame = self._ahead_before() if looked is not None else None
         try:
             while pending and progress:
                 progress = False
@@ -3728,11 +3766,11 @@ class RemoteCraft(SurvivalHelpers, CreativeHelpers):
                     elif there is not None:
                         progress = True  # Already built: no need to turn and look.
                         continue
-                    result = self._place_looking(int(x), int(y), int(z))
+                    result = self._place_looking(int(x), int(y), int(z), yaw=yaw)
                     if result.get("reason") == "too_far":
                         frame = frame or self._ahead_before()
                         if self._walk_into_reach(int(x), int(y), int(z)):
-                            result = self._place_looking(int(x), int(y), int(z))
+                            result = self._place_looking(int(x), int(y), int(z), yaw=yaw)
                     reason = result.get("reason")
                     if result.get("placed"):
                         placed += 1
@@ -3754,7 +3792,7 @@ class RemoteCraft(SurvivalHelpers, CreativeHelpers):
                         waiting.append(position)
                 pending = waiting
         finally:
-            self._face_again(facing)
+            self._face_again(looked)
             self._keep_ahead(frame)
         if pending:
             first = pending[0]

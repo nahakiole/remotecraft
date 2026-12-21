@@ -59,6 +59,31 @@ mc.place_block(spot, block="cobblestone", replace=True)
 
 A block that is already the right kind stays where it is.
 
+### Turn stairs and other blocks
+
+Some blocks look different depending on the way they are turned: stairs,
+fence gates, doors, chests, furnaces. Minecraft turns them by the way you
+look while you place them. With `facing=` you say which way your player
+looks for that block:
+
+```python
+from remotecraft.easy import mc
+
+for step in range(4):
+    mc.place_block(mc.position_ahead(2 + step, up=step), block="oak_stairs", facing="forward")
+```
+
+| `facing=` | Meaning |
+| --- | --- |
+| `"north"`, `"east"`, `"south"`, `"west"` | A direction of the compass. |
+| `"forward"`, `"back"`, `"left"`, `"right"` | Counted from the way you look now, like `position_ahead`. |
+
+The block turns just like when you place it yourself looking that way:
+stairs go up in that direction, a fence gate or a door lies across it, and a
+chest or furnace has its front toward you. `mc.build(...)` takes `facing=`
+too. Fences, walls and glass panes need no `facing`: they connect to their
+neighbors by themselves.
+
 ### Faster or slower
 
 One block takes about a quarter of a second. Change `mc.place_seconds` to
@@ -152,6 +177,36 @@ mc.create_blocks(mc.pyramid(mc.position_ahead(30), 8), "sandstone")
 A shape is only a list of `(x, y, z)` positions, so you can also make your
 own list with a loop, or hand a small shape to `mc.build(...)` to place it by
 hand.
+
+### Turn blocks, and put them upside down
+
+`create_block`, `create_blocks` and `fill` take `facing=` too. Here it says
+exactly how the block ends up:
+
+```python
+from remotecraft.easy import mc
+
+start = mc.position_ahead(3)
+for step in range(6):
+    mc.create_block(mc.offset(start, forward=step, up=step), block="stone_brick_stairs", facing="forward")
+
+roof_edge = mc.offset(start, up=8, right=3)
+mc.create_block(roof_edge, block="oak_stairs", facing="left", upside_down=True)
+mc.fill(mc.offset(start, right=5), mc.offset(start, forward=4, right=5), "oak_log", facing="forward")
+```
+
+| Block | What `facing=` does |
+| --- | --- |
+| Stairs | They go up in that direction. |
+| Chest, furnace, door, fence gate | The front points that way. |
+| Logs and pillars | They lie along that direction. `"up"` makes them stand. |
+| Fences, walls, glass panes | Nothing to turn: they connect by themselves. |
+
+Besides the directions from [building by hand](#turn-stairs-and-other-blocks),
+some blocks such as pistons also take `"up"` and `"down"`.
+`upside_down=True` puts stairs, slabs and trapdoors in the top half of their
+spot. A block that cannot be turned, such as stone, gives an error that says
+so.
 
 ### Remove, clear and replace
 

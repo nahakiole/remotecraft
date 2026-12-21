@@ -20,7 +20,9 @@ Larger programs use the full form with `def main()`; see
 
 In the tables below, `block` means a block you found with a search, such as
 `block = mc.nearest_block("oak_log")`. `animal` means an entity you found, such
-as `animal = mc.nearest_animal()`.
+as `animal = mc.nearest_animal()`. `spot` means a position: three numbers x, y
+and z, such as `spot = (10, 64, -3)` or `spot = mc.position_ahead(2)`. Where a
+row shows numbers like `(0, 64, 0)`, put in your own spot.
 
 ## Command-line helpers
 
@@ -172,11 +174,13 @@ Ask `mc.block_at(block)` to get them.
 | Check a spot is empty first | `if mc.block_at(spot).is_air:` | `True` when nothing is there. |
 | Replace a block that is in the way | `mc.place_block(spot, block="cobblestone", replace=True)` | Mines the old block first. Also works with `mc.build(...)`. |
 | Place slower, faster, or instantly | `mc.place_seconds = 0.6` | The player turns to each spot. `0` is instant and does not turn. |
+| Turn stairs, gates, chests | `mc.place_block(spot, block="oak_stairs", facing="forward")` | Your player looks that way while placing. Compass (`"north"`) or `"forward"`, `"back"`, `"left"`, `"right"`. Also with `mc.build(...)`. |
 | Make a block appear (creative) | `mc.create_block(spot, block="glowstone")` | Needs cheats. Costs nothing, can float. Replaces a block that is already there; `replace=False` keeps it. See [Build](guides/building.md). |
-| Fill a whole area (creative) | `mc.fill(corner, other_corner, "stone", hollow=True)` | Needs cheats. `hollow=True` leaves air inside. Replaces what is there; `replace=False` fills only the empty spots. |
-| Build a shape (creative) | `mc.create_blocks(mc.sphere(center, 6), "glass")` | Shapes: `box`, `line`, `sphere`, `dome`, `circle`, `cylinder`, `pyramid`. Replaces what is there; `replace=False` keeps it. |
-| Clear a whole area (creative) | `mc.clear_area(corner, other_corner)` | Everything in the box becomes air. |
-| Swap one kind of block (creative) | `mc.replace_blocks(corner, other_corner, "grass_block", "sand")` | Other blocks stay. |
+| Fill a whole area (creative) | `mc.fill((0, 64, 0), (4, 67, 4), "stone", hollow=True)` | Needs cheats. The two spots are opposite corners of the box. `hollow=True` leaves air inside. Replaces what is there; `replace=False` fills only the empty spots. |
+| Build a shape (creative) | `mc.create_blocks(mc.sphere((0, 70, 0), 6), "glass")` | The spot is the middle of the ball. Shapes: `box`, `line`, `sphere`, `dome`, `circle`, `cylinder`, `pyramid`. Replaces what is there; `replace=False` keeps it. |
+| Turn a block (creative) | `mc.create_block(spot, block="oak_stairs", facing="north", upside_down=True)` | Stairs go up toward `facing`; logs lie along it. `upside_down` is for stairs, slabs and trapdoors. Also with `fill` and `create_blocks`. Fences connect by themselves. |
+| Clear a whole area (creative) | `mc.clear_area((0, 64, 0), (4, 67, 4))` | Everything in the box becomes air. |
+| Swap one kind of block (creative) | `mc.replace_blocks((0, 64, 0), (4, 67, 4), "grass_block", "sand")` | Other blocks stay. |
 
 Building rules:
 

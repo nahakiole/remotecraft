@@ -102,6 +102,38 @@ class CreativeCommandTests(unittest.TestCase):
         _, sent = self.run_with(lambda mc: mc.remove_block(1, 64, -2))
         self.assertEqual(sent, ["setblock 1 64 -2 air"])
 
+    def test_blocks_can_be_turned(self) -> None:
+        _, sent = self.run_with(lambda mc: mc.create_block(1, 64, -2, block="oak_stairs", facing="North"))
+        self.assertEqual(sent, ["setblock 1 64 -2 oak_stairs[facing=north]"])
+        _, sent = self.run_with(lambda mc: mc.create_block(1, 64, -2, block="oak_stairs", facing="east", upside_down=True))
+        self.assertEqual(sent, ["setblock 1 64 -2 oak_stairs[facing=east,half=top]"])
+        _, sent = self.run_with(lambda mc: mc.fill((0, 64, 0), (5, 64, 0), "oak_log", facing="west"))
+        self.assertEqual(sent, ["fill 0 64 0 5 64 0 oak_log[axis=x]"])
+        _, sent = self.run_with(lambda mc: mc.create_blocks([(0, 64, 0), (1, 64, 0)], "stone_slab", upside_down=True))
+        self.assertEqual(sent, ["fill 0 64 0 1 64 0 stone_slab[type=top]"])
+        _, sent = self.run_with(
+            lambda mc: mc.create_block(1, 64, -2, block="minecraft:oak_fence_gate[open=true]", facing="south")
+        )
+        self.assertEqual(sent, ["setblock 1 64 -2 minecraft:oak_fence_gate[open=true,facing=south]"])
+        _, sent = self.run_with(lambda mc: mc.create_block(1, 64, -2, block="smooth_basalt", facing="up"))
+        self.assertEqual(sent, ["setblock 1 64 -2 smooth_basalt[facing=up]"])
+
+    def test_facing_can_count_from_the_way_the_player_looks(self) -> None:
+        state = {"block_x": 0, "block_y": 64, "block_z": 0, "yaw": 180.0, "pitch": 0.0}  # looking north
+        with patch.object(RemoteCraft, "state", return_value=state):
+            for word, compass in (("forward", "north"), ("right", "east"), ("back", "south"), ("left", "west")):
+                _, sent = self.run_with(lambda mc: mc.create_block(1, 64, -2, block="oak_stairs", facing=word))
+                self.assertEqual(sent, [f"setblock 1 64 -2 oak_stairs[facing={compass}]"])
+
+    def test_a_wrong_facing_is_explained(self) -> None:
+        with self.assertRaisesRegex(RemoteCraftTargetError, "not a direction"):
+            self.run_with(lambda mc: mc.create_block(0, 64, 0, block="oak_stairs", facing="sideways"))
+        with self.assertRaisesRegex(RemoteCraftTargetError, "cannot be turned"):
+            self.run_with(
+                lambda mc: mc.create_block(0, 64, 0, block="stone", facing="north"),
+                answer="Block minecraft:stone does not have property 'facing'",
+            )
+
     def test_fill_clear_and_replace_an_area(self) -> None:
         count, sent = self.run_with(lambda mc: mc.fill((5, 70, 5), (0, 64, 0), "stone"))
         self.assertEqual((count, sent), (6 * 7 * 6, ["fill 0 64 0 5 70 5 stone"]))
@@ -215,6 +247,27 @@ class PlacingLooksTests(unittest.TestCase):
             client.place_block(3, 64, -2)
         # Facing the old way again keeps position_ahead() in a loop pointing the same way.
         self.assertEqual(order, [("state", None), ("look", (3, 64, -2)), ("place_block", None), ("back", (90.0, 5.0))])
+
+    def test_facing_looks_that_way_while_placing_and_turns_back(self) -> None:
+        for seconds in (0.01, 0):  # facing turns the player even when placing is instant
+            client = RemoteCraft(place_seconds=seconds)
+            order = []
+
+            def call(method, **params):
+                order.append((method, None))
+                return {"yaw": 90.0, "pitch": 5.0} if method == "state" else {"placed": True}
+
+            with (
+                patch.object(RemoteCraft, "look_at") as look_at,
+                patch.object(RemoteCraft, "set_look", side_effect=lambda yaw, pitch, **k: order.append(("look", yaw))),
+                patch.object(RemoteCraft, "call", side_effect=call),
+                patch("remotecraft.client._LOOK_SETTLE_SECONDS", 0),
+            ):
+                client.place_block(3, 64, -2, facing="north")
+            look_at.assert_not_called()
+            self.assertEqual(order, [("state", None), ("look", 180.0), ("place_block", None), ("look", 90.0)])
+        with self.assertRaisesRegex(RemoteCraftTargetError, "not a direction"):
+            RemoteCraft().place_block(3, 64, -2, facing="up")
 
     def test_instant_placing_does_not_turn_at_all(self) -> None:
         client = RemoteCraft(place_seconds=0)

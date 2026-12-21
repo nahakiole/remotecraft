@@ -1234,6 +1234,7 @@
     function choose(index) {
       nextTip();
       mode = index; quiet = true; celebrated = false;
+      if (cutTop) { [cutTop, cutSide].forEach(function (slider) { slider.input.value = slider.input.max; }); }   // a new build starts uncut
       write(STORE + "-mode", index < 0 ? "" : CHALLENGES[index].id);
       var challenge = index < 0 ? null : CHALLENGES[index], saved = read(codeKey());
       goal = challenge ? run(challenge.solution) : null;
@@ -1273,7 +1274,47 @@
     });
     var reset = element("button", "bp-turn", "↺ Reset view");
     reset.type = "button";
-    reset.addEventListener("click", function () { yaw = 0; tilt = 0; draw(); });
+    reset.addEventListener("click", function () { yaw = 0; tilt = 0; cutTop.input.value = cutTop.input.max; cutSide.input.value = cutSide.input.max; draw(); });
+    /* X-ray: two sliders hide blocks, so you can look inside a build. They lie along the axes
+       of the picture: y (up, green) stands beside it, x (red) lies under it. A slider all the
+       way up shows everything; lower, it hides the blocks with a bigger y or x. */
+    function cutSlider(axis, title) {
+      var label = element("label", "pg-cut pg-cut--" + axis), text = element("span", "pg-cut-name", axis), value = element("span", "pg-cut-value");
+      var input = element("input", "pg-cut-input");
+      input.type = "range"; input.min = "0"; input.max = "0"; input.step = "1"; input.value = "0";
+      input.setAttribute("aria-label", title);
+      label.title = title;
+      input.addEventListener("input", function () { draw(); });
+      label.appendChild(text); label.appendChild(input); label.appendChild(value);
+      return { node: label, input: input, value: value, at: null, axis: axis };
+    }
+    var cutTop = cutSlider("y", "Cut from the top: hide the blocks above a height");
+    var cutSide = cutSlider("x", "Cut along x: hide the blocks with a bigger x");
+    /* Fit the sliders to the blocks there are. A slider that was all the way stays all the way. */
+    function fitCuts(spots) {
+      var bounds = { up: [Infinity, -Infinity], right: [Infinity, -Infinity] };
+      spots.forEach(function (spot) {
+        bounds.up = [Math.min(bounds.up[0], spot.u), Math.max(bounds.up[1], spot.u)];
+        bounds.right = [Math.min(bounds.right[0], -spot.r), Math.max(bounds.right[1], -spot.r)];   // x is minus right
+      });
+      [[cutTop, bounds.up], [cutSide, bounds.right]].forEach(function (one) {
+        var slider = one[0], low = one[1][0], high = one[1][1], input = slider.input;
+        var all = input.value === input.max;
+        if (low === Infinity) { low = 0; high = 0; }
+        input.min = String(low); input.max = String(high);
+        if (all || Number(input.value) > high) { input.value = String(high); }
+        if (Number(input.value) < low) { input.value = String(low); }
+        input.disabled = low === high;
+        slider.at = input.value === input.max ? null : Number(input.value);
+        slider.value.textContent = slider.at === null ? "all" : slider.axis + " \u2264 " + slider.at;
+        // How far the coloured part of the track reaches (see .pg-cut-input in the CSS).
+        input.style.setProperty("--fill", (high > low ? (Number(input.value) - low) / (high - low) * 100 : 100) + "%");
+        slider.node.classList.toggle("pg-cut--on", slider.at !== null);
+      });
+    }
+    function cutAway(r, u) {
+      return (cutTop.at !== null && u > cutTop.at) || (cutSide.at !== null && -r > cutSide.at);
+    }
     var headName = element("span", "", "What your program builds");
     head.appendChild(headName);
     var goalButton = element("button", "bp-turn pg-goal", "");
@@ -1368,8 +1409,10 @@
     views.appendChild(goalPart); views.appendChild(ownPart);
     var tip = element("div", "pg-where");
     tip.hidden = true;
-    right.appendChild(views); right.appendChild(viewButtons); right.appendChild(tip);
-    right.appendChild(element("p", "bp-picture-note", "The figure is your player. The arrow shows where it looks. The three lines in the corner are the directions: x in red, y in green, z in blue. Drag a picture to look around. Point at a block to see where it is."));
+    var stage = element("div", "pg-stage");             // the pictures with the y slider beside them
+    stage.appendChild(views); stage.appendChild(cutTop.node);
+    right.appendChild(stage); right.appendChild(cutSide.node); right.appendChild(viewButtons); right.appendChild(tip);
+    right.appendChild(element("p", "bp-picture-note", "The figure is your player. The arrow shows where it looks. The three lines in the corner are the directions: x in red, y in green, z in blue. Drag a picture to look around. Point at a block to see where it is. The y and x sliders cut blocks away, so you can look inside."));
     right.appendChild(said);
     root.appendChild(top); root.appendChild(left); root.appendChild(right);
 
@@ -1619,10 +1662,12 @@
         return 'class="pg-block" data-spot="' + spot.r + "," + spot.f + "," + spot.u + '" data-block="' + spot.block + '"' + (spot.ghost ? ' data-missing="yes"' : "");
       }
       function solid(r, f, u) {
+        if (cutAway(r, u)) { return false; }               // cut away: the block behind it shows
         var there = view.blocks[r + "," + f + "," + u];
         return there !== undefined && there in BLOCKS && BLOCKS[there].charAt(0) === "#";
       }
       spots.forEach(function (spot) {
+        if (cutAway(spot.r, spot.u)) { return; }
         // A cube with a solid neighbour on all six sides cannot be seen: leave it out.
         if (solid(spot.r + 1, spot.f, spot.u) && solid(spot.r - 1, spot.f, spot.u) && solid(spot.r, spot.f + 1, spot.u) &&
             solid(spot.r, spot.f - 1, spot.u) && solid(spot.r, spot.f, spot.u + 1) && solid(spot.r, spot.f, spot.u - 1)) { return; }
@@ -1640,6 +1685,7 @@
         });
       });
       ghosts.forEach(function (spot) {
+        if (cutAway(spot.r, spot.u)) { return; }
         (SHAPES[spot.block] || [[0, 0, 0, 1, 1, 1, BLOCKS[spot.block]]]).forEach(function (part) {
           var item = box(spot.r + part[0], spot.f + part[1], spot.u + part[2], part[3], part[4], part[5],
             [part[6], shade(part[6], 0.62), shade(part[6], 0.8)], "rgba(255,255,255,.9)", 0.6);
@@ -1675,6 +1721,12 @@
     }
 
     function draw() {
+      // The sliders reach over every block of both pictures, so the two are cut the same way.
+      var all = [];
+      [result.blocks].concat(target ? [goal.blocks] : []).forEach(function (blocks) {
+        Object.keys(blocks).forEach(function (key) { var n = key.split(",").map(Number); all.push({ r: n[0], u: n[2] }); });
+      });
+      fitCuts(all);
       tip.hidden = true;                                 // the blocks are drawn anew: the label no longer fits
       paint({ node: scene, blocks: result.blocks, ways: result.ways, player: result.player, goal: false });
       if (target) { paint({ node: goalScene, blocks: goal.blocks, ways: goal.ways, player: goal.player, goal: true }); }

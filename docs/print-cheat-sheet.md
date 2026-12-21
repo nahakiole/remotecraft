@@ -234,7 +234,7 @@ mc.look_at(block)</pre></div>
 <div class="pcs-card"><h3>Where am I? What is there?</h3>
 <pre>x, y, z = mc.player_position
 mc.looking_at                 # at the crosshair
-mc.block_at(spot).name
+mc.block_at(10, 64, -3).name
 mc.nearest_block("*_log", radius=8)
 mc.nearest_entity("cow")
 mc.biome     mc.light     mc.dimension
@@ -256,29 +256,34 @@ mc.command("time set day")   # needs cheats</pre></div>
 <div class="pcs-card"><h3>Mine and place by hand</h3>
 <pre>mc.mine_block(block)
 mc.mine_block(10, 64, -3)
+spot = mc.position_ahead(2)
 mc.place_block(spot, block="oak_planks")
 mc.place_block(spot, block="stone",
                replace=True)
 mc.place_nearby("crafting_table")
-mc.build(spots, block="cobblestone")
+mc.build([spot, spot.up(1)], block="stone")
 mc.place_seconds = 0.6    # slower</pre>
 <p>By hand you reach about 4 blocks.</p></div>
 <div class="pcs-card"><h3>Build like in creative mode</h3>
-<pre>mc.create_block(spot, block="glowstone")
-mc.fill(a, b, "stone", hollow=True)
-mc.clear_area(a, b)
-mc.replace_blocks(a, b, "dirt", "sand")
-mc.create_blocks(shape, "glass")
-mc.remove_blocks(shape)</pre>
-<p>Needs cheats: Game Menu → Open to LAN → Allow Commands: ON.</p></div>
+<pre>mc.create_block((0, 64, 0), block="glowstone")
+mc.fill((0, 64, 0), (4, 67, 4), "stone")
+mc.clear_area((0, 64, 0), (4, 67, 4))
+mc.replace_blocks((0, 64, 0), (4, 67, 4),
+                  "dirt", "sand")
+ball = mc.sphere((0, 70, 0), 5)
+mc.create_blocks(ball, "glass")
+mc.remove_blocks(ball)</pre>
+<p><code>(0, 64, 0)</code> is a spot: x, y, z. Put in your own, from <kbd>F3</kbd> or <code>mc.position_ahead(5)</code>.
+Needs cheats: Open to LAN → Allow Commands: ON.</p></div>
 <div class="pcs-card"><h3>Shapes for create_blocks</h3>
-<pre>mc.box(a, b, hollow=True)
-mc.line(a, b)
-mc.sphere(center, 6, hollow=True)
-mc.dome(center, 6)
-mc.circle(center, 5)
-mc.cylinder(center, 3, 8)   # radius, height
-mc.pyramid(center, 7)</pre></div>
+<pre>mc.box((0, 64, 0), (4, 67, 4), hollow=True)
+mc.line((0, 64, 0), (8, 68, 0))
+mc.sphere((0, 70, 0), 6, hollow=True)
+mc.dome((0, 64, 0), 6)
+mc.circle((0, 64, 0), 5)
+mc.cylinder((0, 64, 0), 3, 8)
+mc.pyramid((0, 64, 0), 7)</pre>
+<p>Cylinder: radius 3, 8 tall.</p></div>
 <div class="pcs-card"><h3>Chests</h3>
 <pre>mc.open_chest(chest)
 mc.chest_items()
@@ -351,7 +356,8 @@ mc.pick_up_items()                # all near you
 mc.pick_up_items("oak_log")       # one kind
 mc.pick_up_items("*_log", radius=10)</pre></div>
 <div class="pcs-card"><h3>Many spots at once</h3>
-<pre>spots = [start, start.up(1), start.up(2)]
+<pre>start = mc.position_ahead(2)
+spots = [start, start.up(1), start.up(2)]
 mc.build(spots, block="stone")
 for spot in mc.line(start, start.east(4)):
     mc.place_block(spot, block="oak_planks")</pre>

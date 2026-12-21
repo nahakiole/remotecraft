@@ -43,6 +43,16 @@ _NOT_SOLID = ("air", "water", "torch", "ladder", "carpet", "pane", "bars", "fenc
 _BLOCK_NAME = re.compile(r"^[a-z0-9_.:\-]+(\[[a-z0-9_=,\-]*\])?$")
 
 
+#: Compass directions, in the order "ahead" counts them: see ``_ahead_frame``.
+_COMPASS = ("south", "west", "north", "east")
+#: Directions counted from the way the player faces, as quarter turns to the right.
+_TURNS = {"forward": 0, "right": 1, "back": 2, "left": 3}
+#: Blocks that lie along a line (a log) instead of facing one way.
+_AXIS_ENDINGS = ("_log", "_wood", "_stem", "_hyphae", "_pillar", "_froglight", "chain", "bamboo_block")
+_AXIS_NAMES = ("basalt", "polished_basalt", "hay_block", "bone_block", "deepslate", "infested_deepslate", "muddy_mangrove_roots")
+_AXES = {"north": "z", "south": "z", "east": "x", "west": "x", "up": "y", "down": "y"}
+
+
 def _target(message: str) -> Exception:
     return _client.RemoteCraftTargetError(message)
 
@@ -114,6 +124,44 @@ class CreativeHelpers:
     """Creative building methods of :class:`~remotecraft.RemoteCraft`."""
 
     __slots__ = ()
+
+    # -- turning blocks ---------------------------------------------------
+
+    def _direction(self, facing: Any, *, up_down: bool = True) -> str:
+        """Turn a ``facing=`` value into north, east, south, west, up or down.
+
+        ``"forward"``, ``"back"``, ``"left"`` and ``"right"`` count from the
+        way the player faces, like :meth:`position_ahead` does.
+        """
+
+        word = str(facing).strip().casefold()
+        if word in _TURNS:
+            _, ahead = self._ahead_frame(self.state())  # type: ignore[attr-defined]
+            return _COMPASS[(ahead + _TURNS[word]) % 4]
+        if word in _COMPASS or (up_down and word in ("up", "down")):
+            return word
+        choices = '"north", "east", "south", "west", "forward", "back", "left", "right"'
+        raise _target(f'facing="{facing}" is not a direction. Use {choices}' + (', "up" or "down".' if up_down else "."))
+
+    def _turned(self, block: str, facing: Any, upside_down: bool) -> str:
+        """The block name with the block states for ``facing`` and ``upside_down`` added."""
+
+        name = _block_name(block)
+        base = name.split("[")[0].split(":")[-1]
+        states = []
+        if facing is not None:
+            direction = self._direction(facing)
+            if base.endswith(_AXIS_ENDINGS) or base in _AXIS_NAMES:
+                states.append(f"axis={_AXES[direction]}")
+            else:
+                states.append(f"facing={direction}")
+        if upside_down:
+            states.append("type=top" if base.endswith("_slab") else "half=top")
+        if not states:
+            return name
+        if name.endswith("]"):
+            return name[:-1] + ("," if not name.endswith("[]") else "") + ",".join(states) + "]"
+        return f"{name}[{','.join(states)}]"
 
     # -- placing with commands -------------------------------------------
 
@@ -221,6 +269,11 @@ class CreativeHelpers:
             raise _target(f"Minecraft does not know that block. It said: {answer}")
         if "not loaded" in low or "outside of the world" in low or "out of the world" in low:
             raise _target("That place is too far away: the world is not loaded there. Go closer first.")
+        if "does not have property" in low or "does not accept" in low:
+            raise _target(
+                "That block cannot be turned like that. Stairs, fence gates, doors, chests and logs can be "
+                f"turned; only stairs, slabs and trapdoors can be upside down. Minecraft said: {answer}"
+            )
         if "too many blocks" in low:
             raise _target(f"That is too many blocks for one command. Minecraft said: {answer}")
         if "unknown or incomplete" in low or "permission" in low or "incorrect argument" in low or "<--[here]" in low:
@@ -230,7 +283,15 @@ class CreativeHelpers:
             )
 
     def create_block(
-        self, x: Any, y: Any = None, z: Any = None, *, block: str = "stone", replace: bool = True
+        self,
+        x: Any,
+        y: Any = None,
+        z: Any = None,
+        *,
+        block: str = "stone",
+        replace: bool = True,
+        facing: str | None = None,
+        upside_down: bool = False,
     ) -> Position:
         """Make one block appear at a position, like in creative mode.
 
@@ -238,10 +299,18 @@ class CreativeHelpers:
         float or be far away::
 
             mc.create_block(mc.position_ahead(3, up=2), block="glowstone")
+            mc.create_block(mc.position_ahead(3), block="oak_stairs", facing="forward")
 
         Args:
             replace: A block that is already there is replaced. With
                 ``replace=False`` it stays and only empty spots are set.
+            facing: Which way the block is turned: ``"north"``, ``"east"``,
+                ``"south"`` or ``"west"``, or counted from the way you look:
+                ``"forward"``, ``"back"``, ``"left"`` or ``"right"``. Stairs go
+                up in that direction; a chest, furnace or door has its front
+                there; a log lies along it. Some blocks also take ``"up"``
+                and ``"down"``. Fences and walls connect by themselves.
+            upside_down: Put stairs, slabs and trapdoors in the top half.
 
         Returns:
             The position ``(x, y, z)`` of the new block.
@@ -249,8 +318,9 @@ class CreativeHelpers:
 
         position = block_coordinates(x, y, z)
         mode = "" if replace else " keep"
-        self._step_aside(_block_name(block), lambda cell: cell == position)
-        self._run_building([f"setblock {position[0]} {position[1]} {position[2]} {_block_name(block)}{mode}"])
+        name = self._turned(block, facing, upside_down)
+        self._step_aside(name, lambda cell: cell == position)
+        self._run_building([f"setblock {position[0]} {position[1]} {position[2]} {name}{mode}"])
         return position
 
     def remove_block(self, x: Any, y: Any = None, z: Any = None) -> Position:
@@ -302,6 +372,8 @@ class CreativeHelpers:
         hollow: bool = False,
         replace: bool = True,
         limit: int = DEFAULT_BLOCK_LIMIT,
+        facing: str | None = None,
+        upside_down: bool = False,
     ) -> int:
         """Fill a whole box between two corners with one kind of block.
 
@@ -320,6 +392,13 @@ class CreativeHelpers:
             replace: Blocks that are already there are replaced. With
                 ``replace=False`` they stay and only empty spots are filled.
             limit: Safety limit for the number of blocks.
+            facing: Which way the blocks are turned: ``"north"``, ``"east"``,
+                ``"south"`` or ``"west"``, or counted from the way you look:
+                ``"forward"``, ``"back"``, ``"left"`` or ``"right"``. Stairs go
+                up in that direction; a chest, furnace or door has its front
+                there; a log lies along it. Some blocks also take ``"up"``
+                and ``"down"``. Fences and walls connect by themselves.
+            upside_down: Put stairs, slabs and trapdoors in the top half.
 
         Returns:
             How many blocks are in the box.
@@ -328,7 +407,7 @@ class CreativeHelpers:
         low, high = _corners(corner, other_corner)
         count = (high[0] - low[0] + 1) * (high[1] - low[1] + 1) * (high[2] - low[2] + 1)
         self._check_limit(count, limit)
-        name = _block_name(block)
+        name = self._turned(block, facing, upside_down)
         mode = "" if replace else " keep"
 
         def in_fill(cell: Position) -> bool:
@@ -362,6 +441,8 @@ class CreativeHelpers:
         *,
         replace: bool = True,
         limit: int = DEFAULT_BLOCK_LIMIT,
+        facing: str | None = None,
+        upside_down: bool = False,
     ) -> int:
         """Make blocks appear at many positions at once, like in creative mode.
 
@@ -378,6 +459,13 @@ class CreativeHelpers:
             replace: Blocks that are already there are replaced. With
                 ``replace=False`` they stay and only empty spots are set.
             limit: Safety limit for the number of blocks.
+            facing: Which way the blocks are turned: ``"north"``, ``"east"``,
+                ``"south"`` or ``"west"``, or counted from the way you look:
+                ``"forward"``, ``"back"``, ``"left"`` or ``"right"``. Stairs go
+                up in that direction; a chest, furnace or door has its front
+                there; a log lies along it. Some blocks also take ``"up"``
+                and ``"down"``. Fences and walls connect by themselves.
+            upside_down: Put stairs, slabs and trapdoors in the top half.
 
         Returns:
             How many positions were set.
@@ -385,7 +473,7 @@ class CreativeHelpers:
 
         cells = {block_coordinates(position) for position in positions}
         self._check_limit(len(cells), limit)
-        name = _block_name(block)
+        name = self._turned(block, facing, upside_down)
         mode = "" if replace else " keep"
         self._step_aside(name, cells.__contains__)
         boxes = [piece for box in merge_into_boxes(cells) for piece in _split_box(*box)]

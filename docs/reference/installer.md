@@ -18,7 +18,7 @@ The default is deliberately conservative. The command reads the installed
 Python package version and requests the release with the matching tag:
 
 ```text
-Python SDK 0.10.0 -> GitHub release v0.10.0
+Python SDK 0.11.0 -> GitHub release v0.11.0
 ```
 
 For compatibility with the older `v0.3` tag, a package version ending in `.0`
@@ -35,7 +35,7 @@ uv run remotecraft install --latest
 One exact release:
 
 ```sh
-uv run remotecraft install --release v0.10.0
+uv run remotecraft install --release v0.11.0
 ```
 
 `--latest` can install a mod newer than the Python SDK. Prefer matching
@@ -146,10 +146,10 @@ Here is what it looks like when Minecraft is not running yet:
 
 ```text
 Checking your RemoteCraft setup...
-OK       Python SDK: version 0.10.0
+OK       Python SDK: version 0.11.0
 OK       Minecraft folder: /Users/alex/Library/Application Support/minecraft
 OK       Fabric: fabric-loader-0.19.3-26.2
-OK       RemoteCraft mod: remotecraft-0.10.0.jar
+OK       RemoteCraft mod: remotecraft-0.11.0.jar
 PROBLEM  Connection: Minecraft did not answer at ws://127.0.0.1:8765
          Try this: Start Minecraft with the Fabric profile and open a single-player world.
 SKIPPED  World: no connection
@@ -162,10 +162,10 @@ And here it is when everything is ready:
 
 ```text
 Checking your RemoteCraft setup...
-OK       Python SDK: version 0.10.0
+OK       Python SDK: version 0.11.0
 OK       Minecraft folder: /Users/alex/Library/Application Support/minecraft
 OK       Fabric: fabric-loader-0.19.3-26.2
-OK       RemoteCraft mod: remotecraft-0.10.0.jar
+OK       RemoteCraft mod: remotecraft-0.11.0.jar
 OK       Connection: Minecraft answered at ws://127.0.0.1:8765
 OK       World: a world is open
 OK       Game paused: yes, the pause menu is open

@@ -157,11 +157,13 @@
   function drawCode(pre, text, options) {
     options = options || {};
     pre.textContent = "";
+    pre.classList.toggle("cp-numbered", Boolean(options.numbers));   // numbers: a line number before every line
     text.split("\n").forEach(function (line, index) {
       var number = index + 1;
       var clickable = options.onLine && line.trim() && line.indexOf("import mc") === -1;
       var node = element(clickable ? "button" : "span", "bp-line" + (number === options.active ? " bp-line--active" : ""));
       if (options.marks && options.marks[number]) { node.classList.add("cp-line--" + options.marks[number]); }
+      if (options.numbers) { node.dataset.number = number; }
       if (options.html) { node.innerHTML = options.html(line, number) || " "; } else { node.innerHTML = colourLine(line) || " "; }
       if (clickable) {
         node.type = "button";
@@ -1154,7 +1156,7 @@
         questions.forEach(function (question) { question.step = step; });
         if (questions.length) { fresh = {}; ask(); return; }
       }
-      drawCode(pre, version.code, {});
+      drawCode(pre, version.code, { numbers: true });
       card.textContent = "";
       card.appendChild(element("p", "cp-question", "The program is over."));
       // Enter goes to the next program.
@@ -1177,8 +1179,10 @@
     function ask() {
       var question = questions[0], step = question.step, tries = 0;
       var lineText = lines[step.line - 1].trim();
+      var marks = {};
+      if (step.from) { marks[step.from] = "from"; }      // inside a function: the line Python came from
       drawCode(pre, version.code, {
-        active: step.line,
+        active: step.line, numbers: true, marks: marks,
         // "Which line runs next?" can also be answered with a click on that line.
         onLine: question.kind === "jump" ? function (number) {
           if (String(number) === question.right) { right(); } else { wrong("line " + question.right); }
@@ -1189,16 +1193,33 @@
       card.appendChild(element("p", "cp-where", "Line " + step.line + " runs:"));
       var shown = element("pre", "bp-code cp-one-line"); shown.innerHTML = colourLine(lineText);
       card.appendChild(shown);
+      if (step.from) {
+        /* Inside a function: where Python came from, and so where return goes back to. */
+        var from = element("p", "cp-from");
+        from.appendChild(document.createTextNode("\u21A9 Python came here from line " + step.from + ": "));
+        from.appendChild(element("code", "", lines[step.from - 1].trim()));
+        card.appendChild(from);
+      }
       /* A call or a return: first say in words what Python does, then ask. */
       var why = "";
-      if (question.into) {
-        why = "This line calls the function " + question.into + ". Python jumps into it and takes the values in the brackets along. " +
-          "They go into the names in the def line, in the same order.";
+      if (question.into && question.kind === "jump") {
+        var empty = lineText.indexOf(question.into + "()") !== -1;   // a call without values
+        why = "This line calls the function " + question.into + ". Python jumps to the line where " + question.into + " starts" +
+          (empty ? "." : " and takes the values in the brackets along.");
+      } else if (question.into) {
+        // With names, like wall(height=2, width=5), each value goes into its name. Without, the order decides.
+        var named = new RegExp("\\b" + question.into + "\\([^)]*\\b\\w+\\s*=(?!=)").test(lines[step.from - 1]);
+        why = "The values in the brackets of line " + step.from + " go into the names in the brackets here, " +
+          (named ? "a value with a name into that name, the others in their order." : "in the same order.");
+        if (/=/.test(lineText)) { why += " A name with = here keeps that value when the call leaves it out."; }
       } else if (question.kind === "jump") {
         why = "return ends the function. Python jumps back to the line that called it and brings the value along.";
-      } else if (step.drops && step.drops.length) {
-        why = "The function is over. This line gets the value that return brought back. Python forgets " +
-          step.drops.join(" and ") + ".";
+      } else if (step.back) {
+        why = "The function is over. This line gets the value that return brought back.";
+        if (step.drops && step.drops.length) { why += " Python forgets " + step.drops.join(" and ") + "."; }
+        step.back.forEach(function (name) {
+          why += " " + name + " has its old value again: the " + name + " in the call that just ended was its own variable.";
+        });
       }
       if (why) { card.appendChild(element("p", "cp-why", why)); }
       var form = element("form", "cp-form"), input = null;
@@ -1253,8 +1274,7 @@
           label.appendChild(element("code", "", question.name));
           label.appendChild(document.createTextNode(question.into ? " inside " + question.into + "?" : " now?"));
         } else if (question.kind === "jump") {
-          label.textContent = (question.into ? "Which line of " + question.into + " runs first?" : "Which line runs next?") +
-            " Type its number, or click the line.";
+          label.textContent = "Which line runs next? Type its number, or click the line.";
         } else {
           label.textContent = "What does the chat show?";
         }

@@ -343,6 +343,16 @@ button.bp-line {
 .md-typeset .pg-message { margin: 0.5rem 0 0; min-height: 1.4em; }
 .pg-scene { cursor: grab; touch-action: none; user-select: none; }
 .pg-scene--grabbed { cursor: grabbing; }
+/* Playground: the block under the mouse lights up, and a label says where it is. */
+.pg-scene:not(.pg-scene--grabbed) .pg-block:hover polygon { stroke: #ffe066; stroke-width: 1.8; }
+.pg-where {
+  position: fixed; z-index: 20; display: flex; flex-direction: column; padding: 0.3rem 0.55rem; border-radius: 4px; pointer-events: none;
+  font-family: var(--md-code-font-family, monospace); font-size: 0.65rem; line-height: 1.5; white-space: nowrap;
+  color: #fff; background: rgba(21, 21, 26, 0.94); border: 1px solid #ffe066; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+.pg-where[hidden] { display: none; }
+.pg-where strong { color: #ffe066; }
+.pg-where-xyz { opacity: 0.75; }
 .pg-scene svg { display: block; width: 100%; height: auto; max-height: clamp(14rem, 50vh, 25rem); }
 .md-typeset .pg-said {
   margin: 0.4rem 0 0; padding: 0.4rem 0.6rem; max-height: 6.5em; overflow: auto; border-radius: 4px;
@@ -381,6 +391,15 @@ button.bp-line {
 /* Be the computer: the key that presses a button. */
 .md-typeset .cp-key { margin-left: 0.4rem; padding: 0 0.3rem; font-size: 0.6rem; border-radius: 3px; background: rgba(0, 0, 0, 0.3); color: inherit; box-shadow: none; border: 1px solid rgba(255, 255, 255, 0.35); }
 .md-typeset .cp-why { margin: 0 0 0.6rem; padding: 0.35rem 0.6rem; font-size: 0.75rem; border-left: 4px solid #f2c230; background: rgba(242, 194, 48, 0.1); }
+/* Be the computer: line numbers, and the line a function was called from. */
+.cp-numbered .bp-line::before { content: attr(data-number); display: inline-block; width: 1.4rem; margin-right: 0.8rem; text-align: right; opacity: 0.45; user-select: none; }
+.cp-numbered .bp-line { padding-left: 0.4rem; }
+.cp-numbered .bp-line--active::before { opacity: 0.9; }
+.cp-line--from, button.bp-line.cp-line--from { border-left-color: #29b6f6; background: rgba(41, 182, 246, 0.12); }
+/* Clickable lines ("which line runs next?") keep the marks of the running line and the calling line. */
+button.bp-line.bp-line--active { background: rgba(255, 193, 7, 0.28); border-left-color: #ffa000; }
+.md-typeset .cp-from { margin: 0 0 0.6rem; font-size: 0.72rem; color: #29b6f6; }
+.md-typeset .cp-from code { font-size: 0.95em; }
 /* Be the computer: "New here", a note for a command that a program uses for the first time. */
 .cp-new { margin: 0.4rem 0 0.6rem; padding: 0.45rem 0.7rem; border-radius: 4px; border-left: 4px solid #f2c230; background: rgba(242, 194, 48, 0.1); }
 .md-typeset .cp-new-name { margin: 0 0 0.2rem; font-size: 0.65rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--md-default-fg-color--light); }

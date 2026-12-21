@@ -1366,8 +1366,10 @@
     var views = element("div", "pg-views"), ownPart = element("div", "pg-own-part");
     ownPart.appendChild(head); ownPart.appendChild(scene);
     views.appendChild(goalPart); views.appendChild(ownPart);
-    right.appendChild(views); right.appendChild(viewButtons);
-    right.appendChild(element("p", "bp-picture-note", "The figure is your player. The arrow shows where it looks. The three lines in the corner are the directions: x in red, y in green, z in blue. Drag a picture to look around."));
+    var tip = element("div", "pg-where");
+    tip.hidden = true;
+    right.appendChild(views); right.appendChild(viewButtons); right.appendChild(tip);
+    right.appendChild(element("p", "bp-picture-note", "The figure is your player. The arrow shows where it looks. The three lines in the corner are the directions: x in red, y in green, z in blue. Drag a picture to look around. Point at a block to see where it is."));
     right.appendChild(said);
     root.appendChild(top); root.appendChild(left); root.appendChild(right);
 
@@ -1612,6 +1614,10 @@
         box(player.r + 0.25, player.f + 0.25, 1, 0.5, 0.5, 0.45, ["#42a5f5", "#0d47a1", "#1565c0"], edge),
         box(player.r + 0.27, player.f + 0.27, 1.45, 0.46, 0.46, 0.5, ["#5d4037", "#d09a6a", "#f2c9a0"], edge)
       ];
+      /* Point at a block and a small label says which block it is and where (see showTip). */
+      function pointable(spot) {
+        return 'class="pg-block" data-spot="' + spot.r + "," + spot.f + "," + spot.u + '" data-block="' + spot.block + '"' + (spot.ghost ? ' data-missing="yes"' : "");
+      }
       function solid(r, f, u) {
         var there = view.blocks[r + "," + f + "," + u];
         return there !== undefined && there in BLOCKS && BLOCKS[there].charAt(0) === "#";
@@ -1627,15 +1633,17 @@
           for (var turns = 0; turns < spot.way; turns += 1) { var old = pr; pr = pf; pf = 1 - old - wide; old = wide; wide = deep; deep = old; }
           // In a challenge a block that does not belong gets a red edge.
           var wrong = target && showGoal && !view.goal && target[spot.r + "," + spot.f + "," + spot.u] !== spot.block;
-          items.push(box(spot.r + pr, spot.f + pf, spot.u + part[2], wide, deep, part[5], [part[6], shade(part[6], 0.62), shade(part[6], 0.8)],
-            wrong ? "#ff5252" : "rgba(0,0,0,.45)", wrong ? 2 : 0.8));
+          var cube = box(spot.r + pr, spot.f + pf, spot.u + part[2], wide, deep, part[5], [part[6], shade(part[6], 0.62), shade(part[6], 0.8)],
+            wrong ? "#ff5252" : "rgba(0,0,0,.45)", wrong ? 2 : 0.8);
+          cube.svg = "<g " + pointable(spot) + ">" + cube.svg + "</g>";
+          items.push(cube);
         });
       });
       ghosts.forEach(function (spot) {
         (SHAPES[spot.block] || [[0, 0, 0, 1, 1, 1, BLOCKS[spot.block]]]).forEach(function (part) {
           var item = box(spot.r + part[0], spot.f + part[1], spot.u + part[2], part[3], part[4], part[5],
             [part[6], shade(part[6], 0.62), shade(part[6], 0.8)], "rgba(255,255,255,.9)", 0.6);
-          item.svg = '<g opacity="0.3">' + item.svg + "</g>";
+          item.svg = '<g opacity="0.3" ' + pointable(spot) + ">" + item.svg + "</g>";
           item.near += 0.02;
           items.push(item);
         });
@@ -1667,6 +1675,7 @@
     }
 
     function draw() {
+      tip.hidden = true;                                 // the blocks are drawn anew: the label no longer fits
       paint({ node: scene, blocks: result.blocks, ways: result.ways, player: result.player, goal: false });
       if (target) { paint({ node: goalScene, blocks: goal.blocks, ways: goal.ways, player: goal.player, goal: true }); }
     }
@@ -1770,11 +1779,31 @@
       window.RemoteCraftEditor.put(area, from, to, insert);
     });
 
+    /* Point at a block: a label beside the mouse names the block and says where it is,
+       first the way mc.position_ahead( ) counts, then as x, y and z. */
+    function showTip(event) {
+      var block = !grab && event.target.closest ? event.target.closest(".pg-block") : null;
+      if (!block) { tip.hidden = true; return; }
+      var n = block.dataset.spot.split(",").map(Number);
+      tip.textContent = "";
+      tip.appendChild(element("strong", "", block.dataset.block + (block.dataset.missing ? " (still missing)" : "")));
+      tip.appendChild(element("span", "", "forward " + n[1] + ", right " + n[0] + ", up " + n[2]));
+      tip.appendChild(element("span", "pg-where-xyz", "x " + (0 - n[0]) + ", y " + n[2] + ", z " + n[1]));
+      tip.hidden = false;
+      // Beside the mouse, and on its other side near the right edge of the window.
+      var wide = tip.offsetWidth, left = event.clientX + 14;
+      if (left + wide > window.innerWidth - 4) { left = event.clientX - wide - 10; }
+      tip.style.left = Math.max(4, left) + "px";
+      tip.style.top = Math.max(4, event.clientY - tip.offsetHeight - 10) + "px";
+    }
     /* Drag the picture: left and right turn it, up and down lean it. */
     var grab = null;
     [scene, goalScene].forEach(function (picture) {
+      picture.addEventListener("pointermove", showTip);
+      picture.addEventListener("pointerleave", function () { tip.hidden = true; });
       picture.addEventListener("pointerdown", function (event) {
         grab = { x: event.clientX, y: event.clientY, yaw: yaw, tilt: tilt };
+        tip.hidden = true;
         picture.setPointerCapture(event.pointerId);
         picture.classList.add("pg-scene--grabbed");
       });

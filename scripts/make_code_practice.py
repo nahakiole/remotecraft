@@ -765,6 +765,17 @@ TRACES: list[dict[str, Any]] = [
         """,
     },
     {
+        "id": "countdown", "title": "Count down", "idea": "a while loop that counts down",
+        "numbers": V("a s", (12, 4), (15, 5), (18, 6)),
+        "code": """
+            blocks = {a}
+            while blocks > 0:
+                mc.chat(blocks)
+                blocks = blocks - {s}
+            mc.chat("go!")
+        """,
+    },
+    {
         "id": "nested", "title": "A loop inside a loop", "idea": "nested loops",
         "numbers": V("r c k", (2, 2, 5), (3, 2, 3), (2, 3, 4)),
         "code": """
@@ -888,6 +899,53 @@ TRACES: list[dict[str, Any]] = [
         """,
     },
     {
+        "id": "in", "title": "Is it in the list?", "idea": "in looks for a value",
+        "numbers": V("a b c", ("sand", "dirt", "dirt"), ("glass", "wool", "ice"), ("sand", "ice", "stone")),
+        "code": """
+            blocks = ["stone", "{a}", "{b}"]
+            has_sand = "sand" in blocks
+            if "{c}" in blocks:
+                mc.chat("found {c}")
+            else:
+                mc.chat("no {c}")
+        """,
+    },
+    {
+        "id": "sum-min-max", "title": "The whole list at once", "idea": "sum, min and max",
+        "numbers": V("a b c", (4, 9, 6), (7, 3, 8), (12, 5, 9)),
+        "code": """
+            heights = [{a}, {b}, {c}]
+            total = sum(heights)
+            low = min(heights)
+            high = max(heights)
+            mc.chat(total, low, high)
+        """,
+    },
+    {
+        "id": "slice", "title": "Take a part", "idea": "[2:4] takes a part of a text or a list",
+        "numbers": V("w a b", ("minecraft", 4, 3), ("sunflower", 3, 4), ("snowball", 4, 2)),
+        "code": """
+            word = "{w}"
+            start = word[0:{a}]
+            end = word[{a}:]
+            blocks = ["stone", "dirt", "sand", "glass"]
+            part = blocks[1:{b}]
+            mc.chat(start, end)
+            mc.chat(part)
+        """,
+    },
+    {
+        "id": "split", "title": "Words in a text", "idea": "text has its own commands",
+        "numbers": V("s", ("build a tower",), ("dig down now",), ("find two red flowers",)),
+        "code": """
+            line = "{s}"
+            words = line.split()
+            first = words[0].upper()
+            count = len(words)
+            mc.chat(first, count)
+        """,
+    },
+    {
         "id": "stacks", "title": "Stacks of 64", "idea": "// divides and drops the rest, % is the rest",
         "numbers": V("a", (130,), (200,), (75,)),
         "code": """
@@ -958,6 +1016,58 @@ TRACES: list[dict[str, Any]] = [
             mc.chat("best", best)
         """,
     },
+    {
+        "id": "named", "title": "Values with names", "idea": "named values in a call",
+        "numbers": V("a b c d", (4, 3, 2, 5), (5, 2, 3, 6), (6, 3, 2, 4)),
+        "code": """
+            def wall(width, height):
+                blocks = width * height
+                return blocks
+
+            front = wall(width={a}, height={b})
+            side = wall(height={c}, width={d})
+            mc.chat("blocks", front + side)
+        """,
+    },
+    {
+        "id": "default", "title": "A value that is already there", "idea": "default values",
+        "numbers": V("a b h", (3, 2, 5), (5, 3, 6), (4, 2, 7)),
+        "code": """
+            def tower(floors, height=4):
+                return floors * height
+
+            low = tower({a})
+            high = tower({b}, height={h})
+            mc.chat(low, high)
+        """,
+    },
+    {
+        "id": "local", "title": "Inside and outside", "idea": "a function has its own variables",
+        "numbers": V("a b", (5, 3), (2, 7), (4, 6)),
+        "code": """
+            count = {a}
+
+            def more_blocks():
+                count = {b}
+                return count * 2
+
+            result = more_blocks()
+            mc.chat(count, result)
+        """,
+    },
+    {
+        "id": "recursion", "title": "A function calls itself", "idea": "recursion",
+        "numbers": V("n k", (2, 5), (2, 3), (2, 4)),
+        "code": """
+            def stack(n):
+                if n == 0:
+                    return 0
+                below = stack(n - 1)
+                return below + {k}
+
+            mc.chat(stack({n}))
+        """,
+    },
 ]
 
 
@@ -988,6 +1098,33 @@ FIRST_USE: list[tuple[str, str]] = [
     (r"def (\w+)\(.*\):",
      "`def {0}( ):` makes your own command, a function called `{0}`. Its lines do not run yet. "
      "They run when a later line calls `{0}( )`. Then the values in the brackets go into the function."),
+    (r"\w+\(\w+=[^)]*\)",
+     "`{0}` gives every value a name. Each value goes into the name in front of it, so the order does not matter."),
+    (r"\"\w+\" in \w+",
+     "`{0}` is True when the value is in the list, and False when it is not. "
+     "It also works with text: `\"ice\" in \"nice\"` is True."),
+    (r"\bsum\(\w+\)",
+     "`sum( )` adds up all the numbers of a list."),
+    (r"\bmin\(\w+\)",
+     "`min( )` gives the smallest value of a list, `max( )` the biggest."),
+    (r"\w+\[\d*:\d*\]",
+     "`{0}` takes a part, like range: from the first number up to just before the second one. "
+     "With no first number it starts at the beginning. With no second number it goes to the end. "
+     "The places are counted from 0."),
+    (r"\.split\(\)",
+     "`.split( )` cuts a text at the spaces. It gives a list of the words."),
+    (r"\.upper\(\)",
+     "`.upper( )` gives the text in capital letters. `.lower( )` gives small letters."),
+    (r"def \w+\([^)]*?(\w+=\w+)",
+     "`{0}` in the def line is a default value. A call that leaves out this name gets this value."),
+    (r"while \w+ > 0:",
+     "`{0}` repeats as long as the test is True. Here the number gets smaller every time, so the loop ends."),
+    (r"def \w+\(\):\n +(\w+) = ",
+     "The `{0}` inside the function is a new variable that belongs to the function, "
+     "even though one outside has the same name. When the function is over, Python forgets it."),
+    (r"def (\w+)\([^)]*\):(?:\n .*)*?\n .*\b\1\(",
+     "`{0}( )` calls itself. Every call has its own `n`, and each one goes back to the line that called it. "
+     "The test `n == 0` makes sure it stops."),
     (r"\blen\((blocks)\)",
      "`len( )` also works with a list. Then it counts the values in it."),
 ]
@@ -1047,7 +1184,7 @@ def run_trace(code: str) -> list[dict[str, Any]]:
             if name != "mc" and not name.startswith("_") and isinstance(value, (bool, int, str, list))
         }
 
-    def close(next_line: int | None, jump: str = "", into: str = "") -> None:
+    def close(next_line: int | None, jump: str = "", into: Any = None) -> None:
         if state["line"] is None:
             return
         now = variables()
@@ -1062,8 +1199,8 @@ def run_trace(code: str) -> list[dict[str, Any]]:
             step["drops"] = drops  # a function is over: Python forgets its variables
         if jump:
             step["jump"] = jump    # "call": into a function, "return": back to the line that called it
-        if into:
-            step["into"] = into    # the name of the function that is called
+        if into is not None:       # a call: the name of the function and the line of its def
+            step["into"], step["def"] = into.co_name, into.co_firstlineno
         steps.append(step)
         said.clear()
         state["before"] = now
@@ -1074,7 +1211,7 @@ def run_trace(code: str) -> list[dict[str, Any]]:
         if event == "line":
             called = state["frame"] is not None and frame is not state["frame"] and frame.f_back is state["frame"]
             state["frame"] = frame     # first, so a function's values count as set by the calling line
-            close(frame.f_lineno, "call" if called else "", frame.f_code.co_name if called else "")
+            close(frame.f_lineno, "call" if called else "", frame.f_code if called else None)
             state["line"] = frame.f_lineno
         elif event == "return" and frame.f_code.co_name != "<module>":
             # Back to the calling line: what it stores now belongs to that line again.
@@ -1103,6 +1240,8 @@ def solve_trace(exercise: dict[str, Any], seen: set[int]) -> dict[str, Any]:
         notes, found = first_uses("\n".join(lines), seen)
         used |= found
         steps = []
+        callers: list[int] = []  # inside a function: the lines that called, the newest last
+        back = False             # the step before was a return: this one is back in the calling line
         for step in run_trace("\n".join(lines)):
             text = lines[step["line"] - 1].strip()
             item: dict[str, Any] = {"line": step["line"] + OFFSET, "sets": step["sets"], "says": step["says"]}
@@ -1113,10 +1252,27 @@ def solve_trace(exercise: dict[str, Any], seen: set[int]) -> dict[str, Any]:
                 item["ends"] = True  # the loop has no value left and is over
             if step.get("drops"):
                 item["drops"] = step["drops"]
-            if step.get("jump"):
+            if step.get("into"):
+                # A call is asked in two parts. First: which line runs next? It is the def line.
+                # Then, on the def line: what are the values the call brought along?
+                ask = {"line": item["line"], "sets": {}, "says": [], "jump": step["def"] + OFFSET, "into": step["into"]}
+                if callers:
+                    ask["from"] = callers[-1]         # a call from inside a function, as in recursion
+                steps.append(ask)
+                callers.append(item["line"])
+                item.update(line=step["def"] + OFFSET, into=step["into"])
+            elif step.get("jump"):
                 item["jump"] = step["next"] + OFFSET  # asked: which line runs next?
-                if step.get("into"):
-                    item["into"] = step["into"]       # a call: the page says where the values go
+            if back:
+                # Values the line does not store itself are the old ones again: the call had its own.
+                target = re.match(r"(\w+) = ", text)
+                item["back"] = [name for name in item["sets"] if not target or name != target.group(1)]
+            back = False
+            if callers:
+                item["from"] = callers[-1]            # the page shows where Python came from
+                if "jump" in item:
+                    callers.pop()                     # a return: back in the line that called
+                    back = True
             steps.append(item)
         asked = sum(len(step["sets"]) + len(step["says"]) + ("test" in step) + ("jump" in step) for step in steps)
         if not 3 <= asked <= 22:

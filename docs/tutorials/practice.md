@@ -268,12 +268,16 @@ Python runs a program one line at a time and remembers its variables. Here
 - For an `if` or `while` line, say if its test is `True` or `False`. That
   decides which line runs next.
 - For `mc.chat(...)`, type the text that shows up in the chat.
-- A line like `best = bigger(3, 8)` **calls** a function. Python jumps into
-  the function and takes the values along: with `def bigger(a, b):`, `a` is 3
-  and `b` is 8. So the page asks what `a` and `b` are inside the function.
-- Then the page asks **which line runs next**. Type the number or click the
-  line. A call jumps into the function, and `return` jumps back to the line
-  that called it.
+- A line like `best = bigger(3, 8)` **calls** a function. The page first asks
+  **which line runs next**: it is the `def bigger(a, b):` line. Type its
+  number or click the line.
+- On the `def` line the page asks what `a` and `b` are. The call brought its
+  values along, in the same order: `a` is 3 and `b` is 8. A call can also
+  name its values, like `bigger(b=8, a=3)`. Then each value goes into its
+  name, and the order does not matter.
+- Inside a function, the line Python came from has a blue mark, and the page
+  says "Python came here from line 8". `return` jumps back to that line. The
+  page asks for it too.
 - **New here** shows up when a program uses a command for the first time,
   like `range( )` or `str( )`. It says in one or two sentences what the
   command does.

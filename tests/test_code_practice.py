@@ -27,6 +27,23 @@ class CodePracticeTests(unittest.TestCase):
         self.assertEqual(steps[4]["sets"], {"n": "2"})
         self.assertEqual(steps[-1]["says"], ["n 2"])
 
+    def test_a_command_is_explained_in_the_first_program_that_uses_it(self) -> None:
+        seen: set[int] = set()
+        notes, found = make_code_practice.first_uses("for step in range(2, 11, 4):\n    total += step", seen)
+        self.assertEqual(len(notes), 2)
+        self.assertIn("`range(2, 11, 4)` counts 2, 6, 10.", notes[0])
+        self.assertIn("`total = total + step`", notes[1])
+        # A later program gets no note for the same commands.
+        self.assertEqual(make_code_practice.first_uses("for n in range(0, 9, 3):\n    pass", seen | found)[0], [])
+
+    def test_every_command_of_the_programs_is_explained_once(self) -> None:
+        seen: set[int] = set()
+        traces = [make_code_practice.solve_trace(exercise, seen) for exercise in make_code_practice.TRACES]
+        self.assertEqual(seen, set(range(len(make_code_practice.FIRST_USE))))
+        for number in range(3):
+            notes = [note for trace in traces for note in trace["versions"][number]["new"]]
+            self.assertEqual(len(notes), len(make_code_practice.FIRST_USE))
+
 
 if __name__ == "__main__":
     unittest.main()

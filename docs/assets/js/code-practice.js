@@ -1074,6 +1074,22 @@
     }
   }
 
+  /* "New here": a short note for every command this program is the first to use.
+     A piece between `backticks` is code. */
+  function newHere(notes, parent) {
+    if (!notes || !notes.length) { return; }
+    var box = element("div", "cp-new");
+    box.appendChild(element("p", "cp-new-name", "New here"));
+    notes.forEach(function (note) {
+      var line = element("p", "cp-new-note");
+      note.split("`").forEach(function (piece, index) {
+        if (piece) { line.appendChild(index % 2 ? element("code", "", piece) : document.createTextNode(piece)); }
+      });
+      box.appendChild(line);
+    });
+    parent.appendChild(box);
+  }
+
   /* The keys of Be the computer. Only the exercise on screen listens: `traceKeys` is the
      handler of the question that is asked right now. */
   var traceKeys = null;
@@ -1093,7 +1109,9 @@
     var pre = element("pre", "bp-code"), chat = element("div", "cp-chat"), buttons = element("div", "bp-buttons");
     var memory = element("div", "cp-memory"), card = element("div", "cp-card"), message = element("p", "bp-message");
     message.setAttribute("role", "status");
-    parts.left.appendChild(task); parts.left.appendChild(pre);
+    parts.left.appendChild(task);
+    newHere(version.new, parts.left);
+    parts.left.appendChild(pre);
     explainers(version.code, parts.left, parts.left);
     parts.left.appendChild(chat); parts.left.appendChild(buttons);
     parts.right.appendChild(card); parts.right.appendChild(message); parts.right.appendChild(memory);
@@ -1104,9 +1122,9 @@
     function questionsOf(step) {
       var list = [];
       if (step.test !== undefined) { list.push({ kind: "test", text: step.test, right: step.inside }); }
-      Object.keys(step.sets).forEach(function (name) { list.push({ kind: "value", name: name, right: step.sets[name] }); });
+      Object.keys(step.sets).forEach(function (name) { list.push({ kind: "value", name: name, right: step.sets[name], into: step.into }); });
       step.says.forEach(function (text) { list.push({ kind: "chat", right: text }); });
-      if (step.jump) { list.push({ kind: "jump", right: String(step.jump) }); }
+      if (step.jump) { list.push({ kind: "jump", right: String(step.jump), into: step.into }); }
       return list;
     }
 
@@ -1171,6 +1189,18 @@
       card.appendChild(element("p", "cp-where", "Line " + step.line + " runs:"));
       var shown = element("pre", "bp-code cp-one-line"); shown.innerHTML = colourLine(lineText);
       card.appendChild(shown);
+      /* A call or a return: first say in words what Python does, then ask. */
+      var why = "";
+      if (question.into) {
+        why = "This line calls the function " + question.into + ". Python jumps into it and takes the values in the brackets along. " +
+          "They go into the names in the def line, in the same order.";
+      } else if (question.kind === "jump") {
+        why = "return ends the function. Python jumps back to the line that called it and brings the value along.";
+      } else if (step.drops && step.drops.length) {
+        why = "The function is over. This line gets the value that return brought back. Python forgets " +
+          step.drops.join(" and ") + ".";
+      }
+      if (why) { card.appendChild(element("p", "cp-why", why)); }
       var form = element("form", "cp-form"), input = null;
 
       function right() {
@@ -1221,9 +1251,10 @@
         if (question.kind === "value") {
           label.appendChild(document.createTextNode("What is "));
           label.appendChild(element("code", "", question.name));
-          label.appendChild(document.createTextNode(" now?"));
+          label.appendChild(document.createTextNode(question.into ? " inside " + question.into + "?" : " now?"));
         } else if (question.kind === "jump") {
-          label.textContent = "Which line runs next? Type its number, or click the line.";
+          label.textContent = (question.into ? "Which line of " + question.into + " runs first?" : "Which line runs next?") +
+            " Type its number, or click the line.";
         } else {
           label.textContent = "What does the chat show?";
         }

@@ -268,9 +268,15 @@ Python runs a program one line at a time and remembers its variables. Here
 - For an `if` or `while` line, say if its test is `True` or `False`. That
   decides which line runs next.
 - For `mc.chat(...)`, type the text that shows up in the chat.
-- In programs with a function, the page sometimes asks **which line runs
-  next**. Type the number or click the line. A call jumps into the function,
-  and `return` jumps back to the line that called it.
+- A line like `best = bigger(3, 8)` **calls** a function. Python jumps into
+  the function and takes the values along: with `def bigger(a, b):`, `a` is 3
+  and `b` is 8. So the page asks what `a` and `b` are inside the function.
+- Then the page asks **which line runs next**. Type the number or click the
+  line. A call jumps into the function, and `return` jumps back to the line
+  that called it.
+- **New here** shows up when a program uses a command for the first time,
+  like `range( )` or `str( )`. It says in one or two sentences what the
+  command does.
 - **What is %?** and buttons like it explain a sign or word of the program,
   show examples, and ask you three quick questions.
 - You can answer with the keyboard: **T** for True, **F** for False, **Enter**

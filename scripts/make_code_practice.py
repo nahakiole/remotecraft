@@ -20,6 +20,7 @@ from __future__ import annotations
 import copy
 import itertools
 import json
+import re
 import sys
 import textwrap
 from pathlib import Path
@@ -719,6 +720,16 @@ TRACES: list[dict[str, Any]] = [
         """,
     },
     {
+        "id": "times", "title": "The same number again and again", "idea": "adding the same number is multiplying",
+        "numbers": V("n k", (4, 3), (3, 6), (5, 4)),
+        "code": """
+            total = 0
+            for turn in range({n}):
+                total = total + {k}
+            mc.chat("total", total)
+        """,
+    },
+    {
         "id": "if-else", "title": "This way or that way", "idea": "if and else",
         "numbers": V("a b", (3, 4), (5, 4), (4, 4)),
         "code": """
@@ -743,7 +754,7 @@ TRACES: list[dict[str, Any]] = [
     },
     {
         "id": "while", "title": "As long as there are blocks", "idea": "while loop",
-        "numbers": V("a b", (7, 3), (9, 4), (8, 3)),
+        "numbers": V("a b", (17, 5), (20, 6), (25, 7)),
         "code": """
             blocks = {a}
             rounds = 0
@@ -755,12 +766,12 @@ TRACES: list[dict[str, Any]] = [
     },
     {
         "id": "nested", "title": "A loop inside a loop", "idea": "nested loops",
-        "numbers": V("r c", (2, 2), (3, 2), (2, 3)),
+        "numbers": V("r c k", (2, 2, 5), (3, 2, 3), (2, 3, 4)),
         "code": """
             count = 0
             for row in range({r}):
                 for column in range({c}):
-                    count = count + 1
+                    count = count + {k}
             mc.chat(count)
         """,
     },
@@ -801,14 +812,24 @@ TRACES: list[dict[str, Any]] = [
         """,
     },
     {
-        "id": "even", "title": "Count the even numbers", "idea": "% gives the rest of a division",
-        "numbers": V("a", (3,), (4,), (7,)),
+        "id": "even", "title": "Add up the even numbers", "idea": "% gives the rest of a division",
+        "numbers": V("a", (3,), (6,), (7,)),
         "code": """
-            evens = 0
-            for number in range({a}, {a + 3}):
+            total = 0
+            for number in range({a}, {a + 4}):
                 if number % 2 == 0:
-                    evens = evens + 1
-            mc.chat("evens", evens)
+                    total = total + number
+            mc.chat("even total", total)
+        """,
+    },
+    {
+        "id": "big-steps", "title": "Count in big steps", "idea": "range with a step, and +=",
+        "numbers": V("s n", (6, 4), (4, 5), (7, 3)),
+        "code": """
+            total = 0
+            for height in range({s}, {s * (n + 1)}, {s}):
+                total += height
+            mc.chat("total", total)
         """,
     },
     {
@@ -901,13 +922,13 @@ TRACES: list[dict[str, Any]] = [
         """,
     },
     {
-        "id": "grid", "title": "Rows and columns", "idea": "nested loops with a counter",
-        "numbers": V("r c", (2, 2), (2, 3), (3, 2)),
+        "id": "grid", "title": "Rows and columns", "idea": "nested loops add the row number",
+        "numbers": V("r c", (3, 2), (4, 2), (3, 3)),
         "code": """
             placed = 0
-            for row in range({r}):
+            for row in range(1, {r}):
                 for column in range({c}):
-                    placed = placed + 1
+                    placed += row
             mc.chat("blocks", placed)
         """,
     },
@@ -938,6 +959,60 @@ TRACES: list[dict[str, Any]] = [
         """,
     },
 ]
+
+
+#: A short note for every command the first time a program uses it: (what to look for
+#: in the code, the note). ``{0}`` is the piece of code that was found, ``{1}`` is what
+#: Python makes of it. The notes are worked out for every number set.
+FIRST_USE: list[tuple[str, str]] = [
+    (r"mc\.chat\((.*)\)",
+     "`mc.chat( )` shows something in the Minecraft chat. With several values, it puts a space between them."),
+    (r"\brange\(\w+, \w+\)",
+     "`{0}` counts {1}. It starts at the first number and stops just before the second one."),
+    (r"\brange\(\w+\)",
+     "`{0}` counts {1}. With one number, range starts at 0 and stops just before that number."),
+    (r"\brange\(\w+, \w+, \w+\)",
+     "`{0}` counts {1}. The third number is the size of the steps."),
+    (r"in (\[.*\]):",
+     "`{0}` is a list: values in a row. The loop takes them one after the other."),
+    (r"\w+ \+= \w+",
+     "`{0}` is the short way to write `{2}`."),
+    (r"\bstr\(\w+\)",
+     "`{0}` turns a number into text, so that + can glue it to other text. `str(3)` is `\"3\"`."),
+    (r"\blen\(\w+\)",
+     "`len( )` counts. For a text it counts every letter and sign: `len(\"#gap#\")` is 5."),
+    (r"\.append\(",
+     "`.append( )` adds a value at the end of a list."),
+    (r"\w+\[0\]",
+     "`{0}` is the first value of the list. The places are counted from 0. `[-1]` is the last value."),
+    (r"def (\w+)\(.*\):",
+     "`def {0}( ):` makes your own command, a function called `{0}`. Its lines do not run yet. "
+     "They run when a later line calls `{0}( )`. Then the values in the brackets go into the function."),
+    (r"\blen\((blocks)\)",
+     "`len( )` also works with a list. Then it counts the values in it."),
+]
+
+
+def seq(values: Any) -> str:
+    return ", ".join(str(value) for value in values)
+
+
+def first_uses(code: str, seen: set[int]) -> tuple[list[str], set[int]]:
+    """The notes for what ``code`` uses and no earlier program did, and which ones those are."""
+
+    notes, found = [], set()
+    for number, (pattern, note) in enumerate(FIRST_USE):
+        match = re.search(pattern, code)
+        if not match:
+            continue
+        found.add(number)
+        if number in seen:
+            continue
+        piece = match.group(match.lastindex or 0)
+        made = seq(eval(piece)) if piece.startswith("range(") else ""  # noqa: S307 - our own code
+        name, _, amount = piece.partition(" += ")
+        notes.append(note.format(piece, made, f"{name} = {name} + {amount}"))
+    return notes, found
 
 
 def show(value: Any) -> str:
@@ -972,7 +1047,7 @@ def run_trace(code: str) -> list[dict[str, Any]]:
             if name != "mc" and not name.startswith("_") and isinstance(value, (bool, int, str, list))
         }
 
-    def close(next_line: int | None, jump: str = "") -> None:
+    def close(next_line: int | None, jump: str = "", into: str = "") -> None:
         if state["line"] is None:
             return
         now = variables()
@@ -987,6 +1062,8 @@ def run_trace(code: str) -> list[dict[str, Any]]:
             step["drops"] = drops  # a function is over: Python forgets its variables
         if jump:
             step["jump"] = jump    # "call": into a function, "return": back to the line that called it
+        if into:
+            step["into"] = into    # the name of the function that is called
         steps.append(step)
         said.clear()
         state["before"] = now
@@ -997,7 +1074,7 @@ def run_trace(code: str) -> list[dict[str, Any]]:
         if event == "line":
             called = state["frame"] is not None and frame is not state["frame"] and frame.f_back is state["frame"]
             state["frame"] = frame     # first, so a function's values count as set by the calling line
-            close(frame.f_lineno, "call" if called else "")
+            close(frame.f_lineno, "call" if called else "", frame.f_code.co_name if called else "")
             state["line"] = frame.f_lineno
         elif event == "return" and frame.f_code.co_name != "<module>":
             # Back to the calling line: what it stores now belongs to that line again.
@@ -1016,10 +1093,15 @@ def run_trace(code: str) -> list[dict[str, Any]]:
     return steps
 
 
-def solve_trace(exercise: dict[str, Any]) -> dict[str, Any]:
+def solve_trace(exercise: dict[str, Any], seen: set[int]) -> dict[str, Any]:
+    """``seen``: the notes of FIRST_USE that earlier programs showed. This program's are added."""
+
     versions = []
+    used: set[int] = set()
     for values in exercise["numbers"]:
         lines = program(exercise["code"], values)
+        notes, found = first_uses("\n".join(lines), seen)
+        used |= found
         steps = []
         for step in run_trace("\n".join(lines)):
             text = lines[step["line"] - 1].strip()
@@ -1033,22 +1115,26 @@ def solve_trace(exercise: dict[str, Any]) -> dict[str, Any]:
                 item["drops"] = step["drops"]
             if step.get("jump"):
                 item["jump"] = step["next"] + OFFSET  # asked: which line runs next?
+                if step.get("into"):
+                    item["into"] = step["into"]       # a call: the page says where the values go
             steps.append(item)
         asked = sum(len(step["sets"]) + len(step["says"]) + ("test" in step) + ("jump" in step) for step in steps)
         if not 3 <= asked <= 22:
             raise ValueError(f"{exercise['id']} {values}: {asked} questions is too few or too many")
-        versions.append({"code": IMPORT + "\n".join(lines), "steps": steps})
+        versions.append({"code": IMPORT + "\n".join(lines), "steps": steps, "new": notes})
     if len({json.dumps(version["steps"], sort_keys=True) for version in versions}) != len(versions):
         raise ValueError(f"{exercise['id']}: two number sets run the same way")
+    seen |= used
     return {"id": exercise["id"], "title": exercise["title"], "idea": exercise["idea"], "versions": versions}
 
 
 def render() -> str:
+    seen: set[int] = set()
     data = {
         "bugs": [solve_bug(exercise) for exercise in BUGS],
         "blanks": [solve_blank(exercise) for exercise in BLANKS],
         "walk": [solve_level(level) for level in LEVELS],
-        "trace": [solve_trace(exercise) for exercise in TRACES],
+        "trace": [solve_trace(exercise, seen) for exercise in TRACES],
     }
     return (
         "// Generated by scripts/make_code_practice.py. Do not edit by hand.\n"

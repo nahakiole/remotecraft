@@ -230,6 +230,7 @@ blocks around your player and decide what to do.
 | `mc.nearest_entity("item")` | The closest thing lying on the floor: an emerald or the key. `None` when nothing is left. |
 | `mc.nearest_block("iron_door")` | The closest block with that name. It has a `.position`. |
 | `mc.position_ahead(0)` | The square your player stands on. |
+| `mc.offset(spot, forward=1, right=1)` | A spot seen from another spot, counted the way your player looks. `spot` can also be a block or an animal. |
 | `mc.create_block(spot, block="oak_planks")` | On the bridge map: puts a block into the floor, over the water. |
 | `seen.append(spot)`, `way.pop()` | Puts a value at the end of a list, and takes the last one out again. |
 | `mc.look_at(chicken)` | Turns your player to an animal, a block or a spot. On the map it turns to the nearest of the four sides. |

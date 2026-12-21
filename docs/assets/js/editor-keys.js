@@ -240,7 +240,8 @@
      After "mc." the commands, after another dot what a spot or a block has, inside
      quotes the block names, and for a plain word the program's own variables.
      Arrow keys choose, Enter or Tab takes it, Esc closes the list.
-     options: { commands: [{ name, note, end }], members: [...], blocks: [names], words: [names] } ---- */
+     options: { commands: [{ name, note, end }], members: [...], blocks: [names], words: [names],
+                args: { command: [names in its quotes] } } ---- */
   var WORDS = ["mc", "range(", "print(", "len(", "True", "False", "None", "while ", "for ", "if ", "elif ", "else:", "break", "continue", "not ", "and ", "or ", "in ", "def ", "return "];
 
   function complete(area, options) {
@@ -276,7 +277,17 @@
       var match, made;
       if (quote) {
         match = /[a-z_]*$/.exec(before);
-        if (!options.blocks || before.charAt(before.length - match[0].length - 1) !== quote) { return null; }
+        if (before.charAt(before.length - match[0].length - 1) !== quote) { return null; }
+        // A command with its own names, like mc.nearest_entity(" with "chicken" and "item".
+        var called = /\b([a-z_]\w*)\(\s*(?:[a-z_]\w*\s*=\s*)?$/.exec(before.slice(0, before.length - match[0].length - 1));
+        var own = called && options.args && options.args[called[1]];
+        if (own) {
+          made = own.filter(function (name) { return name.indexOf(match[0]) === 0; })
+            .concat(own.filter(function (name) { return match[0] && name.indexOf(match[0]) > 0; }))
+            .map(function (name) { return { show: name, text: name + (next === quote ? "" : quote), kind: "block" }; });
+          return { from: caret - match[0].length, items: made, exact: false };
+        }
+        if (!options.blocks) { return null; }
         // Only where a block name belongs: after block=, after a comma, in a list or a comparison. Not in a chat text.
         if (!/(block\s*=|,|\[|[=!]=|\bin)\s*$/.test(before.slice(0, before.length - match[0].length - 1))) { return null; }
         made = options.blocks.filter(function (name) { return name.indexOf(match[0]) === 0; })

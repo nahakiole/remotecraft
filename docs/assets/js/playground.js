@@ -8,7 +8,8 @@
   /* ---------------------------------------------------------------- */
   /* A small Python                                                   */
   /* ---------------------------------------------------------------- */
-  function Problem(line, text, indent) { this.line = line; this.text = text; this.indent = Boolean(indent); }
+  /* kind: true (or "indent") for an indentation mistake, "colon" for a colon in the wrong place or missing. */
+  function Problem(line, text, kind) { this.line = line; this.text = text; this.indent = kind === true || kind === "indent"; this.colon = kind === "colon"; }
   function Jump(kind) { this.kind = kind; }             // break and continue
   function Return(value) { this.value = value; }        // return, on its way out of a function
 
@@ -458,7 +459,7 @@
       if (at < list.length) {
         var left = list[at];
         throw new Problem(line, left.kind === "sign" && left.value === ":" ? "A colon only stands at the end of a for, while, if, elif or else line."
-          : "I do not understand " + (left.kind === "text" ? "the text \"" + left.value + "\"" : String(left.value)) + " here. Is a sign or a comma missing?");
+          : "I do not understand " + (left.kind === "text" ? "the text \"" + left.value + "\"" : String(left.value)) + " here. Is a sign or a comma missing?", left.kind === "sign" && left.value === ":" ? "colon" : false);
       }
       return result;
     };
@@ -493,7 +494,7 @@
         if (head[1] === "class" || head[1] === "try" || head[1] === "with") {
           throw new Problem(line, "The playground does not know " + head[1] + " yet. It knows variables, if, for, while and def.");
         }
-        if (!/:$/.test(body)) { throw new Problem(line, "SyntaxError: a " + head[1] + " line ends with a colon :"); }
+        if (!/:$/.test(body)) { throw new Problem(line, "SyntaxError: a " + head[1] + " line ends with a colon :", "colon"); }
         var rest = head[2].replace(/:$/, "").trim();
         node = { kind: head[1], line: line, body: [], indent: indent };
         if (head[1] === "for") {
@@ -541,7 +542,7 @@
         opened = node;
         return;
       }
-      if (/:$/.test(body)) { throw new Problem(line, "SyntaxError: only for, while, if, elif, else and def lines end with a colon."); }
+      if (/:$/.test(body)) { throw new Problem(line, "SyntaxError: only for, while, if, elif, else and def lines end with a colon.", "colon"); }
       var back = /^return\b\s*(.*)$/.exec(body);
       if (back) { top.body.push({ kind: "return", line: line, code: back[1] ? tokens(back[1], line) : null }); return; }
       // a, b = 1, 2   and   x, y, z = spot
@@ -566,7 +567,7 @@
       }
       top.body.push({ kind: "do", line: line, code: tokens(body, line) });
     });
-    if (opened) { throw new Problem(opened.line, "Nothing is under this line. Add a line below it that is moved in by 4 spaces."); }
+    if (opened) { throw new Problem(opened.line, "Nothing is under this line. Add a line below it that is moved in by 4 spaces.", true); }
     return root.body;
   }
 
@@ -1775,18 +1776,23 @@
       if (target) { paint({ node: goalScene, blocks: goal.blocks, ways: goal.ways, player: goal.player, goal: true }); }
     }
 
-    /* The indentation alarm. It waits a moment, so it stays quiet while a line is still
-       being typed, and it sounds once for each mistake, not on every key. */
+    /* The indentation and colon alarms. They wait a moment, so they stay quiet while a line is still
+       being typed, and they sound once for each mistake, not on every key. A missing colon only
+       rings once the cursor has left its line: while the line is being typed, the colon may still come. */
     var closedError = null;                              // the error message that was closed with the x
-    var alarmTimer = null, alarmed = false, typed = false;   // typed: quiet until the first key
+    var alarmTimer = null, alarmed = "", typed = false;   // alarmed: the mistake that rang last. typed: quiet until the first key
     function alarm(wrong) {
       window.clearTimeout(alarmTimer);
-      if (!wrong) { alarmed = false; return; }
-      if (alarmed || !typed) { return; }
+      if (!wrong) { alarmed = ""; return; }
+      var mistake = result.problem.text + " | " + (area.value.split("\n")[result.problem.line - 1] || "").trim();
+      if (alarmed === mistake || !typed) { return; }
       alarmTimer = window.setTimeout(function () {
-        alarmed = true;
-        if (typeof window.RemoteCraftIndentFail === "function") { window.RemoteCraftIndentFail(); }
-        if (result.problem && result.problem.indent) { window.RemoteCraftEditor.flag(area, result.problem.line, "indent"); }
+        alarmed = mistake;
+        var problem = result.problem;
+        // Enter already rang the colon alarm for this line: once is enough.
+        if (problem && problem.colon && area.colonWarned &&
+            (area.value.split("\n")[problem.line - 1] || "").replace(/#.*$/, "").trim() === area.colonWarned) { return; }
+        if (typeof window.RemoteCraftProblemAlarm === "function") { window.RemoteCraftProblemAlarm(problem, area); }
       }, 700);
     }
     /* The party for a solved challenge (party.js). Only when the last
@@ -1798,7 +1804,8 @@
     function update() {
       if (stepping) { stepOff(); }                        // the program changed: the steps no longer fit
       result = run(area.value);
-      alarm(Boolean(result.problem && result.problem.indent));
+      var cursorLine = area.value.slice(0, area.selectionStart).split("\n").length;
+      alarm(Boolean(result.problem && (result.problem.indent || (result.problem.colon && result.problem.line !== cursorLine))));
       var count = Object.keys(result.blocks).length;
       if (result.problem) {
         var wrong = (result.problem.line ? "Line " + result.problem.line + ": " : "") + result.problem.text;
@@ -1846,7 +1853,6 @@
     }
     area.addEventListener("input", changed);
     /* Tab moves lines in and Shift + Tab back out, Enter keeps the spaces of the line above (and adds 4 after a colon). */
-    var warned = null;                                   // the line the colon alarm last rang for
     area.addEventListener("keydown", function (event) {
       var from = area.selectionStart, to = area.selectionEnd, text = area.value, insert = null;
       if (event.key === "Tab" && !event.ctrlKey && !event.metaKey && !event.altKey) {
@@ -1858,12 +1864,7 @@
         var lineStart = text.lastIndexOf("\n", from - 1) + 1, before = text.slice(lineStart, from);
         insert = "\n" + /^ */.exec(before)[0] + (/:\s*$/.test(before) ? "    " : "");
         // The colon alarm: Enter at the end of a for, while, if, elif or else line with no colon.
-        var bare = before.replace(/#.*$/, "").trim(), rest = text.slice(to).split("\n")[0];
-        if (/^(if|elif|else|while|for|def)\b/.test(bare) && !/:$/.test(bare) && !rest.trim() && warned !== bare) {
-          warned = bare;
-          if (typeof window.RemoteCraftColonAlarm === "function") { window.RemoteCraftColonAlarm(); }
-          window.RemoteCraftEditor.flag(area, text.slice(0, from).split("\n").length, "colon");
-        } else if (/:$/.test(bare)) { warned = null; }      // fixed: the same slip rings again next time
+        if (typeof window.RemoteCraftColonEnter === "function") { window.RemoteCraftColonEnter(area); }
       } else if (event.key === "Backspace" && from === to && /(^|\n) *    $/.test(text.slice(0, from))) {
         event.preventDefault();
         window.RemoteCraftEditor.put(area, from - 4, to, "");

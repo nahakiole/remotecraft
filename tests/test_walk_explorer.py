@@ -29,7 +29,9 @@ const out = [];
 for (const level of ex.LEVELS) {
   for (let seed = 1; seed <= Number(process.argv[3]); seed += 1) {
     const made = ex.make(level, seed), row = { id: level.id, seed, map: made.map, start: made.start, count: made.count, chicken: made.chicken || null, catch: Boolean(level.catch), items: made.items || [], door: made.door || null, collect: Boolean(level.collect), build: Boolean(level.build), say: Boolean(level.say), stop: Boolean(level.stop), runs: {} };
-    const texts = Object.assign({ solution: level.solution }, programs[level.id] || {}, programs['*'] || {});
+    // The same solution once more, with every spot made by mc.offset from where the player stands.
+    const viaOffset = level.solution.replace(/mc\\.position_ahead\\(/g, 'mc.offset(mc.position_ahead(0), ');
+    const texts = Object.assign({ solution: level.solution, offset: viaOffset }, programs[level.id] || {}, programs['*'] || {});
     for (const name of Object.keys(texts)) {
       const result = ex.simulate(pg.run, level, made, %s + texts[name]);
       if (name === 'solution') { row.trace = result.actions.filter(a => a.step).map(a => a.chicken || null); }
@@ -37,6 +39,7 @@ for (const level of ex.LEVELS) {
                          problem: result.problem ? result.problem.text : null };
     }
     row.solution = level.solution;
+    row.offset = viaOffset;
     row.lucky = {};
     for (const name of Object.keys(programs[level.id] || {})) { row.lucky[name] = ex.failing(pg.run, level, %s + programs[level.id][name], 60) !== null; }
     out.push(row);
@@ -101,6 +104,11 @@ class PretendExplorer:
     def position_ahead(self, forward: int = 1, up: int = 0, right: int = 0) -> Position:
         ahead, side = MOVES[self.direction], MOVES[(self.direction + 1) % 4]
         return Position(self.x + ahead[0] * forward + side[0] * right, up, self.y + ahead[1] * forward + side[1] * right)
+
+    def offset(self, position: Position | Block | Entity, forward: int = 0, up: int = 0, right: int = 0) -> Position:
+        spot = position.position if isinstance(position, (Block, Entity)) else position
+        ahead, side = MOVES[self.direction], MOVES[(self.direction + 1) % 4]
+        return Position(spot.x + ahead[0] * forward + side[0] * right, spot.y + up, spot.z + ahead[1] * forward + side[1] * right)
 
     def name_of(self, kind: str, up: int) -> str:
         if kind in ("", "#"):
@@ -193,6 +201,21 @@ class WalkExplorerTest(unittest.TestCase):
     def test_every_solution_reaches_the_gold_block_on_every_map(self) -> None:
         for row in self.rows:
             self.assertEqual(row["runs"]["solution"]["outcome"], "gold", (row["id"], row["seed"], row["runs"]["solution"]))
+
+    def test_offset_finds_the_same_spots_as_position_ahead(self) -> None:
+        for row in self.rows:
+            label = (row["id"], row["seed"])
+            if "mc.position_ahead(" not in row["solution"]:
+                continue
+            self.assertIn("mc.offset(", row["offset"], label)
+            self.assertEqual(row["runs"]["offset"], row["runs"]["solution"], label)
+            mc = PretendExplorer(row)
+            try:
+                exec(compile(row["offset"], row["id"], "exec"), {"mc": mc})
+            except Stop:
+                pass
+            page = row["runs"]["offset"]
+            self.assertEqual((mc.x, mc.y, mc.direction), (page["player"]["x"], page["player"]["y"], page["player"]["direction"]), label)
 
     def test_real_python_walks_the_same_way(self) -> None:
         for row in self.rows:

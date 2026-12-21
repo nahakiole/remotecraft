@@ -426,6 +426,18 @@
           way = MOVES[player.direction]; var side = MOVES[(player.direction + 1) % 4];
           return { spot: true, r: player.x + way[0] * ahead + side[0] * right, f: player.y + way[1] * ahead + side[1] * right, u: up };
         }
+        if (name === "offset") {
+          // Like position_ahead, but from any spot, block or animal: forward, up and right the way you look.
+          values = tools.take(given, ["position", "forward", "up", "right"], name, line);
+          var start = values.position && (values.position.isEntity || values.position.isBlock) ? values.position.position : values.position;
+          if (!start || !start.spot) {
+            throw new tools.Problem(line, "mc.offset needs a spot first, like this: mc.offset(mc.position_ahead(1), right=1)");
+          }
+          var further = "forward" in values ? tools.whole(values.forward, "forward", line) : 0;
+          var higher = "up" in values ? tools.whole(values.up, "up", line) : 0, across = "right" in values ? tools.whole(values.right, "right", line) : 0;
+          way = MOVES[player.direction]; var beside = MOVES[(player.direction + 1) % 4];
+          return { spot: true, r: start.r + way[0] * further + beside[0] * across, f: start.f + way[1] * further + beside[1] * across, u: start.u + higher };
+        }
         if (name === "block_at") {
           values = tools.take(given, ["position"], name, line);
           if (!values.position || !values.position.spot) {
@@ -489,7 +501,7 @@
           add({ say: words }, line);
           return null;
         }
-        throw new tools.Problem(line, "On this map I know mc.walk_forward, mc.turn_left, mc.turn_right, mc.turn_around, mc.position_ahead, mc.block_at, " +
+        throw new tools.Problem(line, "On this map I know mc.walk_forward, mc.turn_left, mc.turn_right, mc.turn_around, mc.position_ahead, mc.offset, mc.block_at, " +
           "mc.nearest_entity, mc.nearest_block, mc.look_at" + (level.build ? ", mc.create_block" : "") + " and mc.chat, not mc." + name + ".");
       },
     };

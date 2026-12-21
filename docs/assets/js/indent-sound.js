@@ -115,4 +115,30 @@
     } catch (error) { /* no sound here */ }
     speak("Indentation fail", 0.7, 0.95);
   };
+  /* A program was run and Python stopped: ring the alarm that fits the mistake, and mark its line.
+     Returns true when an alarm rang. */
+  window.RemoteCraftProblemAlarm = function (problem, area) {
+    if (!problem || !(problem.colon || problem.indent)) { return false; }
+    if (problem.colon) { window.RemoteCraftColonAlarm(); } else { window.RemoteCraftIndentFail(); }
+    if (area && window.RemoteCraftEditor && problem.line) {
+      window.RemoteCraftEditor.flag(area, problem.line, problem.colon ? "colon" : "indent");
+    }
+    return true;
+  };
+
+  /* Enter at the end of a for, while, if, elif, else or def line that has no colon: the colon alarm.
+     It rings once for the same line, and again only after the colon was put in. */
+  window.RemoteCraftColonEnter = function (area) {
+    var text = area.value, from = area.selectionStart, to = area.selectionEnd;
+    var before = text.slice(text.lastIndexOf("\n", from - 1) + 1, from);
+    var bare = before.replace(/#.*$/, "").trim(), rest = text.slice(to).split("\n")[0];
+    if (/^(if|elif|else|while|for|def)\b/.test(bare) && !/:$/.test(bare) && !rest.trim() && area.colonWarned !== bare) {
+      area.colonWarned = bare;
+      window.RemoteCraftColonAlarm();
+      if (window.RemoteCraftEditor) { window.RemoteCraftEditor.flag(area, text.slice(0, from).split("\n").length, "colon"); }
+      return true;
+    }
+    if (/:$/.test(bare)) { area.colonWarned = null; }      // fixed: the same slip rings again next time
+    return false;
+  };
 })();

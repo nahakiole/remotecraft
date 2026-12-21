@@ -505,7 +505,8 @@
   /* ---------------------------------------------------------------- */
   var MOVES = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 
-  function Problem(line, text, indent) { this.line = line; this.text = text; this.indent = Boolean(indent); }
+  /* kind: true (or "indent") for an indentation mistake, "colon" for a missing colon. Each has its alarm. */
+  function Problem(line, text, kind) { this.line = line; this.text = text; this.indent = kind === true || kind === "indent"; this.colon = kind === "colon"; }
 
   /* A number written in the program: digits, loop variables, + - * and brackets. */
   function evaluate(text, names, line) {
@@ -572,7 +573,7 @@
       count += 1;
       var loop = /^for\s+([A-Za-z_]\w*)\s+in\s+range\s*\((.*)\)\s*(:?)$/.exec(body);
       if (loop) {
-        if (!loop[3]) { throw new Problem(line, "A for line ends with a colon, like this: for step in range(3):"); }
+        if (!loop[3]) { throw new Problem(line, "A for line ends with a colon, like this: for step in range(3):", "colon"); }
         var parts = splitArguments(loop[2]);
         if (parts.length < 1 || parts.length > 3) { throw new Problem(line, "range needs 1, 2 or 3 numbers."); }
         opened = { kind: "for", line: line, name: loop[1], range: parts, body: [], indent: indent };
@@ -590,7 +591,7 @@
       if (given.length > known[call[2]]) { throw new Problem(line, "mc." + call[2] + " has too many numbers in its brackets."); }
       top.body.push({ kind: call[2], line: line, value: given[0] });
     });
-    if (opened) { throw new Problem(opened.line, "Nothing is under this for line. Add an indented line below it."); }
+    if (opened) { throw new Problem(opened.line, "Nothing is under this for line. Add an indented line below it.", true); }
     return { body: root.body, count: count };
   }
 
@@ -653,12 +654,17 @@
     window.RemoteCraftEditor.colour(area);
     window.RemoteCraftEditor.complete(area, {
       commands: [{ name: "walk_forward", note: "(squares)" }, { name: "turn_left", end: "()" }, { name: "turn_right", end: "()" }, { name: "turn_around", end: "()" }]
-        .concat(level.explore ? [{ name: "position_ahead", note: "(squares, up=0, right=0)" }, { name: "block_at", note: "(spot)" }, { name: "chat", note: "(text)" }] : [])
+        .concat(level.explore ? [{ name: "position_ahead", note: "(squares, up=0, right=0)" }, { name: "offset", note: "(spot, forward=0, up=0, right=0)" }, { name: "block_at", note: "(spot)" }, { name: "chat", note: "(text)" }] : [])
         .concat(level.explore ? [{ name: "nearest_entity", note: "(\"chicken\" or \"item\")" }, { name: "nearest_block", note: "(\"gold_block\")" }, { name: "look_at", note: "(animal, block or spot)" }] : [])
         .concat(level.build ? [{ name: "create_block", note: "(spot, block=\"oak_planks\")" }] : []),
       members: level.explore ? [{ name: "is_air" }, { name: "name" }, { name: "position" }, { name: "item" }, { name: "down" }, { name: "up" }, { name: "append" }, { name: "pop" }] : [],
       blocks: level.explore ? ["gold_block", "emerald_block", "lava", "grass_block", "stone", "water", "oak_planks", "iron_door", "chicken", "item", "emerald", "trial_key"] : null,
-      words: level.explore ? ["up=", "right="] : []
+      words: level.explore ? ["forward=", "up=", "right="] : [],
+      // The names that fit in the quotes of these commands.
+      args: level.explore ? {
+        nearest_entity: ["chicken", "item"],
+        nearest_block: ["gold_block", "emerald_block", "iron_door", "lava", "water", "grass_block", "oak_planks", "stone"]
+      } : null
     });
     var player, timer = null, activeLine = 0, trail = {};
     /* An explorer map is made new again and again, so `made` holds the map of this run. */
@@ -744,8 +750,7 @@
       reset();
       save(store, { code: area.value });
       var result = explorer.simulate(window.RemoteCraftPython.run, level, made, area.value);
-      if (result.problem && result.problem.indent && typeof window.RemoteCraftIndentFail === "function") { window.RemoteCraftIndentFail(); }
-      if (result.problem && result.problem.indent) { window.RemoteCraftEditor.flag(area, result.problem.line, "indent"); }
+      if (typeof window.RemoteCraftProblemAlarm === "function") { window.RemoteCraftProblemAlarm(result.problem, area); }
       say(message, "Running ...", "");
       running(true);
       var at = 0, pace = result.actions.length > 40 ? 90 : 200;
@@ -814,8 +819,7 @@
       try { tree = parse(area.value); list = actions(tree); } catch (problem) {
         if (!(problem instanceof Problem)) { throw problem; }
         activeLine = problem.line;
-        if (problem.indent && typeof window.RemoteCraftIndentFail === "function") { window.RemoteCraftIndentFail(); }
-        if (problem.indent) { window.RemoteCraftEditor.flag(area, problem.line, "indent"); }
+        if (typeof window.RemoteCraftProblemAlarm === "function") { window.RemoteCraftProblemAlarm(problem, area); }
         say(message, "Line " + problem.line + ": " + problem.text, "try");
         drawMap(); drawGutter();
         return;
@@ -899,6 +903,8 @@
       if (event.key === "Enter") {
         var lineStart = value.lastIndexOf("\n", start - 1) + 1, before = value.slice(lineStart, start);
         add = "\n" + /^ */.exec(before)[0] + (/:\s*$/.test(before) ? "    " : "");
+        // The colon alarm: Enter at the end of a for or while line with no colon.
+        if (typeof window.RemoteCraftColonEnter === "function") { window.RemoteCraftColonEnter(area); }
       }
       if (add === null) { return; }
       event.preventDefault();

@@ -199,6 +199,18 @@ class PlaygroundTests(unittest.TestCase):
     def test_the_small_python_agrees_with_real_python(self) -> None:
         self.check(in_playground(PROGRAMS))
 
+    def test_every_look_it_up_example_runs(self) -> None:
+        script = (
+            "const p = require(process.argv[1]);"
+            "const codes = p.LOOKUP.map(e => e[2]);"
+            "Object.values(p.MORE_LOOKUP).forEach(more => more.forEach(one => codes.push(one[1])));"
+            "console.log(JSON.stringify(codes));"
+        )
+        done = subprocess.run(["node", "-e", script, str(PLAYGROUND)], capture_output=True, text=True, check=True)
+        codes = json.loads(done.stdout)
+        self.assertGreater(len(codes), 60)
+        self.check(in_playground(codes))
+
     def test_mistakes_get_a_friendly_message_with_the_line(self) -> None:
         mistakes = {
             "x = 3\nmc.place_block(spot)": (2, "do not know the name spot"),

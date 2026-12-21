@@ -239,6 +239,81 @@ BUGS: list[dict[str, Any]] = [
         "wrong": ["while step < {n - 1}:", "while step > {n}:"],
         "why": "< means \"smaller than\". <= means \"smaller than or equal\", so the loop runs once more, with step at {n}.",
     },
+    {
+        "id": "maths-order", "title": "The blocks are too close", "idea": "brackets decide what comes first",
+        "view": "top", "across": (-2, 2), "upward": (0, 9),
+        "numbers": V("n k", (4, 2), (3, 3), (3, 2)),
+        "code": """
+            for step in range({n}):
+                spot = mc.position_ahead((step + 1) * {k})
+                mc.place_block(spot, block="gold_block")
+        """,
+        "bug": (2, "    spot = mc.position_ahead(step + 1 * {k})"),
+        "wrong": ["    spot = mc.position_ahead(step * {k} + 1)", "    spot = mc.position_ahead((step + 1) + {k})"],
+        "why": "Python works out * before +. Without brackets, step + 1 * {k} is step + {k}. "
+               "With brackets, (step + 1) is worked out first and then multiplied by {k}.",
+    },
+    {
+        "id": "diagonal", "title": "A line instead of a wall", "idea": "the right variable",
+        "view": "front", "across": (-1, 4), "upward": (0, 4),
+        "numbers": V("h w", (3, 4), (2, 4), (3, 2)),
+        "code": """
+            for row in range({h}):
+                for column in range({w}):
+                    spot = mc.position_ahead(3, up=row, right=column)
+                    mc.place_block(spot, block="cobblestone")
+        """,
+        "bug": (3, "        spot = mc.position_ahead(3, up=row, right=row)"),
+        "wrong": ["        spot = mc.position_ahead(3, up=column, right=column)",
+                  "        spot = mc.position_ahead(3, up=column, right=row)"],
+        "why": "The rows go up and the columns go to the side. With right=row, every block of a row lands on the same spot.",
+    },
+    {
+        "id": "frame", "title": "The frame has a hole in its side", "idea": "or joins tests",
+        "view": "front", "across": (-1, 5), "upward": (0, 5),
+        "numbers": V("h w", (4, 5), (5, 4), (4, 4)),
+        "code": """
+            for row in range({h}):
+                for column in range({w}):
+                    if row == 0 or row == {h - 1} or column == 0 or column == {w - 1}:
+                        spot = mc.position_ahead(3, up=row, right=column)
+                        mc.place_block(spot, block="glass")
+        """,
+        "bug": (3, "        if row == 0 or row == {h - 1} or column == 0:"),
+        "wrong": ["        if row == 0 and row == {h - 1} or column == 0 or column == {w - 1}:",
+                  "        if row == 0 or row == {h - 1} or column == 1 or column == {w - 1}:"],
+        "why": "A frame has four sides: the bottom (row 0), the top (row {h - 1}), the left (column 0) and the right (column {w - 1}). "
+               "Each side needs its own test, joined with or.",
+    },
+    {
+        "id": "posts", "title": "Too many fence posts", "idea": "% picks every third one",
+        "view": "top", "across": (-2, 2), "upward": (0, 9),
+        "numbers": V("n", (10,), (9,), (7,)),
+        "code": """
+            for step in range(1, {n}):
+                spot = mc.position_ahead(step)
+                if step % 3 == 0:
+                    mc.place_block(spot, block="oak_planks")
+                else:
+                    mc.place_block(spot, block="cobblestone")
+        """,
+        "bug": (3, "    if step % 2 == 0:"),
+        "wrong": ["    if step % 3 == 1:", "    if step // 3 == 0:"],
+        "why": "step % 3 is the rest when you divide by 3. It is 0 for 3, 6, 9: every third step gets a post.",
+    },
+    {
+        "id": "wrong-side", "title": "The path goes the wrong way", "idea": "a minus sign means left",
+        "view": "top", "across": (-5, 5), "upward": (0, 5),
+        "numbers": V("n f", (5, 2), (4, 3), (6, 1)),
+        "code": """
+            for step in range(1, {n}):
+                spot = mc.position_ahead({f}, right=-step)
+                mc.place_block(spot, block="stone")
+        """,
+        "bug": (2, "    spot = mc.position_ahead({f}, right=step)"),
+        "wrong": ["    spot = mc.position_ahead(step, right={f})", "    spot = mc.position_ahead({f}, right=step - 1)"],
+        "why": "right= counts to the right. A minus number counts to the left: right=-step goes left, one step further every time.",
+    },
 ]
 
 
@@ -292,6 +367,124 @@ def solve_bug(exercise: dict[str, Any]) -> dict[str, Any]:
     return {key: exercise[key] for key in ("id", "title", "idea", "view")} | {
         "across": list(exercise["across"]), "upward": list(exercise["upward"]), "versions": versions,
     }
+
+
+# --------------------------------------------------------------------------
+# Bracket hunt (in the same panel as Fix the broken build)
+# --------------------------------------------------------------------------
+
+#: Programs to find the bracket pairs in. ``alone`` (only where one bracket
+#: has no partner) says how to fix it; the page shows it when that bracket is found.
+BRACKETS: list[dict[str, Any]] = [
+    {
+        "id": "brackets-commands", "title": "Every command has brackets", "idea": "( ) hold what a command needs",
+        "code": """
+            mc.walk_forward(3)
+            mc.turn_left()
+            spot = mc.position_ahead(2)
+            mc.place_block(spot, block="stone")
+        """,
+    },
+    {
+        "id": "brackets-inside", "title": "Brackets inside brackets", "idea": "the last one opened closes first",
+        "code": """
+            mc.place_block(mc.position_ahead(2), block="stone")
+            mc.chat("logs:", str(mc.count("oak_log")))
+        """,
+    },
+    {
+        "id": "brackets-maths", "title": "Brackets in maths", "idea": "( ) say what to work out first",
+        "code": """
+            blocks = (3 + 2) * 4
+            for step in range((blocks - 4) // 8):
+                spot = mc.position_ahead((step + 1) * 2)
+                mc.place_block(spot, block="glass")
+        """,
+    },
+    {
+        "id": "brackets-square", "title": "Square brackets too", "idea": "[ ] make a list and pick from it",
+        "code": """
+            heights = [2, 5, 3]
+            for row in range(len(heights)):
+                spot = mc.position_ahead(row + 2, up=heights[row])
+                mc.place_block(spot, block="stone")
+        """,
+    },
+    {
+        "id": "brackets-missing", "title": "One partner is missing", "idea": "every ( needs a )",
+        "code": """
+            for step in range(4):
+                spot = mc.position_ahead(step + 1, up=(step * 2)
+                mc.place_block(spot, block="glass")
+        """,
+        "alone": "Add a ) at the end of line 4, to close position_ahead(.",
+    },
+    {
+        "id": "brackets-extra", "title": "One bracket too many", "idea": "a ) needs a ( before it",
+        "code": """
+            for step in range(3):
+                mc.walk_forward(1))
+                mc.jump()
+        """,
+        "alone": "Take the last ) away from line 4.",
+    },
+    {
+        "id": "brackets-deep", "title": "Deep inside", "idea": "count from the inside out",
+        "code": """
+            spot = mc.position_ahead(2)
+            mc.create_blocks(mc.line(spot, mc.offset(spot, up=(2 + 2))), "glass")
+        """,
+    },
+]
+
+PARTNER = {"(": ")", "[": "]", "{": "}"}
+
+
+def find_brackets(code: str) -> tuple[list[list[Any]], list[list[int]], int | None]:
+    """Every bracket outside a text, the pairs (as indexes) and a bracket without a partner."""
+
+    marks: list[list[Any]] = []
+    pairs: list[list[int]] = []
+    open_ones: list[int] = []
+    alone: list[int] = []
+    for number, line in enumerate(code.split("\n"), start=1):
+        quote = None
+        for column, sign in enumerate(line):
+            if quote:
+                quote = None if sign == quote else quote
+            elif sign in "\"'":
+                quote = sign
+            elif sign == "#":
+                break
+            elif sign in PARTNER or sign in PARTNER.values():
+                marks.append([number, column, sign])
+                if sign in PARTNER:
+                    open_ones.append(len(marks) - 1)
+                elif open_ones and PARTNER[marks[open_ones[-1]][2]] == sign:
+                    pairs.append([open_ones.pop(), len(marks) - 1])
+                else:
+                    alone.append(len(marks) - 1)
+    alone += open_ones
+    if len(alone) > 1:
+        raise ValueError(f"only one bracket may be without a partner: {alone}")
+    return marks, pairs, alone[0] if alone else None
+
+
+def solve_brackets(exercise: dict[str, Any]) -> dict[str, Any]:
+    code = IMPORT + textwrap.dedent(exercise["code"]).strip("\n")
+    marks, pairs, alone = find_brackets(code)
+    try:
+        compile(code, exercise["id"], "exec")
+        error = None
+    except SyntaxError as problem:
+        error = f"SyntaxError: {problem.msg}"
+    if (alone is None) != (error is None) or (alone is None) != ("alone" not in exercise):
+        raise ValueError(f"{exercise['id']}: a bracket without a partner must be the only mistake ({error})")
+    version: dict[str, Any] = {"code": code, "brackets": marks, "pairs": pairs, "alone": alone}
+    if alone is not None:
+        version.update(error=error, fix=exercise["alone"])
+    return {"id": exercise["id"], "title": exercise["title"], "idea": exercise["idea"],
+            "kind": "brackets", "group": "( )", "versions": [version]}
 
 
 # --------------------------------------------------------------------------
@@ -1287,7 +1480,7 @@ def solve_trace(exercise: dict[str, Any], seen: set[int]) -> dict[str, Any]:
 def render() -> str:
     seen: set[int] = set()
     data = {
-        "bugs": [solve_bug(exercise) for exercise in BUGS],
+        "bugs": [solve_bug(exercise) for exercise in BUGS] + [solve_brackets(exercise) for exercise in BRACKETS],
         "blanks": [solve_blank(exercise) for exercise in BLANKS],
         "walk": [solve_level(level) for level in LEVELS],
         "trace": [solve_trace(exercise, seen) for exercise in TRACES],
@@ -1302,7 +1495,7 @@ def main() -> None:
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(render(), encoding="utf-8")
     print(
-        f"Wrote {len(BUGS)} broken builds, {len(BLANKS)} programs to finish, {len(LEVELS)} maps "
+        f"Wrote {len(BUGS)} broken builds, {len(BRACKETS)} bracket hunts, {len(BLANKS)} programs to finish, {len(LEVELS)} maps "
         f"and {len(TRACES)} programs to follow to {OUTPUT.relative_to(ROOT)}"
     )
 

@@ -143,7 +143,8 @@ the goal.
 ## Fix the broken build
 
 Each program has **one** wrong line. Find it, then pick the line that makes
-the program build the right picture.
+the program build the right picture. After the broken builds comes a
+**bracket hunt** (the tabs after `( )`): find which brackets belong together.
 
 <div id="cp-bugs">
 <noscript>This page needs JavaScript to show the exercises.</noscript>
@@ -156,6 +157,9 @@ the program build the right picture.
 - First click the line with the mistake. Then pick a better line. The right
   picture shows at once what your choice builds.
 - **Show the difference** marks the squares where the two pictures differ.
+- In the bracket hunt, click a bracket and then its partner. Each pair you
+  find gets its own colour. In two programs one bracket has no partner: that
+  is the mistake Python would stop at.
 - Programmers call a mistake in a program a **bug**, and finding it
   **debugging**. Comparing "what I wanted" with "what I got" is how they do it,
   too.

@@ -270,9 +270,8 @@ class WalkExplorerTest(unittest.TestCase):
 
 
 LOOKUP = """
-const fs = require('fs'), pg = require(process.argv[1] + '/playground.js');
-const found = /var LOOKUP = (\\[[\\s\\S]*?\\n    \\]);/.exec(fs.readFileSync(process.argv[1] + '/playground.js', 'utf8'));
-const entries = eval(found[1]);
+const pg = require(process.argv[1] + '/playground.js');
+const entries = pg.LOOKUP;
 const failed = entries.filter(entry => pg.run(%s + entry[2]).problem).map(entry => entry[0]);
 console.log(JSON.stringify([entries.length, failed]));
 """ % json.dumps(HEAD)

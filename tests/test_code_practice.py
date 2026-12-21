@@ -44,6 +44,14 @@ class CodePracticeTests(unittest.TestCase):
             notes = [note for trace in traces for note in trace["versions"][number]["new"]]
             self.assertEqual(len(notes), len(make_code_practice.FIRST_USE))
 
+    def test_brackets_are_paired_from_the_inside_out(self) -> None:
+        marks, pairs, alone = make_code_practice.find_brackets('mc.chat(str(len([1, 2])), "(")')
+        self.assertEqual("".join(mark[2] for mark in marks), "((([])))")   # the ( inside the text does not count
+        self.assertEqual(sorted(pairs), [[0, 7], [1, 6], [2, 5], [3, 4]])
+        self.assertIsNone(alone)
+        self.assertEqual(make_code_practice.find_brackets("f(g(1)")[2], 0)
+        self.assertEqual(make_code_practice.find_brackets("f(1))")[2], 2)
+
 
 if __name__ == "__main__":
     unittest.main()

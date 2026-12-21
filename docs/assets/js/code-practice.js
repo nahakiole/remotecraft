@@ -84,6 +84,9 @@
     bar.appendChild(list); bar.appendChild(solved);
     root.appendChild(bar); root.appendChild(body);
     var tabs = exercises.map(function (exercise, index) {
+      if (exercise.group && (!index || exercises[index - 1].group !== exercise.group)) {
+        list.appendChild(element("span", "bp-tab-label", exercise.group));
+      }
       var tab = element("button", "bp-tab", String(index + 1));
       tab.type = "button";
       tab.title = exercise.title;
@@ -217,6 +220,7 @@
   /* Fix the broken build                                             */
   /* ---------------------------------------------------------------- */
   function showBug(body, exercise, version, api) {
+    if (exercise.kind === "brackets") { showBrackets(body, exercise, version, api); return; }
     var parts = frame(body, exercise, api, true);
     var task = element("p", "cp-task"), pre = element("pre", "bp-code"), choices = element("div", "cp-choices");
     var message = element("p", "bp-message"), buttons = element("div", "bp-buttons"), boards = element("div", "cp-boards");
@@ -289,6 +293,134 @@
     });
     button(buttons, "again", "Start again", "", api.again);
     if (api.many) { button(buttons, "dice", "New numbers", "", api.fresh); }
+    button(buttons, "next", "Next exercise", "bp-next", api.next);
+    draw();
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Bracket hunt                                                     */
+  /* ---------------------------------------------------------------- */
+  var PAIR_COLOURS = ["#4fc3f7", "#f06292", "#81c784", "#ba68c8", "#ff8a65", "#4db6ac", "#9575cd"];   // no yellow: that is the picked one
+  var WHY_BRACKETS = [
+    ["After a command", "brackets hold what the command needs: `mc.walk_forward(3)` walks 3 blocks. " +
+      "Even with nothing inside, `mc.jump()` needs them. They tell Python: do it now."],
+    ["In maths", "brackets say what to work out first. `(2 + 3) * 4` is 20, but `2 + 3 * 4` is 14, because Python works out * before +."],
+    ["Square brackets [ ]", "make a list, like `[2, 5, 3]`, or pick a value from one: `heights[0]`."],
+    ["Every bracket that opens", "needs one that closes. Brackets inside brackets close the other way round: " +
+      "the last one that opened is the first one that closes."],
+    ["When one is missing", "Python stops before it runs anything, with a SyntaxError."]
+  ];
+
+  function showBrackets(body, exercise, version, api) {
+    var parts = frame(body, exercise, api);
+    var task = element("p", "cp-task"), pre = element("pre", "bp-code cp-brackets"), message = element("p", "bp-message");
+    var buttons = element("div", "bp-buttons"), count = element("p", "cp-bracket-count");
+    message.setAttribute("role", "status");
+    parts.left.appendChild(task); parts.left.appendChild(pre); parts.left.appendChild(count);
+    parts.left.appendChild(message); parts.left.appendChild(buttons);
+
+    /* Why brackets: open on the first bracket exercise, closed (but there) on the others. */
+    var why = element("details", "cp-why-brackets");
+    why.open = api.number === 1 || exercise.id === "brackets-commands";
+    why.appendChild(element("summary", "", "Why does Python need brackets?"));
+    WHY_BRACKETS.forEach(function (one) {
+      var line = element("p", "");
+      line.appendChild(element("strong", "", one[0] + " "));
+      one[1].split("`").forEach(function (piece, index) {       // a piece between `backticks` is code
+        if (piece) { line.appendChild(index % 2 ? element("code", "", piece) : document.createTextNode(piece)); }
+      });
+      why.appendChild(line);
+    });
+    parts.right.appendChild(why);
+
+    var marks = version.brackets, partner = {}, colour = {}, chosen = null, hinted = null, done = false;
+    version.pairs.forEach(function (pair) { partner[pair[0]] = pair[1]; partner[pair[1]] = pair[0]; });
+    var found = 0, total = version.pairs.length, lonely = version.alone;
+
+    function draw() {
+      drawCode(pre, version.code, {
+        numbers: true,
+        html: function (line, number) {
+          var html = "", from = 0;
+          marks.forEach(function (mark, index) {
+            if (mark[0] !== number) { return; }
+            html += colourLine(line.slice(from, mark[1]));
+            var classes = "cp-bracket";
+            if (colour[index] !== undefined) { classes += " cp-bracket--paired"; }
+            if (index === chosen) { classes += " cp-bracket--chosen"; }
+            if (hinted && hinted.indexOf(index) !== -1) { classes += " cp-bracket--hint"; }
+            if (done && index === lonely) { classes += " cp-bracket--alone"; }
+            var style = colour[index] !== undefined ? ' style="--pair:' + PAIR_COLOURS[colour[index] % PAIR_COLOURS.length] + '"' : "";
+            html += '<button type="button" class="' + classes + '" data-index="' + index + '"' + style +
+              ' aria-label="' + (mark[2] === "(" || mark[2] === "[" ? "opening " : "closing ") + mark[2] + ' in line ' + number + '">' + escapeHtml(mark[2]) + "</button>";
+            from = mark[1] + 1;
+          });
+          return html + colourLine(line.slice(from));
+        }
+      });
+      count.textContent = found + " of " + total + " pairs found" + (lonely !== null && found === total && !done ? ". One bracket is still alone." : "");
+      task.textContent = done ? "All done!"
+        : found < total ? "Click a bracket, then the bracket that belongs to it."
+        : "Every pair is found, but one bracket has no partner. Click it.";
+    }
+
+    function opening(index) { return marks[index][2] === "(" || marks[index][2] === "[" || marks[index][2] === "{"; }
+
+    function pick(index) {
+      if (done || colour[index] !== undefined) { return; }
+      if (found === total) {                       // only the lonely bracket is left
+        if (index === lonely) {
+          done = true;
+          say(message, "Yes! This " + marks[index][2] + " has no partner. Python stops with " + version.error + ". " + version.fix, "good");
+          api.solved();
+        }
+        draw();
+        return;
+      }
+      if (chosen === null || chosen === index) {
+        chosen = chosen === index ? null : index;
+        say(message, chosen === null ? "" : "Now click the bracket that belongs to it.", "");
+      } else if (partner[chosen] === index) {
+        colour[chosen] = colour[index] = found;
+        found += 1; chosen = null; hinted = null;
+        if (found === total && lonely === null) {
+          done = true;
+          say(message, "All " + total + " pairs found! Every bracket that opens also closes, so Python can read this program.", "good");
+          api.solved();
+        } else if (found === total) {
+          say(message, "All pairs found. But look again: one bracket is left over.", "good");
+        } else {
+          say(message, "A pair! It has its own colour now.", "good");
+        }
+      } else {
+        var first = chosen;
+        chosen = null;
+        if (opening(first) === opening(index)) {
+          say(message, "Both of these " + (opening(index) ? "open" : "close") + ". A pair is one bracket that opens and one that closes.", "try");
+        } else if (PAIR_PARTNER[marks[Math.min(first, index)][2]] !== marks[Math.max(first, index)][2]) {
+          say(message, "These two are different kinds. ( belongs with ), and [ belongs with ].", "try");
+        } else {
+          say(message, "Not these two. Look inside first: the last bracket that opens is the first one that closes.", "try");
+        }
+      }
+      draw();
+    }
+    var PAIR_PARTNER = { "(": ")", "[": "]", "{": "}" };
+    pre.addEventListener("click", function (event) {
+      var target = event.target.closest ? event.target.closest(".cp-bracket") : null;
+      if (target) { pick(Number(target.dataset.index)); }
+    });
+
+    button(buttons, "hint", "Show me a pair", "", function () {
+      // The innermost pair that is not found yet: its two brackets blink.
+      var open = version.pairs.filter(function (pair) { return colour[pair[0]] === undefined; })
+        .sort(function (one, other) { return (one[1] - one[0]) - (other[1] - other[0]); })[0];
+      if (!open) { say(message, lonely !== null && !done ? "Every pair is found. Which bracket has no partner?" : "", ""); return; }
+      hinted = open;
+      say(message, "These two belong together. Click them both.", "");
+      draw();
+    });
+    button(buttons, "again", "Start again", "", api.again);
     button(buttons, "next", "Next exercise", "bp-next", api.next);
     draw();
   }

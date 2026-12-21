@@ -1089,7 +1089,66 @@
   ];
 
   /* For the tests, which run this file without a page. */
-  if (typeof module !== "undefined" && module.exports) { module.exports = { run: run, BLOCKS: BLOCKS, SHAPES: SHAPES, EXAMPLES: EXAMPLES, CHALLENGES: CHALLENGES }; }
+  /* Look it up: every command with a piece of code to copy. */
+  var LOOKUP = [
+    ["One block", "create_block place put set block", "mc.create_block(mc.position_ahead(3), block=\"stone\")"],
+    ["A spot ahead of you", "position_ahead spot where forward up right left", "spot = mc.position_ahead(3, up=1, right=2)"],
+    ["A spot from three numbers", "spot numbers x y z tuple coordinates", "mc.create_block((2, 0, 3), block=\"gold_block\")"],
+    ["Move a spot", "up down north south east west offset move higher lower plus add", "spot = mc.position_ahead(3)\nmc.create_block(spot.up(2), block=\"glass\")\nmc.create_block(spot + (1, 0, 0), block=\"stone\")"],
+    ["Ball", "sphere ball round globe", "center = mc.position_ahead(6, up=4)\nmc.create_blocks(mc.sphere(center, 4), \"glass\")"],
+    ["Hollow ball", "sphere hollow ball shell empty inside", "center = mc.position_ahead(6, up=4)\nmc.create_blocks(mc.sphere(center, 4, hollow=True), \"glass\")"],
+    ["Dome", "dome half ball sphere roof igloo", "center = mc.position_ahead(6)\nmc.create_blocks(mc.dome(center, 4), \"snow_block\")"],
+    ["Pyramid", "pyramid triangle egypt", "center = mc.position_ahead(6)\nmc.create_blocks(mc.pyramid(center, 5), \"gold_block\")"],
+    ["Circle", "circle ring round disc", "center = mc.position_ahead(6)\nmc.create_blocks(mc.circle(center, 4), \"red_wool\")"],
+    ["Round tower", "cylinder tower round pillar tube", "center = mc.position_ahead(6)\nmc.create_blocks(mc.cylinder(center, 3, 6, hollow=True), \"stone_bricks\")"],
+    ["Line", "line row straight between two spots", "a = mc.position_ahead(2)\nb = mc.position_ahead(8, up=4)\nmc.create_blocks(mc.line(a, b), \"oak_planks\")"],
+    ["Box of spots", "box cube room house walls hollow", "a = mc.position_ahead(3)\nb = mc.position_ahead(7, up=3, right=4)\nmc.create_blocks(mc.box(a, b, hollow=True), \"bricks\")"],
+    ["Fill a whole box", "fill box solid area between", "a = mc.position_ahead(3)\nb = mc.position_ahead(6, up=2, right=3)\nmc.fill(a, b, \"stone\")"],
+    ["Empty a box", "clear_area remove empty delete air box", "a = mc.position_ahead(3)\nb = mc.position_ahead(6, up=2, right=3)\nmc.clear_area(a, b)"],
+    ["Take blocks away", "remove_block remove_blocks delete break take away", "spot = mc.position_ahead(3)\nmc.remove_block(spot)\nmc.remove_blocks(mc.sphere(spot, 2))"],
+    ["Keep what is there", "replace keep build existing overwrite", "spots = mc.sphere(mc.position_ahead(6, up=4), 4)\nmc.create_blocks(spots, \"glass\", replace=False)"],
+    ["Say something", "chat say print show text message", "mc.chat(\"Hello!\")"],
+    ["Repeat", "for loop range repeat times", "for step in range(5):\n    mc.create_block(mc.position_ahead(2 + step), block=\"stone\")"],
+    ["A wall with two loops", "wall loop in loop nested rows columns", "for height in range(3):\n    for side in range(5):\n        mc.create_block(mc.position_ahead(3, up=height, right=side), block=\"bricks\")"],
+    ["Stairs", "stairs steps diagonal up", "for step in range(6):\n    mc.create_block(mc.position_ahead(2 + step, up=step), block=\"oak_planks\")"],
+    ["Every second one", "if else modulo % stripes checkerboard every second even odd", "for side in range(8):\n    if side % 2 == 0:\n        block = \"white_wool\"\n    else:\n        block = \"black_wool\"\n    mc.create_block(mc.position_ahead(3, right=side), block=block)"],
+    ["While loop", "while loop until condition", "height = 0\nwhile height < 5:\n    mc.create_block(mc.position_ahead(3, up=height), block=\"stone\")\n    height = height + 1"],
+    ["Your own command", "def function own command return", "def tower(spot, height):\n    for level in range(height):\n        mc.create_block(spot.up(level), block=\"stone\")\n\ntower(mc.position_ahead(3), 5)\ntower(mc.position_ahead(3, right=3), 8)"],
+    ["A list of blocks", "list for in colours rainbow", "colours = [\"red_wool\", \"yellow_wool\", \"lime_wool\", \"blue_wool\"]\nfor number in range(len(colours)):\n    mc.create_block(mc.position_ahead(3, right=number), block=colours[number])"],
+    ["How many blocks", "len count how many size", "spots = mc.sphere(mc.position_ahead(6, up=4), 4)\nmc.chat(len(spots))"],
+    ["How far apart", "distance_to distance far length", "a = mc.position_ahead(2)\nb = mc.position_ahead(8, up=3)\nmc.chat(a.distance_to(b))"],
+    ["The numbers of a spot", "x y z unpack numbers coordinates", "x, y, z = mc.position_ahead(3)\nmc.chat(x, y, z)"]
+  ];
+  /* More examples for many commands: [what it shows, code]. Shown under the first example. */
+  var MORE_LOOKUP = {
+    "One block": [["Higher up", "mc.create_block(mc.position_ahead(3, up=2), block=\"glowstone\")"], ["Only if the spot is empty", "mc.create_block(mc.position_ahead(3), block=\"stone\", replace=False)"]],
+    "A spot ahead of you": [["Only forward", "spot = mc.position_ahead(5)\nmc.create_block(spot, block=\"stone\")"], ["To the left: right is a minus number", "spot = mc.position_ahead(3, right=-2)\nmc.create_block(spot, block=\"red_wool\")"], ["Up in the air", "spot = mc.position_ahead(2, up=4)\nmc.create_block(spot, block=\"glass\")"]],
+    "A spot from three numbers": [["The numbers in variables", "x = 2\ny = 0\nz = 4\nmc.create_block((x, y, z), block=\"stone\")"], ["A row: x counts up", "for x in range(4):\n    mc.create_block((x, 0, 5), block=\"bricks\")"]],
+    "Move a spot": [["Down", "spot = mc.position_ahead(3, up=4)\nmc.create_block(spot.down(2), block=\"stone\")"], ["Along the compass", "spot = mc.position_ahead(4)\nmc.create_block(spot.north(2), block=\"red_wool\")\nmc.create_block(spot.east(2), block=\"blue_wool\")"], ["Forward and right from a spot", "spot = mc.position_ahead(3)\nmc.create_block(mc.offset(spot, forward=2, right=1), block=\"glass\")"]],
+    "Ball": [["A small gold ball", "center = mc.position_ahead(5, up=3)\nmc.create_blocks(mc.sphere(center, 2), \"gold_block\")"], ["A big ball high up", "center = mc.position_ahead(10, up=7)\nmc.create_blocks(mc.sphere(center, 6), \"glass\")"]],
+    "Hollow ball": [["A glass ball with a gold middle", "center = mc.position_ahead(6, up=4)\nmc.create_blocks(mc.sphere(center, 4, hollow=True), \"glass\")\nmc.create_block(center, block=\"gold_block\")"]],
+    "Dome": [["A solid dome: hollow=False", "center = mc.position_ahead(6)\nmc.create_blocks(mc.dome(center, 3, hollow=False), \"stone\")"], ["A small glass dome", "center = mc.position_ahead(5)\nmc.create_blocks(mc.dome(center, 2), \"glass\")"]],
+    "Pyramid": [["Hollow inside", "center = mc.position_ahead(7)\nmc.create_blocks(mc.pyramid(center, 5, hollow=True), \"sand\")"], ["Two pyramids", "mc.create_blocks(mc.pyramid(mc.position_ahead(6, right=-4), 3), \"sand\")\nmc.create_blocks(mc.pyramid(mc.position_ahead(6, right=4), 3), \"sand\")"]],
+    "Circle": [["A ring in the air", "center = mc.position_ahead(6, up=4)\nmc.create_blocks(mc.circle(center, 3), \"gold_block\")"], ["Three rings on top of each other", "center = mc.position_ahead(6)\nfor level in range(3):\n    mc.create_blocks(mc.circle(center.up(level * 2), 3), \"white_wool\")"]],
+    "Round tower": [["A solid pillar", "center = mc.position_ahead(5)\nmc.create_blocks(mc.cylinder(center, 1, 8), \"quartz_block\")"], ["A tower with a roof", "center = mc.position_ahead(6)\nmc.create_blocks(mc.cylinder(center, 3, 6, hollow=True), \"stone_bricks\")\nmc.create_blocks(mc.dome(center.up(6), 3), \"red_wool\")"]],
+    "Line": [["Straight up", "start = mc.position_ahead(3)\nmc.create_blocks(mc.line(start, start.up(5)), \"oak_log\")"], ["Across, from left to right", "a = mc.position_ahead(4, right=-3)\nb = mc.position_ahead(4, right=3)\nmc.create_blocks(mc.line(a, b), \"cobblestone\")"]],
+    "Box of spots": [["A solid box", "a = mc.position_ahead(3)\nb = mc.position_ahead(5, up=2, right=2)\nmc.create_blocks(mc.box(a, b), \"stone\")"], ["A room with a door", "a = mc.position_ahead(3, right=-2)\nb = mc.position_ahead(7, up=3, right=2)\nmc.create_blocks(mc.box(a, b, hollow=True), \"oak_planks\")\ndoor = mc.position_ahead(3)\nmc.remove_blocks([door, door.up(1)])"]],
+    "Fill a whole box": [["Hollow: only the outside", "a = mc.position_ahead(3)\nb = mc.position_ahead(7, up=3, right=4)\nmc.fill(a, b, \"stone_bricks\", hollow=True)"], ["Only fill the empty spots", "a = mc.position_ahead(3)\nb = mc.position_ahead(6, up=2, right=3)\nmc.create_block(mc.position_ahead(4, up=1, right=1), block=\"gold_block\")\nmc.fill(a, b, \"glass\", replace=False)"]],
+    "Empty a box": [["A doorway in a wall", "a = mc.position_ahead(3, right=-3)\nb = mc.position_ahead(3, up=4, right=3)\nmc.fill(a, b, \"bricks\")\nmc.clear_area(mc.position_ahead(3), mc.position_ahead(3, up=1))"]],
+    "Take blocks away": [["A hole in a ball", "center = mc.position_ahead(6, up=4)\nmc.create_blocks(mc.sphere(center, 4), \"stone\")\nmc.remove_blocks(mc.sphere(center.down(4), 2))"]],
+    "Say something": [["Text and numbers", "mc.chat(\"I have\", 5, \"blocks\")"], ["Glue texts with +", "level = 3\nmc.chat(\"level \" + str(level))"]],
+    "Repeat": [["Count in twos: gaps", "for step in range(2, 12, 2):\n    mc.create_block(mc.position_ahead(step), block=\"stone\")"], ["Start at 3, stop before 8", "for step in range(3, 8):\n    mc.create_block(mc.position_ahead(step), block=\"glass\")"]],
+    "A wall with two loops": [["A floor: forward and right", "for forward in range(2, 6):\n    for right in range(-2, 3):\n        mc.create_block(mc.position_ahead(forward, right=right), block=\"oak_planks\")"]],
+    "Stairs": [["Wider stairs", "for step in range(5):\n    for side in range(3):\n        mc.create_block(mc.position_ahead(2 + step, up=step, right=side), block=\"cobblestone\")"], ["Stairs to the side", "for step in range(5):\n    mc.create_block(mc.position_ahead(3, up=step, right=step), block=\"oak_planks\")"]],
+    "Every second one": [["A checkerboard", "for forward in range(2, 8):\n    for right in range(-3, 3):\n        if (forward + right) % 2 == 0:\n            block = \"white_wool\"\n        else:\n            block = \"black_wool\"\n        mc.create_block(mc.position_ahead(forward, right=right), block=block)"], ["Every third one is gold", "for step in range(2, 12):\n    if step % 3 == 0:\n        mc.create_block(mc.position_ahead(step), block=\"gold_block\")\n    else:\n        mc.create_block(mc.position_ahead(step), block=\"stone\")"]],
+    "While loop": [["Count down", "height = 5\nwhile height > 0:\n    mc.create_block(mc.position_ahead(3, up=height), block=\"glass\")\n    height = height - 1"], ["Steps of 2", "forward = 2\nwhile forward < 12:\n    mc.create_block(mc.position_ahead(forward), block=\"stone\")\n    forward = forward + 2"]],
+    "Your own command": [["A command that gives something back", "def double(number):\n    return number * 2\n\nfor step in range(4):\n    mc.create_block(mc.position_ahead(double(step) + 2), block=\"gold_block\")"], ["A value that is already there", "def pillar(spot, height=3):\n    mc.create_blocks(mc.line(spot, spot.up(height - 1)), \"stone\")\n\npillar(mc.position_ahead(3))\npillar(mc.position_ahead(3, right=2), height=6)"]],
+    "A list of blocks": [["Go through the list", "colours = [\"red_wool\", \"yellow_wool\", \"blue_wool\"]\nright = 0\nfor colour in colours:\n    mc.create_block(mc.position_ahead(3, right=right), block=colour)\n    right = right + 1"], ["Pick one by its number", "colours = [\"red_wool\", \"yellow_wool\", \"blue_wool\"]\nmc.create_block(mc.position_ahead(3), block=colours[0])\nmc.create_block(mc.position_ahead(3, up=1), block=colours[-1])"]],
+    "How many blocks": [["Count a box", "a = mc.position_ahead(3)\nb = mc.position_ahead(5, up=2, right=2)\nmc.chat(len(mc.box(a, b)), \"blocks\")"]],
+    "How far apart": [["Up and forward", "a = mc.position_ahead(2)\nb = mc.position_ahead(4, up=3)\nmc.chat(a.distance_to(b))"]],
+    "The numbers of a spot": [["Only one number", "spot = mc.position_ahead(3, up=2)\nmc.chat(\"height:\", spot.y)"]]
+  };
+  if (typeof module !== "undefined" && module.exports) { module.exports = { run: run, BLOCKS: BLOCKS, SHAPES: SHAPES, EXAMPLES: EXAMPLES, CHALLENGES: CHALLENGES, LOOKUP: LOOKUP, MORE_LOOKUP: MORE_LOOKUP }; }
   if (typeof window !== "undefined") { window.RemoteCraftPython = { run: run }; }
   if (typeof document === "undefined") { return; }
 
@@ -1336,36 +1395,7 @@
     bar.appendChild(tipBack);
     left.appendChild(editor); left.appendChild(examples); left.appendChild(buttons); left.appendChild(message); left.appendChild(hint);
 
-    /* ---- Look it up: every command with a piece of code to copy. ---- */
-    var LOOKUP = [
-      ["One block", "create_block place put set block", "mc.create_block(mc.position_ahead(3), block=\"stone\")"],
-      ["A spot ahead of you", "position_ahead spot where forward up right left", "spot = mc.position_ahead(3, up=1, right=2)"],
-      ["A spot from three numbers", "spot numbers x y z tuple coordinates", "mc.create_block((2, 0, 3), block=\"gold_block\")"],
-      ["Move a spot", "up down north south east west offset move higher lower plus add", "spot = mc.position_ahead(3)\nmc.create_block(spot.up(2), block=\"glass\")\nmc.create_block(spot + (1, 0, 0), block=\"stone\")"],
-      ["Ball", "sphere ball round globe", "center = mc.position_ahead(6, up=4)\nmc.create_blocks(mc.sphere(center, 4), \"glass\")"],
-      ["Hollow ball", "sphere hollow ball shell empty inside", "center = mc.position_ahead(6, up=4)\nmc.create_blocks(mc.sphere(center, 4, hollow=True), \"glass\")"],
-      ["Dome", "dome half ball sphere roof igloo", "center = mc.position_ahead(6)\nmc.create_blocks(mc.dome(center, 4), \"snow_block\")"],
-      ["Pyramid", "pyramid triangle egypt", "center = mc.position_ahead(6)\nmc.create_blocks(mc.pyramid(center, 5), \"gold_block\")"],
-      ["Circle", "circle ring round disc", "center = mc.position_ahead(6)\nmc.create_blocks(mc.circle(center, 4), \"red_wool\")"],
-      ["Round tower", "cylinder tower round pillar tube", "center = mc.position_ahead(6)\nmc.create_blocks(mc.cylinder(center, 3, 6, hollow=True), \"stone_bricks\")"],
-      ["Line", "line row straight between two spots", "a = mc.position_ahead(2)\nb = mc.position_ahead(8, up=4)\nmc.create_blocks(mc.line(a, b), \"oak_planks\")"],
-      ["Box of spots", "box cube room house walls hollow", "a = mc.position_ahead(3)\nb = mc.position_ahead(7, up=3, right=4)\nmc.create_blocks(mc.box(a, b, hollow=True), \"bricks\")"],
-      ["Fill a whole box", "fill box solid area between", "a = mc.position_ahead(3)\nb = mc.position_ahead(6, up=2, right=3)\nmc.fill(a, b, \"stone\")"],
-      ["Empty a box", "clear_area remove empty delete air box", "a = mc.position_ahead(3)\nb = mc.position_ahead(6, up=2, right=3)\nmc.clear_area(a, b)"],
-      ["Take blocks away", "remove_block remove_blocks delete break take away", "spot = mc.position_ahead(3)\nmc.remove_block(spot)\nmc.remove_blocks(mc.sphere(spot, 2))"],
-      ["Keep what is there", "replace keep build existing overwrite", "spots = mc.sphere(mc.position_ahead(6, up=4), 4)\nmc.create_blocks(spots, \"glass\", replace=False)"],
-      ["Say something", "chat say print show text message", "mc.chat(\"Hello!\")"],
-      ["Repeat", "for loop range repeat times", "for step in range(5):\n    mc.create_block(mc.position_ahead(2 + step), block=\"stone\")"],
-      ["A wall with two loops", "wall loop in loop nested rows columns", "for height in range(3):\n    for side in range(5):\n        mc.create_block(mc.position_ahead(3, up=height, right=side), block=\"bricks\")"],
-      ["Stairs", "stairs steps diagonal up", "for step in range(6):\n    mc.create_block(mc.position_ahead(2 + step, up=step), block=\"oak_planks\")"],
-      ["Every second one", "if else modulo % stripes checkerboard every second even odd", "for side in range(8):\n    if side % 2 == 0:\n        block = \"white_wool\"\n    else:\n        block = \"black_wool\"\n    mc.create_block(mc.position_ahead(3, right=side), block=block)"],
-      ["While loop", "while loop until condition", "height = 0\nwhile height < 5:\n    mc.create_block(mc.position_ahead(3, up=height), block=\"stone\")\n    height = height + 1"],
-      ["Your own command", "def function own command return", "def tower(spot, height):\n    for level in range(height):\n        mc.create_block(spot.up(level), block=\"stone\")\n\ntower(mc.position_ahead(3), 5)\ntower(mc.position_ahead(3, right=3), 8)"],
-      ["A list of blocks", "list for in colours rainbow", "colours = [\"red_wool\", \"yellow_wool\", \"lime_wool\", \"blue_wool\"]\nfor number in range(len(colours)):\n    mc.create_block(mc.position_ahead(3, right=number), block=colours[number])"],
-      ["How many blocks", "len count how many size", "spots = mc.sphere(mc.position_ahead(6, up=4), 4)\nmc.chat(len(spots))"],
-      ["How far apart", "distance_to distance far length", "a = mc.position_ahead(2)\nb = mc.position_ahead(8, up=3)\nmc.chat(a.distance_to(b))"],
-      ["The numbers of a spot", "x y z unpack numbers coordinates", "x, y, z = mc.position_ahead(3)\nmc.chat(x, y, z)"]
-    ];
+    /* ---- Look it up: LOOKUP and MORE_LOOKUP are at the top, next to the examples. ---- */
     var lookup = element("div", "pg-lookup"), lookupBox = element("input", "pg-lookup-box"), lookupList = element("div", "pg-lookup-list");
     lookupBox.type = "search"; lookupBox.placeholder = "Search, for example: sphere, loop, remove";
     lookupBox.setAttribute("aria-label", "Search the commands");
@@ -1374,27 +1404,40 @@
     function showLookup() {
       var words = lookupBox.value.toLowerCase().split(/[^a-z0-9_%]+/).filter(Boolean);
       var found = LOOKUP.filter(function (entry) {
-        var hay = (entry[0] + " " + entry[1] + " " + entry[2]).toLowerCase();
+        var hay = (entry[0] + " " + entry[1] + " " + entry[2] + " " + JSON.stringify(MORE_LOOKUP[entry[0]] || [])).toLowerCase();
         return words.every(function (word) { return hay.indexOf(word) >= 0; });
       });
       lookupList.textContent = "";
       if (!found.length) { lookupList.appendChild(element("p", "pg-lookup-none", "Nothing found. Try another word, like block, ball or loop.")); }
-      found.forEach(function (entry) {
-        var card = element("div", "pg-lookup-card"), top = element("div", "pg-lookup-top"), code = element("pre", "pg-lookup-code");
+      /* A row with a name, Copy and Add, and the code under it. */
+      function example(parent, name, text, small) {
+        var top = element("div", "pg-lookup-top" + (small ? " pg-lookup-top--more" : "")), code = element("pre", "pg-lookup-code");
         var copyButton = element("button", "cp-insert", "⧉ Copy"), add = element("button", "cp-insert", "+ Add to my program");
         copyButton.type = add.type = "button";
-        code.innerHTML = window.RemoteCraftEditor.paint(entry[2]);
+        code.innerHTML = window.RemoteCraftEditor.paint(text);
         copyButton.addEventListener("click", function () {
           function done() { copyButton.textContent = "✓ Copied"; window.setTimeout(function () { copyButton.textContent = "⧉ Copy"; }, 1200); }
-          if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(entry[2]).then(done, function () {}); }
+          if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, function () {}); }
         });
         add.addEventListener("click", function () {
           var kept = area.value.replace(/\s+$/, "");
-          window.RemoteCraftEditor.put(area, kept.length, area.value.length, "\n\n" + entry[2] + "\n");
+          window.RemoteCraftEditor.put(area, kept.length, area.value.length, "\n\n" + text + "\n");
           add.textContent = "✓ Added"; window.setTimeout(function () { add.textContent = "+ Add to my program"; }, 1200);
         });
-        top.appendChild(element("b", "", entry[0])); top.appendChild(copyButton); top.appendChild(add);
-        card.appendChild(top); card.appendChild(code);
+        top.appendChild(element(small ? "span" : "b", "", name)); top.appendChild(copyButton); top.appendChild(add);
+        parent.appendChild(top); parent.appendChild(code);
+      }
+      found.forEach(function (entry) {
+        var card = element("div", "pg-lookup-card"), more = MORE_LOOKUP[entry[0]] || [];
+        example(card, entry[0], entry[2], false);
+        if (more.length) {
+          // The other examples wait behind a button, so the list stays short. A search opens them.
+          var box = element("details", "pg-lookup-more");
+          box.open = words.length > 0;
+          box.appendChild(element("summary", "", more.length === 1 ? "1 more example" : more.length + " more examples"));
+          more.forEach(function (one) { example(box, one[0], one[1], true); });
+          card.appendChild(box);
+        }
         lookupList.appendChild(card);
       });
     }

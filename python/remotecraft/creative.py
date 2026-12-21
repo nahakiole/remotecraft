@@ -22,7 +22,7 @@ import time
 from typing import Any, Callable, Iterable
 
 from . import client as _client  # Errors are read at call time: client.py imports this module.
-from .models import block_coordinates
+from .models import block_coordinates, full_id, short_name
 
 Position = tuple[int, int, int]
 
@@ -62,6 +62,27 @@ def _block_name(block: str) -> str:
     if not _BLOCK_NAME.match(name):
         raise _target(f'"{block}" does not look like a block name. Use a name such as "stone" or "oak_planks".')
     return name
+
+
+_BLOCK_PATTERN = re.compile(r"^[a-z0-9_.:\-*?]+$")
+
+
+def _old_block_names(blocks: str | Iterable[str]) -> tuple[list[str], list[str]]:
+    """Split the blocks to look for into exact names and names with * or ? in them."""
+
+    wanted = [blocks] if isinstance(blocks, str) else list(blocks)
+    if not wanted:
+        raise _target("Name at least one block to replace, such as \"grass_block\" or \"*_log\".")
+    exact, patterns = [], []
+    for block in wanted:
+        name = str(block).strip().casefold().replace(" ", "_")
+        if "*" in name or "?" in name:
+            if not _BLOCK_PATTERN.match(name):
+                raise _target(f'"{block}" does not look like a block name. Use a name such as "*_log" or "*_planks".')
+            patterns.append(name)
+        else:
+            exact.append(_block_name(name))
+    return exact, patterns
 
 
 def _corners(first: Any, second: Any) -> tuple[Position, Position]:
@@ -337,7 +358,7 @@ class CreativeHelpers:
         self,
         corner: Any,
         other_corner: Any,
-        old_block: str,
+        old_block: str | Iterable[str],
         new_block: str,
         *,
         limit: int = DEFAULT_BLOCK_LIMIT,
@@ -349,6 +370,12 @@ class CreativeHelpers:
             a = mc.position_ahead(1, up=-1, right=-10)
             b = mc.position_ahead(20, up=-1, right=10)
             mc.replace_blocks(a, b, "grass_block", "sand")   # a beach
+            mc.replace_blocks(a, b.up(10), "*_log", "gold_block")   # every kind of log
+
+        Args:
+            old_block: The block to swap out. Use ``*`` as a wildcard
+                (``"*_log"`` is the log of every tree), or pass several names.
+            new_block: The block that goes in its place.
 
         Returns:
             How many blocks are in the box that was searched.
@@ -357,11 +384,33 @@ class CreativeHelpers:
         low, high = _corners(corner, other_corner)
         count = (high[0] - low[0] + 1) * (high[1] - low[1] + 1) * (high[2] - low[2] + 1)
         self._check_limit(count, limit)
-        old, new = _block_name(old_block), _block_name(new_block)
+        old, patterns = _old_block_names(old_block)
+        new = _block_name(new_block)
+        if patterns:
+            old += [name for name in self._block_names_like(patterns) if name not in old]
         self._run_building([
-            f"fill {a[0]} {a[1]} {a[2]} {b[0]} {b[1]} {b[2]} {new} replace {old}" for a, b in _split_box(low, high)
+            f"fill {a[0]} {a[1]} {a[2]} {b[0]} {b[1]} {b[2]} {new} replace {name}"
+            for name in old for a, b in _split_box(low, high)
         ])
         return count
+
+    def _block_names_like(self, patterns: list[str]) -> list[str]:
+        """Ask the game which blocks a name with * in it means: "*_log" is oak_log, birch_log..."""
+
+        try:
+            reply = self.call("block_ids", ids=[full_id(pattern) for pattern in patterns])
+        except _client.RemoteCraftCommandError as error:
+            if error.code == "mod_too_old":
+                raise _target(
+                    "The RemoteCraft mod in your game is too old to understand a * in a block name. "
+                    "Close Minecraft, run: uv run remotecraft install, then start Minecraft again."
+                ) from error
+            raise
+        names = [short_name(name) for name in reply.get("ids", [])]
+        if not names:
+            shown = '", "'.join(patterns)
+            raise _target(f'No block matches "{shown}". Check the spelling, for example "*_log" or "*_planks".')
+        return names
 
     def fill(
         self,

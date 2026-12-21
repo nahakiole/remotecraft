@@ -542,7 +542,7 @@ LEVELS = {
     "functions": "111222321132112233",
     "errors": "111223222323212332",
     "minecraft": "1122112122222221112223",
-    "write": "11111122222233331122233223333233212233",
+    "write": "11111122222233331122233223333233212233" "11222122233333",
 }
 
 #: Shown after a wrong answer. For "errors" it is the repaired program (the
@@ -670,7 +670,8 @@ def trace(code: str) -> list[dict[str, Any]]:
     return steps
 
 def w(
-    task: str, answers: list[str], why: str, hint: str, params: list[dict[str, Any]] | None = None, given: str = ""
+    task: str, answers: list[str], why: str, hint: str, params: list[dict[str, Any]] | None = None, given: str = "",
+    start: str = "",
 ) -> dict[str, Any]:
     """A "write the code" question: a task in plain words and every answer that counts as right.
 
@@ -679,13 +680,23 @@ def w(
     """
 
     return {"topic": "write", "task": task, "answers": answers, "why": why, "hint": hint,
-            "params": params or [{}], "given": given}
+            "params": params or [{}], "given": given, "start": start}
 
 
 def g(given: str, task: str, answers: list[str], why: str, hint: str, params: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     """Like :func:`w`, with the code that already exists written first."""
 
     return w(task, answers, why, hint, params, given)
+
+
+def c(start: str, task: str, answers: list[str], why: str, hint: str, params: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    """A "change the code" task, as a teammate would ask while you code together.
+
+    ``start`` is already in the typing box. You change it there, and the whole
+    program is checked, so every answer is the complete program after the change.
+    """
+
+    return w(task, answers, why, hint, params, start=start)
 
 
 WRITE_QUESTIONS: list[dict[str, Any]] = [
@@ -846,6 +857,98 @@ WRITE_QUESTIONS += [
       P("a", (7,), (5,), (9,))),
 ]
 
+# --- Change the code: what a teammate asks you while you code together --------
+WRITE_QUESTIONS += [
+    c("for side in range(4):\n    mc.walk_forward({n})",
+      "Inside the loop, after mc.walk_forward({n}), add a line that turns right.",
+      ["for side in range(4):\n    mc.walk_forward({n})\n    mc.turn_right()"],
+      "The new line is moved in like the walk, so it is inside the loop and runs 4 times.",
+      "Go to the end of line 2, press Enter, and type mc.turn_right() with the same 4 spaces in front.",
+      P("n", (3,), (5,), (2,))),
+    c('logs = mc.count("oak_log")\nprint(logs)\nif logs >= {n}:\n    mc.craft("oak_planks", {n})',
+      "The print line was only there to test. Take it out.",
+      ['logs = mc.count("oak_log")\nif logs >= {n}:\n    mc.craft("oak_planks", {n})'],
+      "Lines that only test something can go once the program works.",
+      "Select the whole print line and delete it. The other lines stay as they are.",
+      P("n", (4,))),
+    c("n = 0\nfor i in range(5):\n    n = n + i\nprint(n)",
+      "n is not a good name. Rename it to {v}, everywhere in the program.",
+      ["{v} = 0\nfor i in range(5):\n    {v} = {v} + i\nprint({v})"],
+      "A name has to be the same everywhere. If one n is left, Python does not know it any more.",
+      "n is in 4 places: line 1, twice in line 3, and line 4.",
+      P("v", ("total",), ("blocks",), ("score",))),
+    c("total = 0\nfor i in range({n}):\n    total = total + i\n    print(total)",
+      "It prints in each of the {n} rounds. Move the print out of the loop, so it prints only once, at the end.",
+      ["total = 0\nfor i in range({n}):\n    total = total + i\nprint(total)"],
+      "Without spaces in front, print is no longer inside the loop. It runs once, after the loop.",
+      "Take away the 4 spaces in front of print.",
+      P("n", (5,), (10,), (4,))),
+    c("mc.walk_forward(3)\nmc.turn_right()",
+      "Put these two lines into a loop that repeats {n} times. Call the loop variable side.",
+      ["for side in range({n}):\n    mc.walk_forward(3)\n    mc.turn_right()"],
+      "The for line comes first. The two lines move in by 4 spaces, so they are inside the loop.",
+      "Add a new first line: for side in range({n}): Then put 4 spaces in front of the other two lines.",
+      P("n", (4,), (3,), (6,))),
+    c('mc.create_block(mc.position_ahead({n}), block="stone")\nmc.create_block(mc.position_ahead({n}).up(1), block="glass")',
+      "mc.position_ahead({n}) is written twice. Put it into a variable called spot on a new first line, and use spot in both lines.",
+      ['spot = mc.position_ahead({n})\nmc.create_block(spot, block="stone")\nmc.create_block(spot.up(1), block="glass")'],
+      "Now the spot is worked out once. To build somewhere else, you only change one number.",
+      'Line 1: spot = mc.position_ahead({n}) Then write spot where mc.position_ahead({n}) was.',
+      P("n", (3,), (4,), (2,))),
+    c("for step in range(5):\n    mc.create_block(mc.position_ahead(step), block=\"stone\")",
+      "Step 0 is the spot where the player stands. Make the loop start at {a} instead, and still stop before 5.",
+      ["for step in range({a}, 5):\n    mc.create_block(mc.position_ahead(step), block=\"stone\")"],
+      "range with two numbers starts at the first one and stops before the second one.",
+      "Change range(5) to range({a}, 5).",
+      P("a", (1,), (2,))),
+    c('logs = mc.count("oak_log")\nif logs > 3:\n    mc.chat("enough")',
+      "Add an else: when there are not enough logs, say {t} in the game chat.",
+      ['logs = mc.count("oak_log")\nif logs > 3:\n    mc.chat("enough")\nelse:\n    mc.chat("{t}")'],
+      "else: stands at the same level as if, with its own colon. Its line is moved in by 4 spaces.",
+      'Two new lines at the end: else: with no spaces in front, then mc.chat("{t}") with 4 spaces.',
+      P("t", ("Chop more",), ("Not yet",), ("More wood",))),
+    c("mc.walk_forward(2)\nmc.jump()",
+      "Make these two lines a function called {f} with no inputs. After the function, call it twice.",
+      ["def {f}():\n    mc.walk_forward(2)\n    mc.jump()\n{f}()\n{f}()"],
+      "def only makes the command. The two calls at the end, with no spaces in front, really run it.",
+      "Line 1: def {f}(): Then the two lines with 4 spaces. Then {f}() twice, with no spaces.",
+      P("f", ("hop",), ("leap",), ("bounce",))),
+    c('def say_hi():\n    mc.chat("Hi")\n\nsay_hi()',
+      'Add an input called name to say_hi. Say Hi and then the name with mc.chat("Hi", name). Call it with the name {n}.',
+      ['def say_hi(name):\n    mc.chat("Hi", name)\n\nsay_hi("{n}")', 'def say_hi(name):\n    mc.chat("Hi", name)\n\nsay_hi(name="{n}")'],
+      "The input goes in the brackets of def. The call gives it a value, here the text {n}.",
+      'Three changes: def say_hi(name): then mc.chat("Hi", name) then say_hi("{n}").',
+      P("n", ("Alex",), ("Sam",), ("Mia",))),
+    c('def tower(height):\n    for level in range(height):\n        mc.create_block(mc.position_ahead(2, up=level), block="stone")\n\ntower(5)',
+      'Add an input called block in front of height, so it is the first input. Use it instead of "stone". Then change the call so it builds a {b} tower, still 5 high.',
+      ['def tower(block, height):\n    for level in range(height):\n        mc.create_block(mc.position_ahead(2, up=level), block=block)\n\ntower("{b}", 5)',
+       'def tower(block, height):\n    for level in range(height):\n        mc.create_block(mc.position_ahead(2, up=level), block=block)\n\ntower("{b}", height=5)',
+       'def tower(block, height):\n    for level in range(height):\n        mc.create_block(mc.position_ahead(2, up=level), block=block)\n\ntower(block="{b}", height=5)'],
+      "The first input of def gets the first value of the call. block=block means: the block called block is the value of the input block.",
+      'def tower(block, height): then block=block instead of block="stone", then tower("{b}", 5).',
+      P("b", ("glass",), ("gold_block",), ("bricks",))),
+    c("def wall(width, height):\n    for row in range(height):\n        for column in range(width):\n            mc.create_block(mc.position_ahead(3, up=row, right=column), block=\"bricks\")\n\nwall(5, {h})",
+      "Most walls are {h} high. Give height the default value {h}, so the call can leave it out. Then change the call to wall(5).",
+      ["def wall(width, height={h}):\n    for row in range(height):\n        for column in range(width):\n            mc.create_block(mc.position_ahead(3, up=row, right=column), block=\"bricks\")\n\nwall(5)"],
+      "height={h} in the def line is the value height gets when the call does not give one.",
+      "Change the def line to def wall(width, height={h}): and the last line to wall(5).",
+      P("h", (3,), (4,), (2,))),
+    c("def area(width, height):\n    return width * height\n\nprint(area({a}, {b}))",
+      "Swap the inputs: height comes first now, width second. Change the call too, so width is still {a} and height still {b}.",
+      ["def area(height, width):\n    return width * height\n\nprint(area({b}, {a}))",
+       "def area(height, width):\n    return width * height\n\nprint(area(height={b}, width={a}))",
+       "def area(height, width):\n    return width * height\n\nprint(area(width={a}, height={b}))"],
+      "Values without names go in by their order. After the swap, the first value of the call is the height.",
+      "def area(height, width): and in the call, the {b} comes first now: area({b}, {a}).",
+      P("a b", (4, 2), (5, 3), (6, 2))),
+    c("def double(number):\n    print(number * 2)\n\ndouble({a})",
+      "double should give its result back, not print it. Use return instead of print. Then print what double({a}) gives back.",
+      ["def double(number):\n    return number * 2\n\nprint(double({a}))"],
+      "return hands the value back to the line that called. That line can print it, or keep it in a variable.",
+      "Line 2: return number * 2 Last line: print(double({a})).",
+      P("a", (4,), (7,), (12,))),
+]
+
 
 HELPERS = {
     "seq": lambda numbers: ", ".join(str(number) for number in numbers),      # 0, 1, 2
@@ -919,12 +1022,20 @@ def solve_writing(number: int, place: int, question: dict[str, Any]) -> dict[str
             if short not in answers:
                 answers.append(short)
         given = fill(question["given"], values)
+        start = fill(question["start"], values)
         for answer in answers:
             ast.parse(given + "\n" + answer)        # every accepted answer must be real Python
+        if start:
+            ast.parse(start)
+            def lines(code: str) -> list[str]:
+                return [line.rstrip() for line in code.split("\n") if line.strip()]
+
+            if any(lines(answer) == lines(start) for answer in answers):
+                raise ValueError(f"Write question {number}: an answer is the same as the code it starts with")
         if len(set(answers)) != len(answers):
             raise ValueError(f"Write question {number}: the same answer twice")
         versions.append({
-            "task": fill(question["task"], values), "given": given, "answers": answers,
+            "task": fill(question["task"], values), "given": given, "start": start, "answers": answers,
             "why": fill(question["why"], values), "hint": fill(question["hint"], values),
         })
     if len({version["task"] for version in versions}) != len(versions):

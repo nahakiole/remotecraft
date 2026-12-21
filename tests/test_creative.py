@@ -146,6 +146,38 @@ class CreativeCommandTests(unittest.TestCase):
         _, sent = self.run_with(lambda mc: mc.replace_blocks((0, 64, 0), (5, 70, 5), "grass_block", "sand"))
         self.assertEqual(sent, ["fill 0 64 0 5 70 5 sand replace grass_block"])
 
+    def test_replace_blocks_understands_a_star(self) -> None:
+        client = RemoteCraft(step_aside=False)
+        sent, asked = [], []
+
+        def call(method, **params):
+            if method == "block_ids":
+                asked.append(params["ids"])
+                return {"ids": ["minecraft:birch_log", "minecraft:oak_log"]}
+            sent.append(params["command"])
+            return {}
+
+        with (
+            patch.object(RemoteCraft, "call", side_effect=call),
+            patch.object(RemoteCraft, "_chat_new_lines", return_value=["Successfully filled 1 block(s)"] * 3),
+        ):
+            client.replace_blocks((0, 64, 0), (5, 70, 5), "*_log", "gold_block")
+            self.assertEqual(asked, [["minecraft:*_log"]])
+            self.assertEqual(sent, ["fill 0 64 0 5 70 5 gold_block replace birch_log",
+                                    "fill 0 64 0 5 70 5 gold_block replace oak_log"])
+            sent.clear()
+            client.replace_blocks((0, 64, 0), (5, 70, 5), ["dirt", "*_log"], "sand")
+            self.assertEqual(sent[0], "fill 0 64 0 5 70 5 sand replace dirt")
+            self.assertEqual(len(sent), 3)
+
+    def test_replace_blocks_explains_a_star_that_finds_nothing(self) -> None:
+        client = RemoteCraft(step_aside=False)
+        with patch.object(RemoteCraft, "call", return_value={"ids": []}):
+            with self.assertRaisesRegex(RemoteCraftTargetError, 'No block matches "\\*_logg"'):
+                client.replace_blocks((0, 64, 0), (1, 64, 1), "*_logg", "stone")
+        with self.assertRaisesRegex(RemoteCraftTargetError, "does not look like a block name"):
+            client.replace_blocks((0, 64, 0), (1, 64, 1), "*_log; kill", "stone")
+
     def test_create_blocks_uses_few_commands(self) -> None:
         count, sent = self.run_with(lambda mc: mc.create_blocks(mc.box((0, 64, 0), (3, 66, 3)), "stone"))
         self.assertEqual((count, sent), (48, ["fill 0 64 0 3 66 3 stone"]))

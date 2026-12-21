@@ -130,6 +130,8 @@
 .pq-go:disabled { opacity: 0.5; cursor: default; }
 
 /* Code that already exists: locked, joined to the top of the typing box */
+.pq-partner { margin: 0 0 0.2rem !important; font-size: 0.7rem; font-weight: 700; color: #ffe066; }
+.pq-task--partner { padding: 0.45rem 0.7rem; border-left: 4px solid #ffe066; border-radius: 4px; background: rgba(255, 224, 102, 0.08); }
 .pq-given-label { margin: 0.5rem 0 0 !important; font-size: 0.65rem; color: #b9b9c6; }
 .md-typeset .pq-given { margin: 0.2rem 0 0; color: #b9b9c6; background: #22222b; border: 3px dashed #55556a; border-bottom: 0; border-radius: 4px 4px 0 0; user-select: none; cursor: not-allowed; }
 .pq-editor--joined { margin-top: 0; border-radius: 0 0 4px 4px; }

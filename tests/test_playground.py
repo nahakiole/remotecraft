@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import fnmatch
 import json
 import shutil
 import subprocess
@@ -95,9 +96,14 @@ class PretendMinecraft:
     def clear_area(self, corner: Any, other_corner: Any) -> int:
         return self.fill(corner, other_corner, "air")
 
-    def replace_blocks(self, corner: Any, other_corner: Any, old_block: str, new_block: str) -> int:
+    def replace_blocks(self, corner: Any, other_corner: Any, old_block: Any, new_block: str) -> int:
         everything = self.box(corner, other_corner)
-        self.create_blocks([cell for cell in everything if self.blocks.get(key(cell)) == old_block], new_block)
+        names = [old_block] if isinstance(old_block, str) else list(old_block)
+
+        def is_old(block: Any) -> bool:
+            return block is not None and any(fnmatch.fnmatchcase(block, name) for name in names)
+
+        self.create_blocks([cell for cell in everything if is_old(self.blocks.get(key(cell)))], new_block)
         return len(everything)
 
     def walk_forward(self, blocks: int) -> None:
@@ -151,6 +157,9 @@ PROGRAMS = [
     "c = mc.position_ahead(9, up=7, right=-2)\nprint(len(mc.sphere(c, 4)), len(mc.sphere(c, 3.5, hollow=True)), len(mc.dome(c, 4)), len(mc.dome(c, 3, hollow=False)))\nmc.create_blocks(mc.sphere(c, 4, hollow=True), 'glass')\nmc.create_blocks(mc.dome(c.up(6), 2.5), 'sand')\nprint(mc.create_blocks(mc.circle(c.down(7), 5, hollow=True), block='bricks'), mc.create_blocks(mc.circle(c.down(6), 2)))",
     "t = mc.position_ahead(4)\nprint(mc.create_blocks(mc.cylinder(t, 2.2, 5, hollow=True), 'stone_bricks'), mc.create_blocks(mc.pyramid(t.up(5), 3), 'red_wool'))\nmc.create_blocks(mc.pyramid(mc.position_ahead(12, right=3), 4, hollow=True), 'sand')\nfor a in [[0, 0, 0, 7, 3, 2], [1, 5, 2, -6, 0, -3], [0, 0, 1, 0, 0, 1], [-5, 2, 9, 4, 3, 0], [0, 0, 0, 5, 2, 0]]:\n    cells = mc.line(mc.position_ahead(a[0], a[1], a[2]), mc.position_ahead(a[3], a[4], a[5]))\n    print(len(cells), mc.create_blocks(cells, 'oak_fence'))",
     "a = mc.position_ahead(2, up=0, right=-3)\nb = mc.position_ahead(7, up=4, right=3)\nprint(mc.fill(a, b, 'stone', hollow=True), len(mc.box(a, b)), len(mc.box(b, a, hollow=True)))\nprint(mc.fill(a.up(1), b.down(1), 'glass', replace=False), mc.replace_blocks(a, b, 'stone', 'bricks'))\nprint(mc.clear_area(mc.offset(a, forward=1, right=1), mc.offset(a, forward=1, up=2, right=5)))\nprint(mc.build(mc.box(a, b.down(4)), block='sand'), mc.remove_blocks(mc.box(a, a.up(4))))\nmc.fill(mc.position_ahead(-3), mc.position_ahead(-5, 2, 1))",
+    # replace_blocks with a * in the name, and with a list of names.
+    "a = mc.position_ahead(2, right=-2)\nb = mc.position_ahead(6, up=3, right=2)\nmc.fill(a, b, 'oak_log')\nmc.fill(a.up(1), b.down(1), 'birch_log')\n"
+    "mc.fill(a.up(2), b.down(1), 'oak_planks')\nprint(mc.replace_blocks(a, b, '*_log', 'gold_block'))\nmc.replace_blocks(a, b, ['gold_block', 'oak_*'], 'glass')",
     "s = mc.position_ahead(3, up=2, right=1)\nprint(s.x, s.y, s.z, s.up().y, s.down(2).y, s.north(2).z, s.south().z, s.east(3).x, s.west().x, s.offset(x=1, y=2, z=3).z, s.offset(4).x)\nmc.turn_right()\nmc.walk_forward(2)\nfor spot in [s, s.up(2), s.east(), s.north(3), mc.offset(s, forward=2, up=1, right=-1), mc.position_ahead(1)]:\n    mc.create_block(spot, block='gold_block')\nmc.create_blocks(mc.sphere(mc.position_ahead(0), 1))",
     # Maths with spots: + - * and the minus sign, with three numbers or another spot.
     "s = mc.position_ahead(3, up=2, right=1)\nt = s + (1, 1, 1)\nu = (0, 2, 0) + s\nv = s - (1, 0, 2)\nw = (s - t) * 3\n"

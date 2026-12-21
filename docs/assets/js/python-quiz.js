@@ -520,7 +520,11 @@ if (game.missed[question.id]) {
       var tries = 0;
       timer.className = "pq-timer pq-timer--off";
       timer.textContent = "✍ No time limit. Take your time.";
-      stage.appendChild(element("p", "pq-task", question.task));
+      if (question.start) {
+        // A change to existing code, asked the way a teammate asks while you code together.
+        stage.appendChild(element("p", "pq-partner", "💬 Your coding partner says:"));
+      }
+      stage.appendChild(element("p", "pq-task" + (question.start ? " pq-task--partner" : ""), question.task));
       if (question.given) {
         // Code that is already there: shown, but not editable.
         stage.appendChild(element("p", "pq-given-label", "🔒 Already there. You cannot change it. Write your code below."));
@@ -529,13 +533,17 @@ if (game.missed[question.id]) {
         stage.appendChild(given);
       }
       var box = element("textarea", "pq-editor" + (question.given ? " pq-editor--joined" : ""));
-      box.rows = Math.max(3, question.answers[0].split("\n").length + 1);
+      box.rows = Math.max(3, question.answers[0].split("\n").length + 1, (question.start || "").split("\n").length + 1);
+      if (question.start) { box.value = question.start; }       // the code to change is already in the box
       box.spellcheck = false;
       box.setAttribute("autocapitalize", "off");
       box.setAttribute("autocomplete", "off");
       box.setAttribute("autocorrect", "off");
       box.setAttribute("aria-label", "Your code");
       box.placeholder = "Type your Python code here";
+      if (question.start) {
+        stage.appendChild(element("p", "pq-given-label", "✏️ Change this code right here in the box."));
+      }
       var wrap = element("div", "pq-editor-wrap");
       wrap.appendChild(box);
       if (window.RemoteCraftEditor && window.RemoteCraftEditor.colour) { window.RemoteCraftEditor.colour(box); }
@@ -549,6 +557,13 @@ if (game.missed[question.id]) {
       var alarmTimer = null;
       var check = button("✔ CHECK MY CODE", "pq-go pq-go--small", checkCode);
       stage.appendChild(check);
+      if (question.start) {
+        stage.appendChild(button("↺ Back to the code I started with", "pq-chip", function () {
+          if (box.readOnly) { return; }
+          window.RemoteCraftEditor.put(box, 0, box.value.length, question.start);
+          box.focus({ preventScroll: true });
+        }));
+      }
       var helped = false;
       var syntax = element("div", "pq-syntax");
       syntax.hidden = true;
@@ -632,7 +647,7 @@ if (game.missed[question.id]) {
       }
 
       box.addEventListener("input", function () {
-        if (alarm.classList.contains("pq-colon--on")) { hideAlarm(); note.textContent = ""; note.className = "pq-note"; }
+        if (alarm.classList.contains("pq-colon--on") || note.unchanged) { hideAlarm(); note.textContent = ""; note.className = "pq-note"; note.unchanged = false; }
       });
 
       function requeue() {
@@ -673,6 +688,13 @@ if (game.missed[question.id]) {
         if (!mine.length) {
           note.className = "pq-note pq-note--wrong";
           note.appendChild(element("span", "", "Type your code into the box first."));
+          box.focus({ preventScroll: true });
+          return;
+        }
+        if (question.start && sameCode(mine, tidy(question.start))) {
+          note.className = "pq-note pq-note--wrong";
+          note.appendChild(element("span", "", "The code is still the same as at the start. Change it the way the task says."));
+          note.unchanged = true;                    // goes away as soon as the code changes
           box.focus({ preventScroll: true });
           return;
         }

@@ -92,6 +92,7 @@ public final class RemoteCommandHandler {
             case "state" -> state();
             case "scan_blocks" -> scanBlocks(params);
             case "find_blocks" -> findBlocks(params);
+            case "block_ids" -> blockIds(params);
             case "nav_scan" -> navScan(params);
             case "block_at" -> blockAt(params);
             case "close_screen" -> closeScreen();
@@ -578,6 +579,35 @@ public final class RemoteCommandHandler {
     }
 
     /** Turn a name with {@code *} and {@code ?} into a pattern for whole IDs. */
+    /** Every block name that matches one of the given names, which may contain * as a wildcard. */
+    private JsonObject blockIds(JsonObject params) {
+        JsonArray ids = params.has("ids") ? params.getAsJsonArray("ids") : new JsonArray();
+        if (ids.isEmpty()) {
+            throw new IllegalArgumentException("give at least one block name");
+        }
+        List<Pattern> patterns = new ArrayList<>();
+        for (var element : ids) {
+            String id = element.getAsString().trim().toLowerCase(java.util.Locale.ROOT);
+            if (id.isEmpty()) {
+                throw new IllegalArgumentException("a block ID cannot be empty");
+            }
+            patterns.add(globPattern(id.contains(":") ? id : "minecraft:" + id));
+        }
+        List<String> names = new ArrayList<>();
+        for (var key : BuiltInRegistries.BLOCK.keySet()) {
+            String name = key.toString();
+            if (patterns.stream().anyMatch(pattern -> pattern.matcher(name).matches())) {
+                names.add(name);
+            }
+        }
+        names.sort(null);
+        JsonArray found = new JsonArray();
+        names.forEach(found::add);
+        JsonObject result = new JsonObject();
+        result.add("ids", found);
+        return result;
+    }
+
     private static Pattern globPattern(String glob) {
         StringBuilder regex = new StringBuilder();
         StringBuilder literal = new StringBuilder();

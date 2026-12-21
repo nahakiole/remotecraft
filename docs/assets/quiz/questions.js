@@ -11316,6 +11316,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Make a variable called logs with the value 5.",
      "given": "",
+     "start": "",
      "answers": [
       "logs = 5"
      ],
@@ -11325,6 +11326,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Make a variable called steps with the value 8.",
      "given": "",
+     "start": "",
      "answers": [
       "steps = 8"
      ],
@@ -11334,6 +11336,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Make a variable called apples with the value 3.",
      "given": "",
+     "start": "",
      "answers": [
       "apples = 3"
      ],
@@ -11352,6 +11355,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Print the text Hello.",
      "given": "",
+     "start": "",
      "answers": [
       "print(\"Hello\")"
      ],
@@ -11361,6 +11365,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Print the text Done.",
      "given": "",
+     "start": "",
      "answers": [
       "print(\"Done\")"
      ],
@@ -11370,6 +11375,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Print the text Ready.",
      "given": "",
+     "start": "",
      "answers": [
       "print(\"Ready\")"
      ],
@@ -11388,6 +11394,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Add 1 to the variable logs.",
      "given": "logs = 4",
+     "start": "",
      "answers": [
       "logs = logs + 1",
       "logs += 1",
@@ -11399,6 +11406,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Add 3 to the variable logs.",
      "given": "logs = 4",
+     "start": "",
      "answers": [
       "logs = logs + 3",
       "logs += 3",
@@ -11410,6 +11418,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Add 5 to the variable logs.",
      "given": "logs = 4",
+     "start": "",
      "answers": [
       "logs = logs + 5",
       "logs += 5",
@@ -11430,6 +11439,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Make your player walk 3 blocks forward.",
      "given": "",
+     "start": "",
      "answers": [
       "mc.walk_forward(3)"
      ],
@@ -11439,6 +11449,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Make your player walk 5 blocks forward.",
      "given": "",
+     "start": "",
      "answers": [
       "mc.walk_forward(5)"
      ],
@@ -11448,6 +11459,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Make your player walk 2 blocks forward.",
      "given": "",
+     "start": "",
      "answers": [
       "mc.walk_forward(2)"
      ],
@@ -11466,6 +11478,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Say Hello in the game chat.",
      "given": "",
+     "start": "",
      "answers": [
       "mc.chat(\"Hello\")"
      ],
@@ -11475,6 +11488,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Say Go in the game chat.",
      "given": "",
+     "start": "",
      "answers": [
       "mc.chat(\"Go\")"
      ],
@@ -11484,6 +11498,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Say Done in the game chat.",
      "given": "",
+     "start": "",
      "answers": [
       "mc.chat(\"Done\")"
      ],
@@ -11502,6 +11517,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Make a variable called name with the text Alex.",
      "given": "",
+     "start": "",
      "answers": [
       "name = \"Alex\""
      ],
@@ -11511,6 +11527,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Make a variable called name with the text Sam.",
      "given": "",
+     "start": "",
      "answers": [
       "name = \"Sam\""
      ],
@@ -11520,6 +11537,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Make a variable called name with the text Mia.",
      "given": "",
+     "start": "",
      "answers": [
       "name = \"Mia\""
      ],
@@ -11538,6 +11556,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Write a loop that repeats 4 times. Call the loop variable step. Inside the loop, make your player jump with mc.jump().",
      "given": "",
+     "start": "",
      "answers": [
       "for step in range(4):\n    mc.jump()",
       "for step in range(0, 4):\n    mc.jump()"
@@ -11548,6 +11567,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Write a loop that repeats 3 times. Call the loop variable step. Inside the loop, make your player jump with mc.jump().",
      "given": "",
+     "start": "",
      "answers": [
       "for step in range(3):\n    mc.jump()",
       "for step in range(0, 3):\n    mc.jump()"
@@ -11558,6 +11578,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Write a loop that repeats 6 times. Call the loop variable step. Inside the loop, make your player jump with mc.jump().",
      "given": "",
+     "start": "",
      "answers": [
       "for step in range(6):\n    mc.jump()",
       "for step in range(0, 6):\n    mc.jump()"
@@ -11577,6 +11598,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "If logs is bigger than 3, print the text enough.",
      "given": "logs = mc.count(\"oak_log\")",
+     "start": "",
      "answers": [
       "if logs > 3:\n    print(\"enough\")",
       "if 3 < logs:\n    print(\"enough\")"
@@ -11587,6 +11609,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "If logs is bigger than 5, print the text enough.",
      "given": "logs = mc.count(\"oak_log\")",
+     "start": "",
      "answers": [
       "if logs > 5:\n    print(\"enough\")",
       "if 5 < logs:\n    print(\"enough\")"
@@ -11597,6 +11620,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "If logs is bigger than 10, print the text enough.",
      "given": "logs = mc.count(\"oak_log\")",
+     "start": "",
      "answers": [
       "if logs > 10:\n    print(\"enough\")",
       "if 10 < logs:\n    print(\"enough\")"
@@ -11616,6 +11640,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Make a list called tools with the two texts axe and hoe.",
      "given": "",
+     "start": "",
      "answers": [
       "tools = [\"axe\", \"hoe\"]"
      ],
@@ -11625,6 +11650,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Make a list called tools with the two texts bow and sword.",
      "given": "",
+     "start": "",
      "answers": [
       "tools = [\"bow\", \"sword\"]"
      ],
@@ -11634,6 +11660,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Make a list called tools with the two texts torch and bread.",
      "given": "",
+     "start": "",
      "answers": [
       "tools = [\"torch\", \"bread\"]"
      ],
@@ -11652,6 +11679,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Print the first thing of the list tools.",
      "given": "tools = [\"axe\", \"pickaxe\", \"shovel\"]",
+     "start": "",
      "answers": [
       "print(tools[0])"
      ],
@@ -11661,6 +11689,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Print the second thing of the list tools.",
      "given": "tools = [\"axe\", \"pickaxe\", \"shovel\"]",
+     "start": "",
      "answers": [
       "print(tools[1])"
      ],
@@ -11670,6 +11699,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Print the third thing of the list tools.",
      "given": "tools = [\"axe\", \"pickaxe\", \"shovel\"]",
+     "start": "",
      "answers": [
       "print(tools[2])"
      ],
@@ -11688,6 +11718,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Walk a square. Repeat 4 times (loop variable side): walk forward 3 blocks, then turn right.",
      "given": "",
+     "start": "",
      "answers": [
       "for side in range(4):\n    mc.walk_forward(3)\n    mc.turn_right()",
       "for side in range(0, 4):\n    mc.walk_forward(3)\n    mc.turn_right()",
@@ -11699,6 +11730,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Walk a square. Repeat 4 times (loop variable side): walk forward 5 blocks, then turn right.",
      "given": "",
+     "start": "",
      "answers": [
       "for side in range(4):\n    mc.walk_forward(5)\n    mc.turn_right()",
       "for side in range(0, 4):\n    mc.walk_forward(5)\n    mc.turn_right()",
@@ -11710,6 +11742,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Walk a square. Repeat 4 times (loop variable side): walk forward 4 blocks, then turn right.",
      "given": "",
+     "start": "",
      "answers": [
       "for side in range(4):\n    mc.walk_forward(4)\n    mc.turn_right()",
       "for side in range(0, 4):\n    mc.walk_forward(4)\n    mc.turn_right()",
@@ -11730,6 +11763,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "As long as x is smaller than 10, add 1 to x.",
      "given": "x = 0",
+     "start": "",
      "answers": [
       "while x < 10:\n    x = x + 1",
       "while x < 10:\n    x += 1",
@@ -11743,6 +11777,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "As long as x is smaller than 5, add 1 to x.",
      "given": "x = 0",
+     "start": "",
      "answers": [
       "while x < 5:\n    x = x + 1",
       "while x < 5:\n    x += 1",
@@ -11756,6 +11791,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "As long as x is smaller than 20, add 1 to x.",
      "given": "x = 0",
+     "start": "",
      "answers": [
       "while x < 20:\n    x = x + 1",
       "while x < 20:\n    x += 1",
@@ -11778,6 +11814,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Write a function called double with one input called number. It gives back number times 2.",
      "given": "",
+     "start": "",
      "answers": [
       "def double(number):\n    return number * 2",
       "def double(number):\n    return 2 * number"
@@ -11788,6 +11825,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Write a function called triple with one input called number. It gives back number times 3.",
      "given": "",
+     "start": "",
      "answers": [
       "def triple(number):\n    return number * 3",
       "def triple(number):\n    return 3 * number"
@@ -11798,6 +11836,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Write a function called times_ten with one input called number. It gives back number times 10.",
      "given": "",
+     "start": "",
      "answers": [
       "def times_ten(number):\n    return number * 10",
       "def times_ten(number):\n    return 10 * number"
@@ -11817,6 +11856,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "If food is smaller than 6, call mc.eat(). Otherwise say Full in the game chat.",
      "given": "food = mc.food",
+     "start": "",
      "answers": [
       "if food < 6:\n    mc.eat()\nelse:\n    mc.chat(\"Full\")",
       "if 6 > food:\n    mc.eat()\nelse:\n    mc.chat(\"Full\")"
@@ -11827,6 +11867,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "If food is smaller than 10, call mc.eat(). Otherwise say Full in the game chat.",
      "given": "food = mc.food",
+     "start": "",
      "answers": [
       "if food < 10:\n    mc.eat()\nelse:\n    mc.chat(\"Full\")",
       "if 10 > food:\n    mc.eat()\nelse:\n    mc.chat(\"Full\")"
@@ -11837,6 +11878,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "If food is smaller than 4, call mc.eat(). Otherwise say Full in the game chat.",
      "given": "food = mc.food",
+     "start": "",
      "answers": [
       "if food < 4:\n    mc.eat()\nelse:\n    mc.chat(\"Full\")",
       "if 4 > food:\n    mc.eat()\nelse:\n    mc.chat(\"Full\")"
@@ -11856,6 +11898,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Count the oak_log items you carry and put the number in a variable called logs.",
      "given": "",
+     "start": "",
      "answers": [
       "logs = mc.count(\"oak_log\")"
      ],
@@ -11865,6 +11908,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Count the cobblestone items you carry and put the number in a variable called stones.",
      "given": "",
+     "start": "",
      "answers": [
       "stones = mc.count(\"cobblestone\")"
      ],
@@ -11874,6 +11918,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Count the bread items you carry and put the number in a variable called food.",
      "given": "",
+     "start": "",
      "answers": [
       "food = mc.count(\"bread\")"
      ],
@@ -11892,6 +11937,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Repeat 3 times (loop variable row). Inside, repeat 4 times (loop variable column). Inside both loops, call mc.jump().",
      "given": "",
+     "start": "",
      "answers": [
       "for row in range(3):\n    for column in range(4):\n        mc.jump()"
      ],
@@ -11901,6 +11947,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Repeat 2 times (loop variable row). Inside, repeat 5 times (loop variable column). Inside both loops, call mc.jump().",
      "given": "",
+     "start": "",
      "answers": [
       "for row in range(2):\n    for column in range(5):\n        mc.jump()"
      ],
@@ -11910,6 +11957,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Repeat 4 times (loop variable row). Inside, repeat 2 times (loop variable column). Inside both loops, call mc.jump().",
      "given": "",
+     "start": "",
      "answers": [
       "for row in range(4):\n    for column in range(2):\n        mc.jump()"
      ],
@@ -11928,6 +11976,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Turn your player a quarter turn to the left.",
      "given": "",
+     "start": "",
      "answers": [
       "mc.turn_left()",
       "mc.turn_left(90)"
@@ -11938,6 +11987,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Turn your player a quarter turn to the right.",
      "given": "",
+     "start": "",
      "answers": [
       "mc.turn_right()",
       "mc.turn_right(90)"
@@ -11957,6 +12007,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Make a variable called total that holds 4 plus 7. Let Python do the sum.",
      "given": "",
+     "start": "",
      "answers": [
       "total = 4 + 7",
       "total = 7 + 4"
@@ -11967,6 +12018,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Make a variable called total that holds 12 plus 5. Let Python do the sum.",
      "given": "",
+     "start": "",
      "answers": [
       "total = 12 + 5",
       "total = 5 + 12"
@@ -11977,6 +12029,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Make a variable called total that holds 8 plus 6. Let Python do the sum.",
      "given": "",
+     "start": "",
      "answers": [
       "total = 8 + 6",
       "total = 6 + 8"
@@ -11996,6 +12049,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Say Hi and then the name in the game chat. Give mc.chat two things with a comma between them.",
      "given": "name = \"Alex\"",
+     "start": "",
      "answers": [
       "mc.chat(\"Hi\", name)"
      ],
@@ -12005,6 +12059,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Say Hello and then the name in the game chat. Give mc.chat two things with a comma between them.",
      "given": "name = \"Alex\"",
+     "start": "",
      "answers": [
       "mc.chat(\"Hello\", name)"
      ],
@@ -12014,6 +12069,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Say Bye and then the name in the game chat. Give mc.chat two things with a comma between them.",
      "given": "name = \"Alex\"",
+     "start": "",
      "answers": [
       "mc.chat(\"Bye\", name)"
      ],
@@ -12032,6 +12088,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Write a loop over the list tools. Call the loop variable tool. Inside the loop, print tool.",
      "given": "tools = [\"axe\", \"hoe\", \"bow\"]",
+     "start": "",
      "answers": [
       "for tool in tools:\n    print(tool)"
      ],
@@ -12041,6 +12098,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Write a loop over the list blocks. Call the loop variable block. Inside the loop, print block.",
      "given": "blocks = [\"stone\", \"dirt\", \"sand\"]",
+     "start": "",
      "answers": [
       "for block in blocks:\n    print(block)"
      ],
@@ -12050,6 +12108,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Write a loop over the list animals. Call the loop variable animal. Inside the loop, print animal.",
      "given": "animals = [\"cow\", \"pig\", \"sheep\"]",
+     "start": "",
      "answers": [
       "for animal in animals:\n    print(animal)"
      ],
@@ -12068,6 +12127,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Place a stone block at the position spot, by hand.",
      "given": "spot = mc.position_ahead(2)",
+     "start": "",
      "answers": [
       "mc.place_block(spot, block=\"stone\")"
      ],
@@ -12077,6 +12137,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Place a oak_planks block at the position spot, by hand.",
      "given": "spot = mc.position_ahead(2)",
+     "start": "",
      "answers": [
       "mc.place_block(spot, block=\"oak_planks\")"
      ],
@@ -12086,6 +12147,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Place a cobblestone block at the position spot, by hand.",
      "given": "spot = mc.position_ahead(2)",
+     "start": "",
      "answers": [
       "mc.place_block(spot, block=\"cobblestone\")"
      ],
@@ -12104,6 +12166,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "If you have bread (ask with mc.has), eat it with mc.eat.",
      "given": "",
+     "start": "",
      "answers": [
       "if mc.has(\"bread\"):\n    mc.eat(\"bread\")"
      ],
@@ -12113,6 +12176,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "If you have apple (ask with mc.has), eat it with mc.eat.",
      "given": "",
+     "start": "",
      "answers": [
       "if mc.has(\"apple\"):\n    mc.eat(\"apple\")"
      ],
@@ -12122,6 +12186,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "If you have carrot (ask with mc.has), eat it with mc.eat.",
      "given": "",
+     "start": "",
      "answers": [
       "if mc.has(\"carrot\"):\n    mc.eat(\"carrot\")"
      ],
@@ -12140,6 +12205,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Write a function called square with one input called number. It gives back number times number.",
      "given": "",
+     "start": "",
      "answers": [
       "def square(number):\n    return number * number",
       "def square(number):\n    return number ** 2"
@@ -12159,6 +12225,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Write 3 lines:\n1. Make a variable called logs with the value 3.\n2. Add 2 to logs.\n3. Print logs.",
      "given": "",
+     "start": "",
      "answers": [
       "logs = 3\nlogs = logs + 2\nprint(logs)",
       "logs = 3\nlogs += 2\nprint(logs)"
@@ -12169,6 +12236,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Write 3 lines:\n1. Make a variable called logs with the value 10.\n2. Add 5 to logs.\n3. Print logs.",
      "given": "",
+     "start": "",
      "answers": [
       "logs = 10\nlogs = logs + 5\nprint(logs)",
       "logs = 10\nlogs += 5\nprint(logs)"
@@ -12179,6 +12247,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Write 3 lines:\n1. Make a variable called logs with the value 7.\n2. Add 1 to logs.\n3. Print logs.",
      "given": "",
+     "start": "",
      "answers": [
       "logs = 7\nlogs = logs + 1\nprint(logs)",
       "logs = 7\nlogs += 1\nprint(logs)"
@@ -12198,6 +12267,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Add up numbers. Write 3 lines:\n1. Make a variable called total with the value 0.\n2. A loop that repeats 5 times, with the loop variable i.\n3. Inside the loop: add i to total.",
      "given": "",
+     "start": "",
      "answers": [
       "total = 0\nfor i in range(5):\n    total = total + i",
       "total = 0\nfor i in range(5):\n    total += i"
@@ -12208,6 +12278,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Add up numbers. Write 3 lines:\n1. Make a variable called total with the value 0.\n2. A loop that repeats 10 times, with the loop variable i.\n3. Inside the loop: add i to total.",
      "given": "",
+     "start": "",
      "answers": [
       "total = 0\nfor i in range(10):\n    total = total + i",
       "total = 0\nfor i in range(10):\n    total += i"
@@ -12218,6 +12289,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Add up numbers. Write 3 lines:\n1. Make a variable called total with the value 0.\n2. A loop that repeats 4 times, with the loop variable i.\n3. Inside the loop: add i to total.",
      "given": "",
+     "start": "",
      "answers": [
       "total = 0\nfor i in range(4):\n    total = total + i",
       "total = 0\nfor i in range(4):\n    total += i"
@@ -12237,6 +12309,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Count the even numbers. Write 4 lines:\n1. Make a variable called count with the value 0.\n2. A loop that repeats 10 times, with the loop variable i.\n3. Inside the loop: if i % 2 == 0 ...\n4. ... add 1 to count.",
      "given": "",
+     "start": "",
      "answers": [
       "count = 0\nfor i in range(10):\n    if i % 2 == 0:\n        count = count + 1",
       "count = 0\nfor i in range(10):\n    if i % 2 == 0:\n        count += 1"
@@ -12247,6 +12320,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Count the even numbers. Write 4 lines:\n1. Make a variable called count with the value 0.\n2. A loop that repeats 6 times, with the loop variable i.\n3. Inside the loop: if i % 2 == 0 ...\n4. ... add 1 to count.",
      "given": "",
+     "start": "",
      "answers": [
       "count = 0\nfor i in range(6):\n    if i % 2 == 0:\n        count = count + 1",
       "count = 0\nfor i in range(6):\n    if i % 2 == 0:\n        count += 1"
@@ -12257,6 +12331,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Count the even numbers. Write 4 lines:\n1. Make a variable called count with the value 0.\n2. A loop that repeats 20 times, with the loop variable i.\n3. Inside the loop: if i % 2 == 0 ...\n4. ... add 1 to count.",
      "given": "",
+     "start": "",
      "answers": [
       "count = 0\nfor i in range(20):\n    if i % 2 == 0:\n        count = count + 1",
       "count = 0\nfor i in range(20):\n    if i % 2 == 0:\n        count += 1"
@@ -12276,6 +12351,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Build a tower. Write 3 lines:\n1. A loop that repeats 4 times, with the loop variable height.\n2. Inside the loop: make a variable called spot from mc.position_ahead(2, up=height).\n3. Inside the loop: place a cobblestone block at spot with mc.place_block.",
      "given": "",
+     "start": "",
      "answers": [
       "for height in range(4):\n    spot = mc.position_ahead(2, up=height)\n    mc.place_block(spot, block=\"cobblestone\")"
      ],
@@ -12285,6 +12361,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Build a tower. Write 3 lines:\n1. A loop that repeats 5 times, with the loop variable height.\n2. Inside the loop: make a variable called spot from mc.position_ahead(2, up=height).\n3. Inside the loop: place a stone block at spot with mc.place_block.",
      "given": "",
+     "start": "",
      "answers": [
       "for height in range(5):\n    spot = mc.position_ahead(2, up=height)\n    mc.place_block(spot, block=\"stone\")"
      ],
@@ -12294,6 +12371,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Build a tower. Write 3 lines:\n1. A loop that repeats 3 times, with the loop variable height.\n2. Inside the loop: make a variable called spot from mc.position_ahead(2, up=height).\n3. Inside the loop: place a oak_planks block at spot with mc.place_block.",
      "given": "",
+     "start": "",
      "answers": [
       "for height in range(3):\n    spot = mc.position_ahead(2, up=height)\n    mc.place_block(spot, block=\"oak_planks\")"
      ],
@@ -12312,6 +12390,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Chop wood until you have enough. Write 3 lines:\n1. As long as mc.count(\"oak_log\") is smaller than 5 ...\n2. ... make a variable called log from mc.nearest_block(\"oak_log\")\n3. ... and mine it with mc.mine_block(log).",
      "given": "",
+     "start": "",
      "answers": [
       "while mc.count(\"oak_log\") < 5:\n    log = mc.nearest_block(\"oak_log\")\n    mc.mine_block(log)"
      ],
@@ -12321,6 +12400,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Chop wood until you have enough. Write 3 lines:\n1. As long as mc.count(\"oak_log\") is smaller than 3 ...\n2. ... make a variable called log from mc.nearest_block(\"oak_log\")\n3. ... and mine it with mc.mine_block(log).",
      "given": "",
+     "start": "",
      "answers": [
       "while mc.count(\"oak_log\") < 3:\n    log = mc.nearest_block(\"oak_log\")\n    mc.mine_block(log)"
      ],
@@ -12330,6 +12410,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Chop wood until you have enough. Write 3 lines:\n1. As long as mc.count(\"oak_log\") is smaller than 8 ...\n2. ... make a variable called log from mc.nearest_block(\"oak_log\")\n3. ... and mine it with mc.mine_block(log).",
      "given": "",
+     "start": "",
      "answers": [
       "while mc.count(\"oak_log\") < 8:\n    log = mc.nearest_block(\"oak_log\")\n    mc.mine_block(log)"
      ],
@@ -12348,6 +12429,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Write a function and use it. 5 lines:\n1. A function called walk_square with one input called size.\n2. Inside: a loop that repeats 4 times, with the loop variable side.\n3. Inside the loop: walk forward size blocks.\n4. Inside the loop: turn right.\n5. Not moved in at all: call walk_square(3).",
      "given": "",
+     "start": "",
      "answers": [
       "def walk_square(size):\n    for side in range(4):\n        mc.walk_forward(size)\n        mc.turn_right()\nwalk_square(3)"
      ],
@@ -12357,6 +12439,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Write a function and use it. 5 lines:\n1. A function called walk_square with one input called size.\n2. Inside: a loop that repeats 4 times, with the loop variable side.\n3. Inside the loop: walk forward size blocks.\n4. Inside the loop: turn right.\n5. Not moved in at all: call walk_square(5).",
      "given": "",
+     "start": "",
      "answers": [
       "def walk_square(size):\n    for side in range(4):\n        mc.walk_forward(size)\n        mc.turn_right()\nwalk_square(5)"
      ],
@@ -12366,6 +12449,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Write a function and use it. 5 lines:\n1. A function called walk_square with one input called size.\n2. Inside: a loop that repeats 4 times, with the loop variable side.\n3. Inside the loop: walk forward size blocks.\n4. Inside the loop: turn right.\n5. Not moved in at all: call walk_square(4).",
      "given": "",
+     "start": "",
      "answers": [
       "def walk_square(size):\n    for side in range(4):\n        mc.walk_forward(size)\n        mc.turn_right()\nwalk_square(4)"
      ],
@@ -12384,6 +12468,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Day or night? Write 4 lines:\n1. If mc.is_day ...\n2. ... say Good morning in the game chat.\n3. Otherwise ...\n4. ... say Good night in the game chat.",
      "given": "",
+     "start": "",
      "answers": [
       "if mc.is_day:\n    mc.chat(\"Good morning\")\nelse:\n    mc.chat(\"Good night\")",
       "if mc.is_day == True:\n    mc.chat(\"Good morning\")\nelse:\n    mc.chat(\"Good night\")"
@@ -12394,6 +12479,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Day or night? Write 4 lines:\n1. If mc.is_day ...\n2. ... say Day in the game chat.\n3. Otherwise ...\n4. ... say Night in the game chat.",
      "given": "",
+     "start": "",
      "answers": [
       "if mc.is_day:\n    mc.chat(\"Day\")\nelse:\n    mc.chat(\"Night\")",
       "if mc.is_day == True:\n    mc.chat(\"Day\")\nelse:\n    mc.chat(\"Night\")"
@@ -12404,6 +12490,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Day or night? Write 4 lines:\n1. If mc.is_day ...\n2. ... say Sun in the game chat.\n3. Otherwise ...\n4. ... say Moon in the game chat.",
      "given": "",
+     "start": "",
      "answers": [
       "if mc.is_day:\n    mc.chat(\"Sun\")\nelse:\n    mc.chat(\"Moon\")",
       "if mc.is_day == True:\n    mc.chat(\"Sun\")\nelse:\n    mc.chat(\"Moon\")"
@@ -12423,6 +12510,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Write 4 lines:\n1. Make a list called blocks with the two texts stone and dirt.\n2. A loop over blocks, with the loop variable block.\n3. Inside the loop: say block in the game chat.\n4. After the loop, not inside it: print the text done.",
      "given": "",
+     "start": "",
      "answers": [
       "blocks = [\"stone\", \"dirt\"]\nfor block in blocks:\n    mc.chat(block)\nprint(\"done\")"
      ],
@@ -12432,6 +12520,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Write 4 lines:\n1. Make a list called blocks with the two texts sand and glass.\n2. A loop over blocks, with the loop variable block.\n3. Inside the loop: say block in the game chat.\n4. After the loop, not inside it: print the text done.",
      "given": "",
+     "start": "",
      "answers": [
       "blocks = [\"sand\", \"glass\"]\nfor block in blocks:\n    mc.chat(block)\nprint(\"done\")"
      ],
@@ -12441,6 +12530,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Write 4 lines:\n1. Make a list called blocks with the two texts oak_log and torch.\n2. A loop over blocks, with the loop variable block.\n3. Inside the loop: say block in the game chat.\n4. After the loop, not inside it: print the text done.",
      "given": "",
+     "start": "",
      "answers": [
       "blocks = [\"oak_log\", \"torch\"]\nfor block in blocks:\n    mc.chat(block)\nprint(\"done\")"
      ],
@@ -12459,6 +12549,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Build a wall. Write 4 lines:\n1. A loop that repeats 3 times, with the loop variable row.\n2. Inside: a loop that repeats 5 times, with the loop variable column.\n3. Inside both loops: make a variable called spot from mc.position_ahead(3, up=row, right=column).\n4. Inside both loops: place a stone block at spot with mc.place_block.",
      "given": "",
+     "start": "",
      "answers": [
       "for row in range(3):\n    for column in range(5):\n        spot = mc.position_ahead(3, up=row, right=column)\n        mc.place_block(spot, block=\"stone\")"
      ],
@@ -12468,6 +12559,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Build a wall. Write 4 lines:\n1. A loop that repeats 2 times, with the loop variable row.\n2. Inside: a loop that repeats 4 times, with the loop variable column.\n3. Inside both loops: make a variable called spot from mc.position_ahead(3, up=row, right=column).\n4. Inside both loops: place a stone block at spot with mc.place_block.",
      "given": "",
+     "start": "",
      "answers": [
       "for row in range(2):\n    for column in range(4):\n        spot = mc.position_ahead(3, up=row, right=column)\n        mc.place_block(spot, block=\"stone\")"
      ],
@@ -12477,6 +12569,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Build a wall. Write 4 lines:\n1. A loop that repeats 4 times, with the loop variable row.\n2. Inside: a loop that repeats 3 times, with the loop variable column.\n3. Inside both loops: make a variable called spot from mc.position_ahead(3, up=row, right=column).\n4. Inside both loops: place a stone block at spot with mc.place_block.",
      "given": "",
+     "start": "",
      "answers": [
       "for row in range(4):\n    for column in range(3):\n        spot = mc.position_ahead(3, up=row, right=column)\n        mc.place_block(spot, block=\"stone\")"
      ],
@@ -12495,6 +12588,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Ask and walk. Write 3 lines:\n1. Ask How many? in the chat with mc.ask and keep the reply in a variable called answer.\n2. Turn answer into a number with int and keep it in a variable called number.\n3. Walk forward number blocks.",
      "given": "",
+     "start": "",
      "answers": [
       "answer = mc.ask(\"How many?\")\nnumber = int(answer)\nmc.walk_forward(number)"
      ],
@@ -12504,6 +12598,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Ask and walk. Write 3 lines:\n1. Ask How far? in the chat with mc.ask and keep the reply in a variable called answer.\n2. Turn answer into a number with int and keep it in a variable called number.\n3. Walk forward number blocks.",
      "given": "",
+     "start": "",
      "answers": [
       "answer = mc.ask(\"How far?\")\nnumber = int(answer)\nmc.walk_forward(number)"
      ],
@@ -12513,6 +12608,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Ask and walk. Write 3 lines:\n1. Ask Steps? in the chat with mc.ask and keep the reply in a variable called answer.\n2. Turn answer into a number with int and keep it in a variable called number.\n3. Walk forward number blocks.",
      "given": "",
+     "start": "",
      "answers": [
       "answer = mc.ask(\"Steps?\")\nnumber = int(answer)\nmc.walk_forward(number)"
      ],
@@ -12531,6 +12627,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Make your player turn right.",
      "given": "",
+     "start": "",
      "answers": [
       "mc.turn_right()",
       "mc.turn_right(90)"
@@ -12550,6 +12647,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Take 2 away from the variable logs.",
      "given": "logs = 10",
+     "start": "",
      "answers": [
       "logs = logs - 2",
       "logs -= 2"
@@ -12560,6 +12658,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Take 4 away from the variable logs.",
      "given": "logs = 10",
+     "start": "",
      "answers": [
       "logs = logs - 4",
       "logs -= 4"
@@ -12570,6 +12669,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Take 7 away from the variable logs.",
      "given": "logs = 10",
+     "start": "",
      "answers": [
       "logs = logs - 7",
       "logs -= 7"
@@ -12589,6 +12689,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Make a list called tools with the two texts axe and hoe.",
      "given": "",
+     "start": "",
      "answers": [
       "tools = [\"axe\", \"hoe\"]"
      ],
@@ -12598,6 +12699,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Make a list called tools with the two texts bow and rod.",
      "given": "",
+     "start": "",
      "answers": [
       "tools = [\"bow\", \"rod\"]"
      ],
@@ -12607,6 +12709,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Make a list called tools with the two texts map and bed.",
      "given": "",
+     "start": "",
      "answers": [
       "tools = [\"map\", \"bed\"]"
      ],
@@ -12625,6 +12728,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Write a loop that repeats 4 times. Call the loop variable side. Inside the loop, walk forward 3 blocks and then turn right.",
      "given": "",
+     "start": "",
      "answers": [
       "for side in range(4):\n    mc.walk_forward(3)\n    mc.turn_right()",
       "for side in range(0, 4):\n    mc.walk_forward(3)\n    mc.turn_right()"
@@ -12635,6 +12739,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Write a loop that repeats 4 times. Call the loop variable side. Inside the loop, walk forward 5 blocks and then turn right.",
      "given": "",
+     "start": "",
      "answers": [
       "for side in range(4):\n    mc.walk_forward(5)\n    mc.turn_right()",
       "for side in range(0, 4):\n    mc.walk_forward(5)\n    mc.turn_right()"
@@ -12645,6 +12750,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "Write a loop that repeats 2 times. Call the loop variable side. Inside the loop, walk forward 6 blocks and then turn right.",
      "given": "",
+     "start": "",
      "answers": [
       "for side in range(2):\n    mc.walk_forward(6)\n    mc.turn_right()",
       "for side in range(0, 2):\n    mc.walk_forward(6)\n    mc.turn_right()"
@@ -12664,6 +12770,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "If x is equal to 7, print the text yes. Otherwise print the text no.",
      "given": "x = 7",
+     "start": "",
      "answers": [
       "if x == 7:\n    print(\"yes\")\nelse:\n    print(\"no\")"
      ],
@@ -12673,6 +12780,7 @@ window.PYTHON_QUIZ = {
     {
      "task": "If x is equal to 5, print the text yes. Otherwise print the text no.",
      "given": "x = 7",
+     "start": "",
      "answers": [
       "if x == 5:\n    print(\"yes\")\nelse:\n    print(\"no\")"
      ],
@@ -12682,11 +12790,549 @@ window.PYTHON_QUIZ = {
     {
      "task": "If x is equal to 9, print the text yes. Otherwise print the text no.",
      "given": "x = 7",
+     "start": "",
      "answers": [
       "if x == 9:\n    print(\"yes\")\nelse:\n    print(\"no\")"
      ],
      "why": "Comparing needs two equal signs: ==. else has no test, only a colon.",
      "hint": "Four lines: if x == ...: then a print with 4 spaces, then else: and another print with 4 spaces."
+    }
+   ]
+  },
+  {
+   "id": "write-39",
+   "topic": "write",
+   "kind": "write",
+   "level": 1,
+   "ask": "Write the code",
+   "versions": [
+    {
+     "task": "Inside the loop, after mc.walk_forward(3), add a line that turns right.",
+     "given": "",
+     "start": "for side in range(4):\n    mc.walk_forward(3)",
+     "answers": [
+      "for side in range(4):\n    mc.walk_forward(3)\n    mc.turn_right()"
+     ],
+     "why": "The new line is moved in like the walk, so it is inside the loop and runs 4 times.",
+     "hint": "Go to the end of line 2, press Enter, and type mc.turn_right() with the same 4 spaces in front."
+    },
+    {
+     "task": "Inside the loop, after mc.walk_forward(5), add a line that turns right.",
+     "given": "",
+     "start": "for side in range(4):\n    mc.walk_forward(5)",
+     "answers": [
+      "for side in range(4):\n    mc.walk_forward(5)\n    mc.turn_right()"
+     ],
+     "why": "The new line is moved in like the walk, so it is inside the loop and runs 4 times.",
+     "hint": "Go to the end of line 2, press Enter, and type mc.turn_right() with the same 4 spaces in front."
+    },
+    {
+     "task": "Inside the loop, after mc.walk_forward(2), add a line that turns right.",
+     "given": "",
+     "start": "for side in range(4):\n    mc.walk_forward(2)",
+     "answers": [
+      "for side in range(4):\n    mc.walk_forward(2)\n    mc.turn_right()"
+     ],
+     "why": "The new line is moved in like the walk, so it is inside the loop and runs 4 times.",
+     "hint": "Go to the end of line 2, press Enter, and type mc.turn_right() with the same 4 spaces in front."
+    }
+   ]
+  },
+  {
+   "id": "write-40",
+   "topic": "write",
+   "kind": "write",
+   "level": 1,
+   "ask": "Write the code",
+   "versions": [
+    {
+     "task": "The print line was only there to test. Take it out.",
+     "given": "",
+     "start": "logs = mc.count(\"oak_log\")\nprint(logs)\nif logs >= 4:\n    mc.craft(\"oak_planks\", 4)",
+     "answers": [
+      "logs = mc.count(\"oak_log\")\nif logs >= 4:\n    mc.craft(\"oak_planks\", 4)"
+     ],
+     "why": "Lines that only test something can go once the program works.",
+     "hint": "Select the whole print line and delete it. The other lines stay as they are."
+    }
+   ]
+  },
+  {
+   "id": "write-41",
+   "topic": "write",
+   "kind": "write",
+   "level": 2,
+   "ask": "Write the code",
+   "versions": [
+    {
+     "task": "n is not a good name. Rename it to total, everywhere in the program.",
+     "given": "",
+     "start": "n = 0\nfor i in range(5):\n    n = n + i\nprint(n)",
+     "answers": [
+      "total = 0\nfor i in range(5):\n    total = total + i\nprint(total)",
+      "total = 0\nfor i in range(5):\n    total += i\nprint(total)"
+     ],
+     "why": "A name has to be the same everywhere. If one n is left, Python does not know it any more.",
+     "hint": "n is in 4 places: line 1, twice in line 3, and line 4."
+    },
+    {
+     "task": "n is not a good name. Rename it to blocks, everywhere in the program.",
+     "given": "",
+     "start": "n = 0\nfor i in range(5):\n    n = n + i\nprint(n)",
+     "answers": [
+      "blocks = 0\nfor i in range(5):\n    blocks = blocks + i\nprint(blocks)",
+      "blocks = 0\nfor i in range(5):\n    blocks += i\nprint(blocks)"
+     ],
+     "why": "A name has to be the same everywhere. If one n is left, Python does not know it any more.",
+     "hint": "n is in 4 places: line 1, twice in line 3, and line 4."
+    },
+    {
+     "task": "n is not a good name. Rename it to score, everywhere in the program.",
+     "given": "",
+     "start": "n = 0\nfor i in range(5):\n    n = n + i\nprint(n)",
+     "answers": [
+      "score = 0\nfor i in range(5):\n    score = score + i\nprint(score)",
+      "score = 0\nfor i in range(5):\n    score += i\nprint(score)"
+     ],
+     "why": "A name has to be the same everywhere. If one n is left, Python does not know it any more.",
+     "hint": "n is in 4 places: line 1, twice in line 3, and line 4."
+    }
+   ]
+  },
+  {
+   "id": "write-42",
+   "topic": "write",
+   "kind": "write",
+   "level": 2,
+   "ask": "Write the code",
+   "versions": [
+    {
+     "task": "It prints in each of the 5 rounds. Move the print out of the loop, so it prints only once, at the end.",
+     "given": "",
+     "start": "total = 0\nfor i in range(5):\n    total = total + i\n    print(total)",
+     "answers": [
+      "total = 0\nfor i in range(5):\n    total = total + i\nprint(total)",
+      "total = 0\nfor i in range(5):\n    total += i\nprint(total)"
+     ],
+     "why": "Without spaces in front, print is no longer inside the loop. It runs once, after the loop.",
+     "hint": "Take away the 4 spaces in front of print."
+    },
+    {
+     "task": "It prints in each of the 10 rounds. Move the print out of the loop, so it prints only once, at the end.",
+     "given": "",
+     "start": "total = 0\nfor i in range(10):\n    total = total + i\n    print(total)",
+     "answers": [
+      "total = 0\nfor i in range(10):\n    total = total + i\nprint(total)",
+      "total = 0\nfor i in range(10):\n    total += i\nprint(total)"
+     ],
+     "why": "Without spaces in front, print is no longer inside the loop. It runs once, after the loop.",
+     "hint": "Take away the 4 spaces in front of print."
+    },
+    {
+     "task": "It prints in each of the 4 rounds. Move the print out of the loop, so it prints only once, at the end.",
+     "given": "",
+     "start": "total = 0\nfor i in range(4):\n    total = total + i\n    print(total)",
+     "answers": [
+      "total = 0\nfor i in range(4):\n    total = total + i\nprint(total)",
+      "total = 0\nfor i in range(4):\n    total += i\nprint(total)"
+     ],
+     "why": "Without spaces in front, print is no longer inside the loop. It runs once, after the loop.",
+     "hint": "Take away the 4 spaces in front of print."
+    }
+   ]
+  },
+  {
+   "id": "write-43",
+   "topic": "write",
+   "kind": "write",
+   "level": 2,
+   "ask": "Write the code",
+   "versions": [
+    {
+     "task": "Put these two lines into a loop that repeats 4 times. Call the loop variable side.",
+     "given": "",
+     "start": "mc.walk_forward(3)\nmc.turn_right()",
+     "answers": [
+      "for side in range(4):\n    mc.walk_forward(3)\n    mc.turn_right()"
+     ],
+     "why": "The for line comes first. The two lines move in by 4 spaces, so they are inside the loop.",
+     "hint": "Add a new first line: for side in range(4): Then put 4 spaces in front of the other two lines."
+    },
+    {
+     "task": "Put these two lines into a loop that repeats 3 times. Call the loop variable side.",
+     "given": "",
+     "start": "mc.walk_forward(3)\nmc.turn_right()",
+     "answers": [
+      "for side in range(3):\n    mc.walk_forward(3)\n    mc.turn_right()"
+     ],
+     "why": "The for line comes first. The two lines move in by 4 spaces, so they are inside the loop.",
+     "hint": "Add a new first line: for side in range(3): Then put 4 spaces in front of the other two lines."
+    },
+    {
+     "task": "Put these two lines into a loop that repeats 6 times. Call the loop variable side.",
+     "given": "",
+     "start": "mc.walk_forward(3)\nmc.turn_right()",
+     "answers": [
+      "for side in range(6):\n    mc.walk_forward(3)\n    mc.turn_right()"
+     ],
+     "why": "The for line comes first. The two lines move in by 4 spaces, so they are inside the loop.",
+     "hint": "Add a new first line: for side in range(6): Then put 4 spaces in front of the other two lines."
+    }
+   ]
+  },
+  {
+   "id": "write-44",
+   "topic": "write",
+   "kind": "write",
+   "level": 1,
+   "ask": "Write the code",
+   "versions": [
+    {
+     "task": "mc.position_ahead(3) is written twice. Put it into a variable called spot on a new first line, and use spot in both lines.",
+     "given": "",
+     "start": "mc.create_block(mc.position_ahead(3), block=\"stone\")\nmc.create_block(mc.position_ahead(3).up(1), block=\"glass\")",
+     "answers": [
+      "spot = mc.position_ahead(3)\nmc.create_block(spot, block=\"stone\")\nmc.create_block(spot.up(1), block=\"glass\")"
+     ],
+     "why": "Now the spot is worked out once. To build somewhere else, you only change one number.",
+     "hint": "Line 1: spot = mc.position_ahead(3) Then write spot where mc.position_ahead(3) was."
+    },
+    {
+     "task": "mc.position_ahead(4) is written twice. Put it into a variable called spot on a new first line, and use spot in both lines.",
+     "given": "",
+     "start": "mc.create_block(mc.position_ahead(4), block=\"stone\")\nmc.create_block(mc.position_ahead(4).up(1), block=\"glass\")",
+     "answers": [
+      "spot = mc.position_ahead(4)\nmc.create_block(spot, block=\"stone\")\nmc.create_block(spot.up(1), block=\"glass\")"
+     ],
+     "why": "Now the spot is worked out once. To build somewhere else, you only change one number.",
+     "hint": "Line 1: spot = mc.position_ahead(4) Then write spot where mc.position_ahead(4) was."
+    },
+    {
+     "task": "mc.position_ahead(2) is written twice. Put it into a variable called spot on a new first line, and use spot in both lines.",
+     "given": "",
+     "start": "mc.create_block(mc.position_ahead(2), block=\"stone\")\nmc.create_block(mc.position_ahead(2).up(1), block=\"glass\")",
+     "answers": [
+      "spot = mc.position_ahead(2)\nmc.create_block(spot, block=\"stone\")\nmc.create_block(spot.up(1), block=\"glass\")"
+     ],
+     "why": "Now the spot is worked out once. To build somewhere else, you only change one number.",
+     "hint": "Line 1: spot = mc.position_ahead(2) Then write spot where mc.position_ahead(2) was."
+    }
+   ]
+  },
+  {
+   "id": "write-45",
+   "topic": "write",
+   "kind": "write",
+   "level": 2,
+   "ask": "Write the code",
+   "versions": [
+    {
+     "task": "Step 0 is the spot where the player stands. Make the loop start at 1 instead, and still stop before 5.",
+     "given": "",
+     "start": "for step in range(5):\n    mc.create_block(mc.position_ahead(step), block=\"stone\")",
+     "answers": [
+      "for step in range(1, 5):\n    mc.create_block(mc.position_ahead(step), block=\"stone\")"
+     ],
+     "why": "range with two numbers starts at the first one and stops before the second one.",
+     "hint": "Change range(5) to range(1, 5)."
+    },
+    {
+     "task": "Step 0 is the spot where the player stands. Make the loop start at 2 instead, and still stop before 5.",
+     "given": "",
+     "start": "for step in range(5):\n    mc.create_block(mc.position_ahead(step), block=\"stone\")",
+     "answers": [
+      "for step in range(2, 5):\n    mc.create_block(mc.position_ahead(step), block=\"stone\")"
+     ],
+     "why": "range with two numbers starts at the first one and stops before the second one.",
+     "hint": "Change range(5) to range(2, 5)."
+    }
+   ]
+  },
+  {
+   "id": "write-46",
+   "topic": "write",
+   "kind": "write",
+   "level": 2,
+   "ask": "Write the code",
+   "versions": [
+    {
+     "task": "Add an else: when there are not enough logs, say Chop more in the game chat.",
+     "given": "",
+     "start": "logs = mc.count(\"oak_log\")\nif logs > 3:\n    mc.chat(\"enough\")",
+     "answers": [
+      "logs = mc.count(\"oak_log\")\nif logs > 3:\n    mc.chat(\"enough\")\nelse:\n    mc.chat(\"Chop more\")"
+     ],
+     "why": "else: stands at the same level as if, with its own colon. Its line is moved in by 4 spaces.",
+     "hint": "Two new lines at the end: else: with no spaces in front, then mc.chat(\"Chop more\") with 4 spaces."
+    },
+    {
+     "task": "Add an else: when there are not enough logs, say Not yet in the game chat.",
+     "given": "",
+     "start": "logs = mc.count(\"oak_log\")\nif logs > 3:\n    mc.chat(\"enough\")",
+     "answers": [
+      "logs = mc.count(\"oak_log\")\nif logs > 3:\n    mc.chat(\"enough\")\nelse:\n    mc.chat(\"Not yet\")"
+     ],
+     "why": "else: stands at the same level as if, with its own colon. Its line is moved in by 4 spaces.",
+     "hint": "Two new lines at the end: else: with no spaces in front, then mc.chat(\"Not yet\") with 4 spaces."
+    },
+    {
+     "task": "Add an else: when there are not enough logs, say More wood in the game chat.",
+     "given": "",
+     "start": "logs = mc.count(\"oak_log\")\nif logs > 3:\n    mc.chat(\"enough\")",
+     "answers": [
+      "logs = mc.count(\"oak_log\")\nif logs > 3:\n    mc.chat(\"enough\")\nelse:\n    mc.chat(\"More wood\")"
+     ],
+     "why": "else: stands at the same level as if, with its own colon. Its line is moved in by 4 spaces.",
+     "hint": "Two new lines at the end: else: with no spaces in front, then mc.chat(\"More wood\") with 4 spaces."
+    }
+   ]
+  },
+  {
+   "id": "write-47",
+   "topic": "write",
+   "kind": "write",
+   "level": 2,
+   "ask": "Write the code",
+   "versions": [
+    {
+     "task": "Make these two lines a function called hop with no inputs. After the function, call it twice.",
+     "given": "",
+     "start": "mc.walk_forward(2)\nmc.jump()",
+     "answers": [
+      "def hop():\n    mc.walk_forward(2)\n    mc.jump()\nhop()\nhop()"
+     ],
+     "why": "def only makes the command. The two calls at the end, with no spaces in front, really run it.",
+     "hint": "Line 1: def hop(): Then the two lines with 4 spaces. Then hop() twice, with no spaces."
+    },
+    {
+     "task": "Make these two lines a function called leap with no inputs. After the function, call it twice.",
+     "given": "",
+     "start": "mc.walk_forward(2)\nmc.jump()",
+     "answers": [
+      "def leap():\n    mc.walk_forward(2)\n    mc.jump()\nleap()\nleap()"
+     ],
+     "why": "def only makes the command. The two calls at the end, with no spaces in front, really run it.",
+     "hint": "Line 1: def leap(): Then the two lines with 4 spaces. Then leap() twice, with no spaces."
+    },
+    {
+     "task": "Make these two lines a function called bounce with no inputs. After the function, call it twice.",
+     "given": "",
+     "start": "mc.walk_forward(2)\nmc.jump()",
+     "answers": [
+      "def bounce():\n    mc.walk_forward(2)\n    mc.jump()\nbounce()\nbounce()"
+     ],
+     "why": "def only makes the command. The two calls at the end, with no spaces in front, really run it.",
+     "hint": "Line 1: def bounce(): Then the two lines with 4 spaces. Then bounce() twice, with no spaces."
+    }
+   ]
+  },
+  {
+   "id": "write-48",
+   "topic": "write",
+   "kind": "write",
+   "level": 3,
+   "ask": "Write the code",
+   "versions": [
+    {
+     "task": "Add an input called name to say_hi. Say Hi and then the name with mc.chat(\"Hi\", name). Call it with the name Alex.",
+     "given": "",
+     "start": "def say_hi():\n    mc.chat(\"Hi\")\n\nsay_hi()",
+     "answers": [
+      "def say_hi(name):\n    mc.chat(\"Hi\", name)\n\nsay_hi(\"Alex\")",
+      "def say_hi(name):\n    mc.chat(\"Hi\", name)\n\nsay_hi(name=\"Alex\")"
+     ],
+     "why": "The input goes in the brackets of def. The call gives it a value, here the text Alex.",
+     "hint": "Three changes: def say_hi(name): then mc.chat(\"Hi\", name) then say_hi(\"Alex\")."
+    },
+    {
+     "task": "Add an input called name to say_hi. Say Hi and then the name with mc.chat(\"Hi\", name). Call it with the name Sam.",
+     "given": "",
+     "start": "def say_hi():\n    mc.chat(\"Hi\")\n\nsay_hi()",
+     "answers": [
+      "def say_hi(name):\n    mc.chat(\"Hi\", name)\n\nsay_hi(\"Sam\")",
+      "def say_hi(name):\n    mc.chat(\"Hi\", name)\n\nsay_hi(name=\"Sam\")"
+     ],
+     "why": "The input goes in the brackets of def. The call gives it a value, here the text Sam.",
+     "hint": "Three changes: def say_hi(name): then mc.chat(\"Hi\", name) then say_hi(\"Sam\")."
+    },
+    {
+     "task": "Add an input called name to say_hi. Say Hi and then the name with mc.chat(\"Hi\", name). Call it with the name Mia.",
+     "given": "",
+     "start": "def say_hi():\n    mc.chat(\"Hi\")\n\nsay_hi()",
+     "answers": [
+      "def say_hi(name):\n    mc.chat(\"Hi\", name)\n\nsay_hi(\"Mia\")",
+      "def say_hi(name):\n    mc.chat(\"Hi\", name)\n\nsay_hi(name=\"Mia\")"
+     ],
+     "why": "The input goes in the brackets of def. The call gives it a value, here the text Mia.",
+     "hint": "Three changes: def say_hi(name): then mc.chat(\"Hi\", name) then say_hi(\"Mia\")."
+    }
+   ]
+  },
+  {
+   "id": "write-49",
+   "topic": "write",
+   "kind": "write",
+   "level": 3,
+   "ask": "Write the code",
+   "versions": [
+    {
+     "task": "Add an input called block in front of height, so it is the first input. Use it instead of \"stone\". Then change the call so it builds a glass tower, still 5 high.",
+     "given": "",
+     "start": "def tower(height):\n    for level in range(height):\n        mc.create_block(mc.position_ahead(2, up=level), block=\"stone\")\n\ntower(5)",
+     "answers": [
+      "def tower(block, height):\n    for level in range(height):\n        mc.create_block(mc.position_ahead(2, up=level), block=block)\n\ntower(\"glass\", 5)",
+      "def tower(block, height):\n    for level in range(height):\n        mc.create_block(mc.position_ahead(2, up=level), block=block)\n\ntower(\"glass\", height=5)",
+      "def tower(block, height):\n    for level in range(height):\n        mc.create_block(mc.position_ahead(2, up=level), block=block)\n\ntower(block=\"glass\", height=5)"
+     ],
+     "why": "The first input of def gets the first value of the call. block=block means: the block called block is the value of the input block.",
+     "hint": "def tower(block, height): then block=block instead of block=\"stone\", then tower(\"glass\", 5)."
+    },
+    {
+     "task": "Add an input called block in front of height, so it is the first input. Use it instead of \"stone\". Then change the call so it builds a gold_block tower, still 5 high.",
+     "given": "",
+     "start": "def tower(height):\n    for level in range(height):\n        mc.create_block(mc.position_ahead(2, up=level), block=\"stone\")\n\ntower(5)",
+     "answers": [
+      "def tower(block, height):\n    for level in range(height):\n        mc.create_block(mc.position_ahead(2, up=level), block=block)\n\ntower(\"gold_block\", 5)",
+      "def tower(block, height):\n    for level in range(height):\n        mc.create_block(mc.position_ahead(2, up=level), block=block)\n\ntower(\"gold_block\", height=5)",
+      "def tower(block, height):\n    for level in range(height):\n        mc.create_block(mc.position_ahead(2, up=level), block=block)\n\ntower(block=\"gold_block\", height=5)"
+     ],
+     "why": "The first input of def gets the first value of the call. block=block means: the block called block is the value of the input block.",
+     "hint": "def tower(block, height): then block=block instead of block=\"stone\", then tower(\"gold_block\", 5)."
+    },
+    {
+     "task": "Add an input called block in front of height, so it is the first input. Use it instead of \"stone\". Then change the call so it builds a bricks tower, still 5 high.",
+     "given": "",
+     "start": "def tower(height):\n    for level in range(height):\n        mc.create_block(mc.position_ahead(2, up=level), block=\"stone\")\n\ntower(5)",
+     "answers": [
+      "def tower(block, height):\n    for level in range(height):\n        mc.create_block(mc.position_ahead(2, up=level), block=block)\n\ntower(\"bricks\", 5)",
+      "def tower(block, height):\n    for level in range(height):\n        mc.create_block(mc.position_ahead(2, up=level), block=block)\n\ntower(\"bricks\", height=5)",
+      "def tower(block, height):\n    for level in range(height):\n        mc.create_block(mc.position_ahead(2, up=level), block=block)\n\ntower(block=\"bricks\", height=5)"
+     ],
+     "why": "The first input of def gets the first value of the call. block=block means: the block called block is the value of the input block.",
+     "hint": "def tower(block, height): then block=block instead of block=\"stone\", then tower(\"bricks\", 5)."
+    }
+   ]
+  },
+  {
+   "id": "write-50",
+   "topic": "write",
+   "kind": "write",
+   "level": 3,
+   "ask": "Write the code",
+   "versions": [
+    {
+     "task": "Most walls are 3 high. Give height the default value 3, so the call can leave it out. Then change the call to wall(5).",
+     "given": "",
+     "start": "def wall(width, height):\n    for row in range(height):\n        for column in range(width):\n            mc.create_block(mc.position_ahead(3, up=row, right=column), block=\"bricks\")\n\nwall(5, 3)",
+     "answers": [
+      "def wall(width, height=3):\n    for row in range(height):\n        for column in range(width):\n            mc.create_block(mc.position_ahead(3, up=row, right=column), block=\"bricks\")\n\nwall(5)"
+     ],
+     "why": "height=3 in the def line is the value height gets when the call does not give one.",
+     "hint": "Change the def line to def wall(width, height=3): and the last line to wall(5)."
+    },
+    {
+     "task": "Most walls are 4 high. Give height the default value 4, so the call can leave it out. Then change the call to wall(5).",
+     "given": "",
+     "start": "def wall(width, height):\n    for row in range(height):\n        for column in range(width):\n            mc.create_block(mc.position_ahead(3, up=row, right=column), block=\"bricks\")\n\nwall(5, 4)",
+     "answers": [
+      "def wall(width, height=4):\n    for row in range(height):\n        for column in range(width):\n            mc.create_block(mc.position_ahead(3, up=row, right=column), block=\"bricks\")\n\nwall(5)"
+     ],
+     "why": "height=4 in the def line is the value height gets when the call does not give one.",
+     "hint": "Change the def line to def wall(width, height=4): and the last line to wall(5)."
+    },
+    {
+     "task": "Most walls are 2 high. Give height the default value 2, so the call can leave it out. Then change the call to wall(5).",
+     "given": "",
+     "start": "def wall(width, height):\n    for row in range(height):\n        for column in range(width):\n            mc.create_block(mc.position_ahead(3, up=row, right=column), block=\"bricks\")\n\nwall(5, 2)",
+     "answers": [
+      "def wall(width, height=2):\n    for row in range(height):\n        for column in range(width):\n            mc.create_block(mc.position_ahead(3, up=row, right=column), block=\"bricks\")\n\nwall(5)"
+     ],
+     "why": "height=2 in the def line is the value height gets when the call does not give one.",
+     "hint": "Change the def line to def wall(width, height=2): and the last line to wall(5)."
+    }
+   ]
+  },
+  {
+   "id": "write-51",
+   "topic": "write",
+   "kind": "write",
+   "level": 3,
+   "ask": "Write the code",
+   "versions": [
+    {
+     "task": "Swap the inputs: height comes first now, width second. Change the call too, so width is still 4 and height still 2.",
+     "given": "",
+     "start": "def area(width, height):\n    return width * height\n\nprint(area(4, 2))",
+     "answers": [
+      "def area(height, width):\n    return width * height\n\nprint(area(2, 4))",
+      "def area(height, width):\n    return width * height\n\nprint(area(height=2, width=4))",
+      "def area(height, width):\n    return width * height\n\nprint(area(width=4, height=2))"
+     ],
+     "why": "Values without names go in by their order. After the swap, the first value of the call is the height.",
+     "hint": "def area(height, width): and in the call, the 2 comes first now: area(2, 4)."
+    },
+    {
+     "task": "Swap the inputs: height comes first now, width second. Change the call too, so width is still 5 and height still 3.",
+     "given": "",
+     "start": "def area(width, height):\n    return width * height\n\nprint(area(5, 3))",
+     "answers": [
+      "def area(height, width):\n    return width * height\n\nprint(area(3, 5))",
+      "def area(height, width):\n    return width * height\n\nprint(area(height=3, width=5))",
+      "def area(height, width):\n    return width * height\n\nprint(area(width=5, height=3))"
+     ],
+     "why": "Values without names go in by their order. After the swap, the first value of the call is the height.",
+     "hint": "def area(height, width): and in the call, the 3 comes first now: area(3, 5)."
+    },
+    {
+     "task": "Swap the inputs: height comes first now, width second. Change the call too, so width is still 6 and height still 2.",
+     "given": "",
+     "start": "def area(width, height):\n    return width * height\n\nprint(area(6, 2))",
+     "answers": [
+      "def area(height, width):\n    return width * height\n\nprint(area(2, 6))",
+      "def area(height, width):\n    return width * height\n\nprint(area(height=2, width=6))",
+      "def area(height, width):\n    return width * height\n\nprint(area(width=6, height=2))"
+     ],
+     "why": "Values without names go in by their order. After the swap, the first value of the call is the height.",
+     "hint": "def area(height, width): and in the call, the 2 comes first now: area(2, 6)."
+    }
+   ]
+  },
+  {
+   "id": "write-52",
+   "topic": "write",
+   "kind": "write",
+   "level": 3,
+   "ask": "Write the code",
+   "versions": [
+    {
+     "task": "double should give its result back, not print it. Use return instead of print. Then print what double(4) gives back.",
+     "given": "",
+     "start": "def double(number):\n    print(number * 2)\n\ndouble(4)",
+     "answers": [
+      "def double(number):\n    return number * 2\n\nprint(double(4))"
+     ],
+     "why": "return hands the value back to the line that called. That line can print it, or keep it in a variable.",
+     "hint": "Line 2: return number * 2 Last line: print(double(4))."
+    },
+    {
+     "task": "double should give its result back, not print it. Use return instead of print. Then print what double(7) gives back.",
+     "given": "",
+     "start": "def double(number):\n    print(number * 2)\n\ndouble(7)",
+     "answers": [
+      "def double(number):\n    return number * 2\n\nprint(double(7))"
+     ],
+     "why": "return hands the value back to the line that called. That line can print it, or keep it in a variable.",
+     "hint": "Line 2: return number * 2 Last line: print(double(7))."
+    },
+    {
+     "task": "double should give its result back, not print it. Use return instead of print. Then print what double(12) gives back.",
+     "given": "",
+     "start": "def double(number):\n    print(number * 2)\n\ndouble(12)",
+     "answers": [
+      "def double(number):\n    return number * 2\n\nprint(double(12))"
+     ],
+     "why": "return hands the value back to the line that called. That line can print it, or keep it in a variable.",
+     "hint": "Line 2: return number * 2 Last line: print(double(12))."
     }
    ]
   }

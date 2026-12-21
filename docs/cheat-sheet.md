@@ -181,6 +181,7 @@ Ask `mc.block_at(block)` to get them.
 | Turn a block (creative) | `mc.create_block(spot, block="oak_stairs", facing="north", upside_down=True)` | Stairs go up toward `facing`; logs lie along it. `upside_down` is for stairs, slabs and trapdoors. Also with `fill` and `create_blocks`. Fences connect by themselves. |
 | Clear a whole area (creative) | `mc.clear_area((0, 64, 0), (4, 67, 4))` | Everything in the box becomes air. |
 | Swap one kind of block (creative) | `mc.replace_blocks((0, 64, 0), (4, 67, 4), "grass_block", "sand")` | Other blocks stay. |
+| Swap every kind of log (creative) | `mc.replace_blocks((0, 64, 0), (4, 67, 4), "*_log", "gold_block")` | `*` stands for anything: oak, birch, spruce... |
 
 Building rules:
 

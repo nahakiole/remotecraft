@@ -27,6 +27,11 @@ minutes. You get 10 quick questions. Answer before the time bar runs out.
 - The topic **Write the code** has no clock. It tells you in plain words what
   to write, and you type the Python yourself. If it is not right yet, you get
   a pointer to the line to look at.
+- Some of its tasks come from **your coding partner**: the code is already in
+  the box, and you change it the way they ask. Add an input in front, give it
+  a default value, rename a variable, move a line out of a loop, put lines into
+  a function. Programmers do that most of the day: change code that is
+  already there.
 - Fast answers and answers in a row give more points.
 - Turn your sound on: the quiz beeps, buzzes and plays a tune when you win.
 
@@ -391,7 +396,7 @@ The creative commands for many blocks at once work too:
 | `mc.remove_blocks(spots)` | Takes the blocks of a shape away |
 | `mc.build(spots, block="stone")` | Like `create_blocks`, but leaves blocks that are already there |
 | `mc.fill(a, b, "stone")`, `mc.clear_area(a, b)` | Fills or empties the whole box between two spots |
-| `mc.replace_blocks(a, b, "stone", "bricks")` | Swaps one kind of block for another inside a box |
+| `mc.replace_blocks(a, b, "stone", "bricks")` | Swaps one kind of block for another inside a box. `"*_log"` swaps every kind of log |
 | `spot.up(2)`, `spot.down()`, `spot.north()`, `spot.east(3)` | A spot next to another spot |
 | `mc.offset(spot, forward=2, right=1)` | A spot counted from another spot, the way you look |
 | `spot + (1, 0, 2)`, `spot - (0, 1, 0)` | A spot moved by x, y and z |

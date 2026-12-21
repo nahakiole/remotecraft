@@ -644,6 +644,24 @@
       }
       return block;
     }
+    /* The blocks replace_blocks swaps out: one name, a name with * in it ("*_log"), or a list of names. */
+    function oldBlocks(blocks, line) {
+      var names = Array.isArray(blocks) ? blocks : [blocks];
+      if (!names.length) { throw new Problem(line, "Name at least one block to replace, like \"grass_block\" or \"*_log\"."); }
+      var tests = names.map(function (block) {
+        if (typeof block !== "string" || !/[*?]/.test(block)) {
+          var exact = blockName(block, line);
+          return function (name) { return name === exact; };
+        }
+        var plain = block.replace(/^minecraft:/, "").toLowerCase();
+        var pattern = new RegExp("^" + plain.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".") + "$");
+        if (!Object.keys(BLOCKS).concat(Object.keys(SHAPES)).some(function (name) { return pattern.test(name); })) {
+          throw new Problem(line, "No block in the playground matches \"" + block + "\". Try \"*_log\", \"*_planks\" or \"*_wool\".");
+        }
+        return function (name) { return pattern.test(name); };
+      });
+      return function (name) { return name !== undefined && tests.some(function (test) { return test(name); }); };
+    }
     /* Many blocks at once, like the creative commands: nothing is in the way, not even the player. */
     function putMany(spots, block, keep, line) {
       block = blockName(block, line);
@@ -803,8 +821,8 @@
         values = take(given, ["corner", "other_corner", "old_block", "new_block"], name, line);
         if (!("old_block" in values) || !("new_block" in values)) { throw new Problem(line, "mc.replace_blocks needs two corners, the old block and the new block."); }
         var area = boxOf(spotOf(values.corner, name, line), spotOf(values.other_corner, name, line), false, line);
-        var old = blockName(values.old_block, line);
-        putMany(area.cells.filter(function (cell) { return world.blocks[cell.r + "," + cell.f + "," + cell.u] === old; }), values.new_block, false, line);
+        var isOld = oldBlocks(values.old_block, line);
+        putMany(area.cells.filter(function (cell) { return isOld(world.blocks[cell.r + "," + cell.f + "," + cell.u]); }), values.new_block, false, line);
         return area.size;
       }
       if (name === "place_block" || name === "create_block") {

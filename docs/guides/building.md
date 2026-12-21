@@ -218,6 +218,7 @@ b = mc.position_ahead(12, up=6, right=5)
 
 mc.clear_area(a, b)                                  # everything in the box becomes air
 mc.replace_blocks(a, b, "grass_block", "sand")       # only swap one kind of block
+mc.replace_blocks(a, b, "*_log", "gold_block")       # * stands for anything: every kind of log
 mc.remove_block(mc.position_ahead(1))                # one block disappears
 mc.remove_blocks(mc.sphere(mc.position_ahead(6), 3)) # a whole shape disappears
 ```
@@ -227,6 +228,7 @@ mc.remove_blocks(mc.sphere(mc.position_ahead(6), 3)) # a whole shape disappears
 | Clear a whole area | `mc.clear_area(corner, other_corner)` |
 | Set a whole area to one block | `mc.fill(corner, other_corner, "stone")` |
 | Swap one kind of block in an area | `mc.replace_blocks(corner, other_corner, "dirt", "sand")` |
+| Swap every kind of log (or planks, wool...) | `mc.replace_blocks(corner, other_corner, "*_log", "gold_block")` |
 | Remove one block | `mc.remove_block(position)` |
 | Remove many blocks | `mc.remove_blocks(positions)` |
 

@@ -1377,7 +1377,7 @@ def run_trace(code: str) -> list[dict[str, Any]]:
             if name != "mc" and not name.startswith("_") and isinstance(value, (bool, int, str, list))
         }
 
-    def close(next_line: int | None, jump: str = "", into: Any = None) -> None:
+    def close(next_line: int | None, jump: str = "", into: Any = None, gives: Any = None) -> None:
         if state["line"] is None:
             return
         now = variables()
@@ -1394,11 +1394,13 @@ def run_trace(code: str) -> list[dict[str, Any]]:
             step["jump"] = jump    # "call": into a function, "return": back to the line that called it
         if into is not None:       # a call: the name of the function and the line of its def
             step["into"], step["def"] = into.co_name, into.co_firstlineno
+        if isinstance(gives, (bool, int, str, list)):
+            step["gives"] = show(gives)  # the value that return brings back
         steps.append(step)
         said.clear()
         state["before"] = now
 
-    def tracer(frame: Any, event: str, _argument: Any) -> Any:
+    def tracer(frame: Any, event: str, argument: Any) -> Any:
         if frame.f_code.co_filename != "<trace>":
             return None
         if event == "line":
@@ -1408,7 +1410,7 @@ def run_trace(code: str) -> list[dict[str, Any]]:
             state["line"] = frame.f_lineno
         elif event == "return" and frame.f_code.co_name != "<module>":
             # Back to the calling line: what it stores now belongs to that line again.
-            close(frame.f_back.f_lineno, "return")
+            close(frame.f_back.f_lineno, "return", gives=argument)
             state["line"] = frame.f_back.f_lineno
             state["frame"] = frame.f_back
         return tracer
@@ -1423,6 +1425,30 @@ def run_trace(code: str) -> list[dict[str, Any]]:
     return steps
 
 
+def frame_name(lines: list[str], number: int) -> str:
+    """The name of the function that line ``number`` is in: the nearest def above it."""
+
+    for line in reversed(lines[:number]):
+        found = re.match(r"\s*def (\w+)\(", line)
+        if found:
+            return found.group(1)
+    raise ValueError(f"line {number} is not in a function")
+
+
+def call_text(line: str, name: str) -> str:
+    """The call of ``name`` in a line, with its brackets: in ``best = bigger(3, 8)`` that is ``bigger(3, 8)``."""
+
+    found = re.search(rf"\b{name}\(", line)
+    if not found:
+        raise ValueError(f"{name} is not called in {line!r}")
+    depth = 0
+    for end in range(found.end() - 1, len(line)):
+        depth += {"(": 1, ")": -1}.get(line[end], 0)
+        if depth == 0:
+            return line[found.start(): end + 1]
+    raise ValueError(f"the brackets of {name} do not close in {line!r}")
+
+
 def solve_trace(exercise: dict[str, Any], seen: set[int]) -> dict[str, Any]:
     """``seen``: the notes of FIRST_USE that earlier programs showed. This program's are added."""
 
@@ -1435,6 +1461,7 @@ def solve_trace(exercise: dict[str, Any], seen: set[int]) -> dict[str, Any]:
         steps = []
         callers: list[int] = []  # inside a function: the lines that called, the newest last
         back = False             # the step before was a return: this one is back in the calling line
+        got = None               # what the return just brought back, and the call it belongs to
         for step in run_trace("\n".join(lines)):
             text = lines[step["line"] - 1].strip()
             item: dict[str, Any] = {"line": step["line"] + OFFSET, "sets": step["sets"], "says": step["says"]}
@@ -1451,23 +1478,31 @@ def solve_trace(exercise: dict[str, Any], seen: set[int]) -> dict[str, Any]:
                 ask = {"line": item["line"], "sets": {}, "says": [], "jump": step["def"] + OFFSET, "into": step["into"]}
                 if callers:
                     ask["from"] = callers[-1]         # a call from inside a function, as in recursion
+                if got:
+                    ask["got"], got = got, None       # a second call in a line that already got a value
                 steps.append(ask)
                 callers.append(item["line"])
                 item.update(line=step["def"] + OFFSET, into=step["into"])
             elif step.get("jump"):
                 item["jump"] = step["next"] + OFFSET  # asked: which line runs next?
+                if "gives" in step and text.startswith("return "):
+                    item["gives"] = step["gives"]     # asked first: what does return give back?
+                    got = {"call": call_text(lines[step["next"] - 1], frame_name(lines, step["line"])), "value": step["gives"]}
+                    item["call"] = got["call"]
             if back:
                 # Values the line does not store itself are the old ones again: the call had its own.
                 target = re.match(r"(\w+) = ", text)
                 item["back"] = [name for name in item["sets"] if not target or name != target.group(1)]
             back = False
+            if got and "jump" not in item:
+                item["got"], got = got, None          # the page shows it under "Python remembers"
             if callers:
                 item["from"] = callers[-1]            # the page shows where Python came from
                 if "jump" in item:
                     callers.pop()                     # a return: back in the line that called
                     back = True
             steps.append(item)
-        asked = sum(len(step["sets"]) + len(step["says"]) + ("test" in step) + ("jump" in step) for step in steps)
+        asked = sum(len(step["sets"]) + len(step["says"]) + ("test" in step) + ("jump" in step) + ("gives" in step) for step in steps)
         if not 3 <= asked <= 22:
             raise ValueError(f"{exercise['id']} {values}: {asked} questions is too few or too many")
         versions.append({"code": IMPORT + "\n".join(lines), "steps": steps, "new": notes})

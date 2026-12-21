@@ -282,6 +282,10 @@ Python runs a program one line at a time and remembers its variables. Here
 - Inside a function, the line Python came from has a blue mark, and the page
   says "Python came here from line 8". `return` jumps back to that line. The
   page asks for it too.
+- On a `return` line the page first asks what `return` **gives back**. Back
+  in the line that called, Python remembers it in a blue box, like
+  `bigger(3, 8)` gave back 8. Python puts that value where the call was, so
+  `best = bigger(3, 8)` becomes `best = 8`.
 - **New here** shows up when a program uses a command for the first time,
   like `range( )` or `str( )`. It says in one or two sentences what the
   command does.

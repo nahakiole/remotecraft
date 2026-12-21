@@ -1251,6 +1251,7 @@
     parts.right.appendChild(card); parts.right.appendChild(message); parts.right.appendChild(memory);
     var lines = version.code.split("\n");
     var values = {}, said = [], fresh = {}, at = 0, shownAnswers = 0, questions = [], started = false;
+    var returned = null;   // what the last return gave back: { call, value }, shown until the calling line is done
 
     /* One step can ask several things: a test, new values, a chat line. */
     function questionsOf(step) {
@@ -1258,6 +1259,7 @@
       if (step.test !== undefined) { list.push({ kind: "test", text: step.test, right: step.inside }); }
       Object.keys(step.sets).forEach(function (name) { list.push({ kind: "value", name: name, right: step.sets[name], into: step.into }); });
       step.says.forEach(function (text) { list.push({ kind: "chat", right: text }); });
+      if (step.gives !== undefined) { list.push({ kind: "gives", right: step.gives }); }
       if (step.jump) { list.push({ kind: "jump", right: String(step.jump), into: step.into }); }
       return list;
     }
@@ -1266,7 +1268,15 @@
       memory.textContent = "";
       memory.appendChild(element("p", "cp-memory-name", "Python remembers"));
       var names = Object.keys(values);
-      if (!names.length) { memory.appendChild(element("p", "cp-memory-empty", "Nothing yet.")); }
+      if (!names.length && !returned) { memory.appendChild(element("p", "cp-memory-empty", "Nothing yet.")); }
+      if (returned) {
+        // The value return brought back: it stands where the call was, until the line is done with it.
+        var back = element("div", "cp-variable cp-variable--returned");
+        back.appendChild(element("code", "", returned.call));
+        back.appendChild(element("span", "cp-returned-word", "gave back"));
+        back.appendChild(element("span", "cp-variable-value", returned.value));
+        memory.appendChild(back);
+      }
       names.forEach(function (name) {
         var row = element("div", "cp-variable" + (fresh[name] ? " cp-variable--fresh" : ""));
         row.appendChild(element("code", "", name));
@@ -1286,6 +1296,7 @@
         (step.drops || []).forEach(function (name) { delete values[name]; });   // a function is over
         questions = questionsOf(step);
         questions.forEach(function (question) { question.step = step; });
+        returned = step.got || null;
         if (questions.length) { fresh = {}; ask(); return; }
       }
       drawCode(pre, version.code, { numbers: true });
@@ -1344,8 +1355,17 @@
         why = "The values in the brackets of line " + step.from + " go into the names in the brackets here, " +
           (named ? "a value with a name into that name, the others in their order." : "in the same order.");
         if (/=/.test(lineText)) { why += " A name with = here keeps that value when the call leaves it out."; }
+      } else if (question.kind === "gives") {
+        why = "return ends the function and gives back the value after it. Work it out with what Python remembers.";
       } else if (question.kind === "jump") {
         why = "return ends the function. Python jumps back to the line that called it and brings the value along.";
+      } else if (step.got) {
+        why = "The function is over. Python puts the value it gave back where the call was: " + step.got.call +
+          " is " + step.got.value + " now.";
+        if (step.back && step.drops && step.drops.length) { why += " Python forgets " + step.drops.join(" and ") + "."; }
+        (step.back || []).forEach(function (name) {
+          why += " " + name + " has its old value again: the " + name + " in the call that just ended was its own variable.";
+        });
       } else if (step.back) {
         why = "The function is over. This line gets the value that return brought back.";
         if (step.drops && step.drops.length) { why += " Python forgets " + step.drops.join(" and ") + "."; }
@@ -1359,6 +1379,7 @@
       function right() {
         if (question.kind === "value") { values[question.name] = question.right; fresh[question.name] = true; }
         if (question.kind === "chat") { said.push(question.right); }
+        if (question.kind === "gives") { returned = { call: step.call, value: question.right }; }
         questions.shift();
         say(message, "", "");
         advance();
@@ -1405,6 +1426,10 @@
           label.appendChild(document.createTextNode("What is "));
           label.appendChild(element("code", "", question.name));
           label.appendChild(document.createTextNode(question.into ? " inside " + question.into + "?" : " now?"));
+        } else if (question.kind === "gives") {
+          label.appendChild(document.createTextNode("What does "));
+          label.appendChild(element("code", "", "return"));
+          label.appendChild(document.createTextNode(" give back?"));
         } else if (question.kind === "jump") {
           label.textContent = "Which line runs next? Type its number, or click the line.";
         } else {

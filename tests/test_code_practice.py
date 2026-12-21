@@ -44,6 +44,21 @@ class CodePracticeTests(unittest.TestCase):
             notes = [note for trace in traces for note in trace["versions"][number]["new"]]
             self.assertEqual(len(notes), len(make_code_practice.FIRST_USE))
 
+    def test_a_return_is_asked_and_its_value_stands_for_the_call(self) -> None:
+        seen: set[int] = set()
+        for exercise in make_code_practice.TRACES:
+            for version in make_code_practice.solve_trace(exercise, seen)["versions"]:
+                lines = version["code"].split("\n")
+                steps = version["steps"]
+                for index, step in enumerate(steps):
+                    if lines[step["line"] - 1].strip().startswith("return "):
+                        with self.subTest(exercise=exercise["id"], line=step["line"]):
+                            self.assertIn("gives", step)
+                            after = steps[index + 1]
+                            self.assertEqual(after["got"], {"call": step["call"], "value": step["gives"]})
+                            self.assertIn(step["call"], lines[after["line"] - 1] if "into" not in after else lines[after["line"] - 1] + lines[step["jump"] - 1])
+        self.assertEqual(make_code_practice.call_text("best = bigger(min(3, 4), 8) + 1", "bigger"), "bigger(min(3, 4), 8)")
+
     def test_brackets_are_paired_from_the_inside_out(self) -> None:
         marks, pairs, alone = make_code_practice.find_brackets('mc.chat(str(len([1, 2])), "(")')
         self.assertEqual("".join(mark[2] for mark in marks), "((([])))")   # the ( inside the text does not count

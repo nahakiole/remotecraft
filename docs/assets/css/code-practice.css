@@ -454,6 +454,9 @@ button.bp-line {
 button.bp-line.bp-line--active { background: rgba(255, 193, 7, 0.28); border-left-color: #ffa000; }
 .md-typeset .cp-from { margin: 0 0 0.6rem; font-size: 0.72rem; color: #29b6f6; }
 .md-typeset .cp-from code { font-size: 0.95em; }
+/* Be the computer: the value a return gave back, until the calling line has used it. */
+.pp-panel .cp-variable--returned { border: 2px dashed #4fc3f7; background: rgba(79, 195, 247, 0.12); flex-wrap: wrap; }
+.cp-returned-word { font-size: 0.65rem; font-weight: 700; color: #4fc3f7; }
 /* Bracket hunt: every bracket is a button; a found pair shares a colour. */
 .cp-bracket {
   display: inline-block; min-width: 0.9em; padding: 0 0.12em; margin: 0 0.02em; border-radius: 0.25em; cursor: pointer;
